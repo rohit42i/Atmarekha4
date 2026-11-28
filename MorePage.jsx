@@ -186,14 +186,8 @@ export default function MorePage() {
       <h2>More &amp; Settings</h2>
       <p className="more-page-intro">Membership, community, security and useful features for your Atma Rekha experience.</p>
       <div className="more-page-list">
-        <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'membership'; }}>
-          <span className="more-page-button-icon" aria-hidden="true">✦</span><span><strong>Membership</strong><small>Choose or manage your Atma Rekha membership.</small></span><b aria-hidden="true">→</b>
-        </button>
         <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'community'; }}>
           <span className="more-page-button-icon" aria-hidden="true">→</span><span><strong>Community</strong><small>Creator updates and messages from the Atma Rekha community.</small></span><b aria-hidden="true">→</b>
-        </button>
-        <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'group-chat'; }}>
-          <span className="more-page-button-icon" aria-hidden="true">💬</span><span><strong>Group Chat</strong><small>Talk with the Atma Rekha community.</small></span><b aria-hidden="true">→</b>
         </button>
         <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'security'; }}>
           <span className="more-page-button-icon" aria-hidden="true">•</span><span><strong>Security</strong><small>Two-step verification and account security.</small></span><b aria-hidden="true">→</b>
