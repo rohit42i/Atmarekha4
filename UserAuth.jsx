@@ -18,7 +18,7 @@ function PasswordVisibilityButton({visible,onToggle,label}){return <button type=
 
 function AuthPanel({mode,setMode,onClose,onSignedIn}){
   const draft=loadDraft('atma-auth-draft',{name:'',email:''});
-  const[name,setName]=useState(draft.name||''),[email,setEmail]=useState(draft.email||''),[password,setPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState(''),[consent,setConsent]=useState(false),[ageConfirmed,setAgeConfirmed]=useState(false),[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[fieldErrors,setFieldErrors]=useState({}),[busy,setBusy]=useState(false),[shake,setShake]=useState({});
+  const[name,setName]=useState(draft.name||''),[email,setEmail]=useState(draft.email||''),[password,setPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState(''),[consent,setConsent]=useState(false),[ageConfirmed,setAgeConfirmed]=useState(false),[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[fieldErrors,setFieldErrors]=useState({}),[busy,setBusy]=useState(false),[resending,setResending]=useState(false),[shake,setShake]=useState({});
   const emailState=validateEmail(email), strength=passwordStrength(password);
   const strengthTone=!password?'empty':strength.score<=2?'weak':strength.score<=4?'medium':strength.score===5?'strong':'very-strong';
   useEffect(()=>{rememberDraft('atma-auth-draft',{name,email});},[name,email]);
@@ -46,22 +46,24 @@ function AuthPanel({mode,setMode,onClose,onSignedIn}){
         await validateNewPassword(password);
         const{data,error:authError}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:name.trim(),marketing_attribution:getMarketingAttribution(),dpdp_privacy_consent_version:'2026-10-25',dpdp_consent_purposes:['account','reading','community','membership','atma_rekha_updates','chapter_announcements'].join(','),age_declaration_version:'2026-10-07'},emailRedirectTo:`${window.location.origin}/`}});
         if(authError)throw authError;
+        if(!data.session && Array.isArray(data.user?.identities) && data.user.identities.length===0){clearDraft('atma-auth-draft');setError('An account with this email already exists. Sign in or use Forgot password instead.');return;}
         if(data.session?.user?.id){try{const{data:syncData,error:syncError}=await supabase.functions.invoke('resend-contact-sync');if(syncError||syncData?.ok!==true)console.warn('Resend contact sync will retry after the next sign-in.')}catch{console.warn('Resend contact sync will retry after the next sign-in.')}}
         clearDraft('atma-auth-draft');
-        if(data.session)onSignedIn();else setMessage('Check your email to verify your account, then sign in.');
+        if(data.session)onSignedIn();else setMessage('If this account needs verification, a confirmation link has been sent to your email. Check your inbox and spam folder.');
       }else if(mode==='login'){
         await secureSignInWithPassword(email.trim(), password);try{const{data:syncData,error:syncError}=await supabase.functions.invoke('resend-contact-sync');if(syncError||syncData?.ok!==true)console.warn('Resend contact sync did not complete; it will retry on a later sign-in.')}catch{console.warn('Resend contact sync did not complete; it will retry on a later sign-in.')}clearDraft('atma-auth-draft');onSignedIn();
       }else{
-        const{error:authError}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/?reset-password=1`});if(authError)throw authError;setMessage('Password reset link has been sent to your Gmail.');
+        const{error:authError}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/?reset-password=1`});if(authError)throw authError;setMessage('If an account exists for this address, a password reset link has been sent. Check your inbox and spam folder.');
       }
     }catch(authError){setError(authError?.message||'Something went wrong. Please try again.')}finally{setBusy(false)}
   };
+  const resendConfirmation=async()=>{if(resending||!email.trim())return;setResending(true);setError('');try{const{error:resendError}=await supabase.auth.resend({type:'signup',email:email.trim(),options:{emailRedirectTo:`${window.location.origin}/`}});if(resendError)throw resendError;setMessage('A new confirmation request was submitted. Check your inbox and spam folder.');}catch(resendError){setError(resendError?.message||'Could not request another confirmation email. Please try again later.');}finally{setResending(false)}};
   const title=mode==='signup'?'Create your account':mode==='forgot'?'Reset your password':'Welcome back';
   const successSent=(mode==='signup'||mode==='forgot')&&message;
   return <div className="auth-panel-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}>
     <section className={`auth-panel ${successSent?'auth-panel-success-state':''}`} role="dialog" aria-modal="true" aria-labelledby="auth-panel-title">
       <button type="button" className="auth-panel-close" onClick={onClose} aria-label="Close">×</button>
-      {successSent?<div className="auth-success-card"><p className="section-eyebrow">ATMA REKHA</p><h2 id="auth-panel-title">Check your Gmail</h2><p className="auth-success-message">{mode==='signup'?'A confirmation email has been sent to your Gmail. Open it and verify your email address, then return here and sign in.':'Password reset link has been sent to your Gmail.'}</p><button type="button" className="primary-button auth-success-button" onClick={()=>{setMessage('');setError('');setMode('login')}}>Back to sign in</button></div>:
+      {successSent?<div className="auth-success-card"><p className="section-eyebrow">ATMA REKHA</p><h2 id="auth-panel-title">Check your email</h2><p className="auth-success-message">{message}</p>{mode==='signup'&&<button type="button" className="auth-panel-link" disabled={resending} onClick={resendConfirmation}>{resending?'Requesting…':'Resend confirmation email'}</button>}{error&&<p className="auth-panel-error form-field-error" role="alert">{error}</p>}<button type="button" className="primary-button auth-success-button" onClick={()=>{setMessage('');setError('');setMode('login')}}>Back to sign in</button></div>:
       <><p className="section-eyebrow">ATMA REKHA</p><h2 id="auth-panel-title">{title}</h2>{mode==='forgot'&&<p className="auth-panel-subtitle">Enter your email and we’ll send you a secure reset link.</p>}
         <form onSubmit={submit} className="auth-panel-form" noValidate>
           {mode==='signup'&&<label className={shake.name?'field-shake':''}>Name<input id="auth-name" value={name} onChange={e=>{setName(e.target.value);clearFieldError('name')}} autoComplete="name" required aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name?'auth-name-error':undefined} maxLength={80}/>{fieldErrors.name&&<span id="auth-name-error" className="form-field-error">{fieldErrors.name}</span>}</label>}
