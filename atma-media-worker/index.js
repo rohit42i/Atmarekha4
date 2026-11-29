@@ -195,14 +195,6 @@ async function getChapter(env, chapterId, authorization = null) {
   return Array.isArray(rows) ? rows[0] || null : null;
 }
 
-function isPublishedFreeChapter(chapter) {
-  if (!chapter || String(chapter.status || '').toLowerCase() !== 'published') return false;
-  const raw = chapter.chapter_number;
-  if (raw === null || raw === undefined || String(raw).trim() === '') return true;
-  const value = Number(raw);
-  return Number.isFinite(value) && value >= 1 && value <= 8;
-}
-
 async function authorizePage(request, env, key) {
   const chapterId = chapterIdFromKey(key);
   if (!chapterId) return { status: 400, message: 'Invalid chapter path.' };
@@ -213,13 +205,8 @@ async function authorizePage(request, env, key) {
   const chapter = await getChapter(env, chapterId, authorization);
   if (!chapter) return { status: 404, message: 'Media not available.' };
   if (admin) return { user, admin, chapter };
-  if (isPublishedFreeChapter(chapter)) return { user, admin, chapter };
-  if (!user) return { status: 401, message: 'Authentication required.' };
-  if (String(chapter.status || '').toLowerCase() !== 'published') {
+  if (String(chapter.status || '').trim().toLowerCase() !== 'published') {
     return { status: 404, message: 'Media not available.' };
-  }
-  if (!(await hasPaidAtmaMembership(user, request, env))) {
-    return { status: 403, message: 'Active Atma Rekha membership required.' };
   }
   return { user, admin, chapter };
 }
