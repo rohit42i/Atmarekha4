@@ -126,6 +126,15 @@ export default function MfaGate() {
   return <div className="mfa-gate-root" role="presentation">
     <div className="mfa-gate-backdrop" />
     <section className="mfa-gate" role="dialog" aria-modal="true" aria-labelledby="mfa-gate-title">
+      <button
+        type="button"
+        aria-label="Close and sign out"
+        title="Close and sign out"
+        onClick={() => supabase.auth.signOut()}
+        style={{ position: 'absolute', top: '14px', right: '14px', width: '36px', height: '36px', display: 'grid', placeItems: 'center', border: 'none', borderRadius: '50%', background: 'transparent', color: 'inherit', fontSize: '25px', lineHeight: 1, cursor: 'pointer' }}
+      >
+        ×
+      </button>
       <p className="section-eyebrow">ATMA REKHA SECURITY</p>
       <div className="mfa-gate-icon" aria-hidden="true">2</div>
       <h1 id="mfa-gate-title">Two-step verification</h1>
