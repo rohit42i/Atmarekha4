@@ -7,8 +7,7 @@ import InfoPage from './InfoPage';
 import HomeAnnouncement from './HomeAnnouncement';
 import PalDoPalKeLamhe from './PalDoPalKeLamhe';
 import { buildPdlplChapters } from './palDoPalKeLamhe';
-import { fetchAuthenticatedMediaBlobUrl, getCurrentMembership, supabase } from './supabase';
-import { getAdminRole } from './adminAuth';
+import { fetchAuthenticatedMediaBlobUrl, supabase } from './supabase';
 import axios from 'axios';
 import { addComment, createReaderJourneySessionId, fetchChapterComments, fetchChapterEngagement, fetchCommentLikes, fetchPublicEngagement, likeComment, recordChapterShare, recordChapterView, recordReaderJourneyEvent, reportComment, sendReaderJourneyExitBeacon, submitRating } from './engagement';
 import { chapterCanonicalUrl, chapterLanguageUrl, chapterPath, findChapterForPath, getSiteRoute, isChapterPath, legacyChapterIdFromHash } from './routes';
@@ -18,24 +17,8 @@ import PrivacyCenter from './PrivacyCenter.jsx';
 import { captureMarketingAttribution } from './attribution';
 import MorePage from './MorePage.jsx';
 
-const MEMBER_PLAN_IDS = new Set(['mini_member', 'supporter', 'premium', 'premium_yearly']);
-
 async function canReadAtmaChapter(chapter) {
-  const raw = chapter?.chapterNumber ?? chapter?.chapter_number;
-  const number = raw === null || raw === undefined || raw === '' ? null : Number(raw);
-  if (number === null || !Number.isFinite(number) || number <= 8) return true;
-  try {
-    const { data: sessionData } = await supabase.auth.getSession();
-    const user = sessionData?.session?.user;
-    if (!user) return false;
-    const [planId, role] = await Promise.all([
-      getCurrentMembership(user.id),
-      getAdminRole(user.id),
-    ]);
-    return MEMBER_PLAN_IDS.has(String(planId || '').trim().toLowerCase()) || role === 'owner' || role === 'admin';
-  } catch {
-    return false;
-  }
+  return published(chapter);
 }
 
 // Keep the existing application implementation intact; this comment marks the production hotfix deployment.
