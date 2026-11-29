@@ -453,7 +453,7 @@ async function addServerSeo(request, response, env) {
   const nonce = createCspNonce();
   html = addNonceToScripts(html, nonce);
   headers.set("Content-Security-Policy", htmlContentSecurityPolicy(nonce));
-  headers.set("Cache-Control", isPrivate || !isKnown ? "private, no-store" : "no-store");
+  headers.set("Cache-Control", isPrivate || !isKnown ? "private, no-store, max-age=0" : "no-store");
   headers.set("CDN-Cache-Control", "no-store");
   headers.delete("ETag");
   headers.delete("Last-Modified");
