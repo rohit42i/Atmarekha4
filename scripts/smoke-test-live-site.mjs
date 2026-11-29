@@ -164,7 +164,7 @@ assert.ok(shareImageMatch, "Homepage is missing its Open Graph share image.");
 assert.equal(shareImageMatch[1], "https://www.atmarekha.in/og-atmarekha.jpg?v=20261124-share4", "Homepage must declare the current cache-busted social preview.");
 const shareImage = await assertOk(shareImageMatch[1], "Open Graph share image");
 const shareImageContentType = shareImage.headers.get("content-type") || "";
-if (!/^image\\/jpeg(?:;|$)/i.test(shareImageContentType)) {
+if (!/^image\/jpeg(?:;|$)/i.test(shareImageContentType)) {
   const probes = [];
   for (const path of ["/og-atmarekha.jpg", "/ishani.png", "/avatars-2.jpg"]) {
     try {
@@ -195,7 +195,7 @@ if (!/^image\\/jpeg(?:;|$)/i.test(shareImageContentType)) {
     probes,
   }, null, 2));
 }
-assert.match(shareImageContentType, /^image\\/jpeg(?:;|$)/i, "Open Graph image must return image/jpeg.");
+assert.match(shareImageContentType, /^image\/jpeg(?:;|$)/i, "Open Graph image must return image/jpeg.");
 const shareImageBytes = Buffer.from(await shareImage.arrayBuffer());
 assert.ok(shareImageBytes.byteLength > 0, "Open Graph share image is empty.");
 assert.ok(shareImageBytes.byteLength <= 600 * 1024, "Open Graph share image exceeds the 600 KiB preview target.");
