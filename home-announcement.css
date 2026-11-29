@@ -118,3 +118,13 @@
   .home-announcement-copy h2 { font-size: 20px; }
   .home-announcement-copy p { font-size: 12px; }
 }
+
+
+/* Keep the first homepage card close to the header or its pinned announcement. */
+.home-page > .hero-card:not(.pdlpl-home-card) {
+  margin-top: 24px !important;
+}
+
+.home-page > .home-announcements-target-atma.home-announcements-variant-pinned {
+  margin-bottom: 0;
+}
