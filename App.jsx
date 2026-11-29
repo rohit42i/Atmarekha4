@@ -691,8 +691,8 @@ export default function App() { const route = useHashRoute(); const [chapters, s
         about: 'Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English.',
         contact: 'Contact the Atma Rekha team for support, feedback, or general enquiries.',
         report: 'Report an issue with Atma Rekha website content or community activity.',
-        privacy: 'Read how Atma Rekha processes account, profile, reading, community, membership, email, analytics and payment data.',
-        terms: 'Read the Atma Rekha terms of use for comic access, accounts, memberships, payments and community features.',
+        privacy: 'Read how Atma Rekha processes account, profile, reading, community, email, analytics and payment records.',
+        terms: 'Read the Atma Rekha terms of use for free comic access, accounts and community features.',
       };
       description = infoDescriptions[infoType] || infoDescriptions.about;
     } else if (type === 'privacy-center') {
@@ -701,9 +701,6 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     } else if (type === 'community') {
       title = 'Atma Rekha | Community';
       description = 'The Atma Rekha community is a space for readers to discuss the comic and follow official updates.';
-    } else if (type === 'membership') {
-      title = 'Atma Rekha | Membership';
-      description = 'View Atma Rekha membership information and current reading access options on the official website.';
     } else if (type === 'pal-do-pal-ke-lamhe') {
       title = 'Atma Rekha | Pal Do Pal Ke Lamhe';
       description = 'Pal Do Pal Ke Lamhe is a school life side story from Atma Rekha, starting April 25, 2027.';
