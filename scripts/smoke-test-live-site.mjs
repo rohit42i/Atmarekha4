@@ -163,7 +163,39 @@ const shareImageMatch = html.match(/<meta\s+property="og:image"\s+content="([^"]
 assert.ok(shareImageMatch, "Homepage is missing its Open Graph share image.");
 assert.equal(shareImageMatch[1], "https://www.atmarekha.in/og-atmarekha.jpg?v=20261124-share4", "Homepage must declare the current cache-busted social preview.");
 const shareImage = await assertOk(shareImageMatch[1], "Open Graph share image");
-assert.match(shareImage.headers.get("content-type") || "", /^image\/jpeg(?:;|$)/i, "Open Graph image must return image/jpeg.");
+const shareImageContentType = shareImage.headers.get("content-type") || "";
+if (!/^image\\/jpeg(?:;|$)/i.test(shareImageContentType)) {
+  const probes = [];
+  for (const path of ["/og-atmarekha.jpg", "/ishani.png", "/avatars-2.jpg"]) {
+    try {
+      const response = await fetchWithRetry(path, { redirect: "follow" });
+      const preview = (await response.clone().text().catch(() => "")).slice(0, 96);
+      probes.push({
+        path,
+        status: response.status,
+        finalUrl: response.url,
+        contentType: response.headers.get("content-type"),
+        cacheStatus: response.headers.get("cf-cache-status"),
+        age: response.headers.get("age"),
+        ray: response.headers.get("cf-ray"),
+        bodyPrefix: preview,
+      });
+    } catch (error) {
+      probes.push({ path, error: error?.message || String(error) });
+    }
+  }
+  console.error("Open Graph asset routing diagnostics:", JSON.stringify({
+    requestedUrl: shareImageMatch[1],
+    responseUrl: shareImage.url,
+    status: shareImage.status,
+    contentType: shareImageContentType,
+    cacheStatus: shareImage.headers.get("cf-cache-status"),
+    age: shareImage.headers.get("age"),
+    ray: shareImage.headers.get("cf-ray"),
+    probes,
+  }, null, 2));
+}
+assert.match(shareImageContentType, /^image\\/jpeg(?:;|$)/i, "Open Graph image must return image/jpeg.");
 const shareImageBytes = Buffer.from(await shareImage.arrayBuffer());
 assert.ok(shareImageBytes.byteLength > 0, "Open Graph share image is empty.");
 assert.ok(shareImageBytes.byteLength <= 600 * 1024, "Open Graph share image exceeds the 600 KiB preview target.");
