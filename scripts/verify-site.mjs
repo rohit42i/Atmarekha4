@@ -46,7 +46,7 @@ const required = [
   ['App.jsx', 'function shortSeoTitle(value, fallback)'],
   ['App.jsx', "title = 'Atma Rekha | Chapter List';"],
   ['App.jsx', "title = 'Atma Rekha | Community';"],
-  ['App.jsx', "title = 'Atma Rekha | Membership';"],
+  ['TermsOfUseSections.jsx', 'All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read.'],
   ['App.jsx', "'@type': 'ComicIssue'"],
   ['InfoPage.jsx', '21 March 2025'],
   ['InfoPage.jsx', '25 April 2025'],
@@ -691,7 +691,8 @@ const termsCopyRegression = await readFile('TermsOfUseSections.jsx', 'utf8');
 const privacyCopyRegression = await readFile('PrivacyPolicySections.jsx', 'utf8');
 if (!legalCopyRegression.includes('AI tools assist selected parts of the visual workflow.') ||
     !legalCopyRegression.includes('AI-generated images are not published directly as finished comic pages.') ||
-    !termsCopyRegression.includes('Membership renews automatically') ||
+    !termsCopyRegression.includes('All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read.') ||
+    termsCopyRegression.includes('Membership renews automatically') ||
     !termsCopyRegression.includes('atmarekhasupport@gmail.com') ||
     !termsCopyRegression.includes('no-reply@atmarekha.in') ||
     !legalCopyRegression.includes("const isPrivacy = type === 'privacy';") ||
@@ -707,6 +708,18 @@ if (!legalCopyRegression.includes('AI tools assist selected parts of the visual 
     legalCopyRegression.includes('within one month') ||
     legalCopyRegression.includes('Grievance Officer: Arkesh, creator.')) {
   console.error('CHECK FAILED: public About, Terms or Privacy copy is missing required content or contains an unapproved contact/compliance section.');
+  failed = true;
+}
+
+const freeAccessTermsRegression = await readFile('TermsOfUseSections.jsx', 'utf8');
+const freeAccessMigrationRegression = await readFile('supabase/migrations/20261129090000_make_all_published_chapters_free.sql', 'utf8');
+const retiredMembershipFunctionRegression = await readFile('supabase/functions/create-razorpay-subscription/index.ts', 'utf8');
+if (!freeAccessTermsRegression.includes('No membership, subscription or payment is required') ||
+    !freeAccessMigrationRegression.includes('Public can read all published chapter pages') ||
+    !freeAccessMigrationRegression.includes('pdlpl_public_read_published_pages') ||
+    !retiredMembershipFunctionRegression.includes('MEMBERSHIP_RETIRED') ||
+    !retiredMembershipFunctionRegression.includes('status: 410')) {
+  console.error('CHECK FAILED: free chapter access, public published-page policies, or retired subscription creation is not configured.');
   failed = true;
 }
 
