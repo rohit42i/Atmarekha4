@@ -106,7 +106,7 @@ async function supabaseRows(env, authorization, table, query) {
   const response = await fetch(url, {
     headers: {
       apikey: getSupabaseApiKey(env),
-      Authorization: authorization,
+      Authorization: authorization || `Bearer ${getSupabaseApiKey(env)}`,
       Accept: 'application/json',
     },
   });
@@ -212,33 +212,25 @@ export default {
         return json(request, env, { error: 'Invalid media path.' }, 400);
       }
 
-      const publicCover = request.method === 'GET' && /^covers\/chapters\//i.test(key);
+      const publicCover = /^covers\\/chapters\\//i.test(key);
       let user = null;
       let admin = false;
-      if (!publicCover) {
-        user = await getUser(request, env);
-        if (!user) {
-          return json(request, env, { error: 'Authentication required.' }, 401);
-        }
-        admin = await isAdmin(user, request, env);
-      }
 
       if (request.method === 'GET') {
-        if (!publicCover && !admin) {
+        if (!publicCover) {
           const chapterMatch = key.match(new RegExp(`^chapters/(${UUID_PATTERN})/(?:pages|replacements)/`, 'i'));
           const chapterId = chapterMatch?.[1] || '';
           if (!chapterId) return json(request, env, { error: 'Invalid chapter path.' }, 400);
+
+          user = await getUser(request, env);
+          admin = user ? await isAdmin(user, request, env) : false;
           const rows = await supabaseRows(env, getBearer(request), 'pal_do_pal_ke_lamhe_chapters', {
             select: 'id,status',
             id: `eq.${chapterId}`,
             limit: '1',
           });
-          if (!Array.isArray(rows) || String(rows[0]?.status || '').toLowerCase() !== 'published') {
-            return json(request, env, { error: 'Media not available.' }, 404);
-          }
-          if (!(await hasMembership(user, request, env))) {
-            return json(request, env, { error: 'Active PDPKL membership required.' }, 403);
-          }
+          const isPublished = Array.isArray(rows) && String(rows[0]?.status || '').trim().toLowerCase() === 'published';
+          if (!isPublished && !admin) return json(request, env, { error: 'Media not available.' }, 404);
         }
 
         const cache = caches.default;
@@ -247,26 +239,27 @@ export default {
         if (cached) return withCors(request, env, cached);
 
         const object = await env.PDLPL_BUCKET.get(key);
-        if (!object) {
-          return json(request, env, { error: 'Media not found.' }, 404);
-        }
+        if (!object) return json(request, env, { error: 'Media not found.' }, 404);
 
         const headers = new Headers();
         object.writeHttpMetadata(headers);
         headers.set('ETag', object.httpEtag);
-        headers.set('Cache-Control', publicCover ? 'public, max-age=86400, stale-while-revalidate=604800' : 'private, max-age=86400, stale-while-revalidate=604800');
+        headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
         headers.set('Content-Disposition', 'inline');
         headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
         headers.set('X-Content-Type-Options', 'nosniff');
 
-        const response = withCors(
-          request,
-          env,
-          new Response(object.body, { headers }),
-        );
+        const response = withCors(request, env, new Response(object.body, { headers }));
         await cache.put(cacheKey, response.clone());
         return response;
       }
+
+      if (request.method !== 'PUT' && request.method !== 'DELETE') {
+        return json(request, env, { error: 'Method not allowed.' }, 405);
+      }
+
+      user = await getUser(request, env);
+      admin = user ? await isAdmin(user, request, env) : false;
 
       if (!admin) {
         return json(request, env, { error: 'Admin access required.' }, 403);
