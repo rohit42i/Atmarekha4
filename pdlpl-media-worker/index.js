@@ -106,7 +106,7 @@ async function supabaseRows(env, authorization, table, query) {
   const response = await fetch(url, {
     headers: {
       apikey: getSupabaseApiKey(env),
-      Authorization: authorization || `Bearer ${getSupabaseApiKey(env)}`,
+      ...(authorization ? { Authorization: authorization } : {}),
       Accept: 'application/json',
     },
   });
