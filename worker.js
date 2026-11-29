@@ -444,17 +444,24 @@ async function addServerSeo(request, response, env) {
   headers.delete("content-length");
   headers.delete("Content-Encoding");
   headers.delete("content-encoding");
-  if (isPrivate || !isKnown) {
+  const isNonPublicDocument = isPrivate || !isKnown;
+  if (isNonPublicDocument) {
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }
 
   // A per-response CSP nonce must never be reused from a shared HTML cache.
-  // Keep static Vite assets cacheable, but do not cache the HTML document.
+  // Keep private routes non-cacheable and omit CDN-Cache-Control for them;
+  // public HTML is also non-cacheable, while static Vite assets remain cacheable.
   const nonce = createCspNonce();
   html = addNonceToScripts(html, nonce);
   headers.set("Content-Security-Policy", htmlContentSecurityPolicy(nonce));
-  headers.set("Cache-Control", isPrivate || !isKnown ? "private, no-store, max-age=0" : "no-store");
-  headers.set("CDN-Cache-Control", "no-store");
+  if (isNonPublicDocument) {
+    headers.set("Cache-Control", "private, no-store, max-age=0");
+    headers.delete("CDN-Cache-Control");
+  } else {
+    headers.set("Cache-Control", "no-store");
+    headers.set("CDN-Cache-Control", "no-store");
+  }
   headers.delete("ETag");
   headers.delete("Last-Modified");
   headers.delete("Content-Length");
