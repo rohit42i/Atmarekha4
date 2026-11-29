@@ -32,8 +32,8 @@ function createCspNonce() {
 }
 
 function addNonceToScripts(html, nonce) {
-  return html.replace(/<script\\b([^>]*)>/gi, (tag, attributes) => {
-    if (/\\bnonce\\s*=/i.test(attributes)) return tag;
+  return html.replace(/<script\b([^>]*)>/gi, (tag, attributes) => {
+    if (/\bnonce\s*=/i.test(attributes)) return tag;
     return `<script nonce="${nonce}"${attributes}>`;
   });
 }
@@ -635,7 +635,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/sitemap.xml") {
       return withSecurityHeaders(await serveSitemap(request, env));
     }
-    const isDocumentRequest = request.method === "GET" && !/\\.[a-z0-9]{1,12}$/i.test(url.pathname);
+    const isDocumentRequest = request.method === "GET" && !/\.[a-z0-9]{1,12}$/i.test(url.pathname);
     let assetRequest = request;
     if (isDocumentRequest) {
       const requestHeaders = new Headers(request.headers);
