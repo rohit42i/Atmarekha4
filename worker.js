@@ -23,9 +23,45 @@ const STATIC_SEO = {
   "/pal-do-pal-ke-lamhe": ["Pal Do Pal Ke Lamhe | Atma Rekha", "Read about Pal Do Pal Ke Lamhe, a separate school-life story from the creator of Atma Rekha."],
 };
 
+function createCspNonce() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function addNonceToScripts(html, nonce) {
+  return html.replace(/<script\\b([^>]*)>/gi, (tag, attributes) => {
+    if (/\\bnonce\\s*=/i.test(attributes)) return tag;
+    return `<script nonce="${nonce}"${attributes}>`;
+  });
+}
+
+function htmlContentSecurityPolicy(nonce) {
+  return [
+    "default-src 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'self'",
+    "form-action 'self'",
+    `script-src 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https:`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https: wss:",
+    "frame-src 'self' https:",
+    "font-src 'self' data: https:",
+    "worker-src 'self' blob:",
+    "media-src 'self' blob:",
+    "manifest-src 'self'",
+  ].join("; ");
+}
+
 function withSecurityHeaders(response) {
   const headers = new Headers(response.headers);
-  for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    if (key !== "Content-Security-Policy" || !headers.has(key)) headers.set(key, value);
+  }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -410,12 +446,20 @@ async function addServerSeo(request, response, env) {
   headers.delete("content-encoding");
   if (isPrivate || !isKnown) {
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-    headers.set("Cache-Control", "private, no-store, max-age=0");
-    headers.delete("CDN-Cache-Control");
-  } else {
-    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-    headers.set("CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=60");
   }
+
+  // A per-response CSP nonce must never be reused from a shared HTML cache.
+  // Keep static Vite assets cacheable, but do not cache the HTML document.
+  const nonce = createCspNonce();
+  html = addNonceToScripts(html, nonce);
+  headers.set("Content-Security-Policy", htmlContentSecurityPolicy(nonce));
+  headers.set("Cache-Control", isPrivate || !isKnown ? "private, no-store" : "no-store");
+  headers.set("CDN-Cache-Control", "no-store");
+  headers.delete("ETag");
+  headers.delete("Last-Modified");
+  headers.delete("Content-Length");
+  headers.delete("Content-Encoding");
+
   return new Response(html, { status: chapterResolved === false ? 404 : response.status, statusText: chapterResolved === false ? "Not Found" : response.statusText, headers });
 }
 
@@ -591,7 +635,15 @@ export default {
     if (request.method === "GET" && url.pathname === "/sitemap.xml") {
       return withSecurityHeaders(await serveSitemap(request, env));
     }
-    const response = await env.ASSETS.fetch(request);
+    const isDocumentRequest = request.method === "GET" && !/\\.[a-z0-9]{1,12}$/i.test(url.pathname);
+    let assetRequest = request;
+    if (isDocumentRequest) {
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.delete("If-None-Match");
+      requestHeaders.delete("If-Modified-Since");
+      assetRequest = new Request(request, { headers: requestHeaders });
+    }
+    const response = await env.ASSETS.fetch(assetRequest);
     if (request.method === "GET" && (response.headers.get("Content-Type") || "").toLowerCase().includes("text/html")) {
       return withSecurityHeaders(await addServerSeo(request, response, env));
     }
