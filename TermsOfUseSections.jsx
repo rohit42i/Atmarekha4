@@ -2,7 +2,7 @@ const sections = [
   {
     heading: "1. Using Atma Rekha",
     paragraphs: [
-      "Atma Rekha is a fantasy adventure comic website created by Arkesh Kaalvantik. These Terms cover the website, comic reader, accounts, community features and memberships."
+      "Atma Rekha is a fantasy adventure comic website created by Arkesh Kaalvantik. These Terms cover the website, comic reader, accounts and community features."
     ]
   },
   {
@@ -15,7 +15,7 @@ const sections = [
   {
     heading: "3. Comic and community",
     paragraphs: [
-      "Atma Rekha stories, characters, writing, artwork, comic pages and covers belong to Arkesh Kaalvantik or their respective rights holders. A membership gives access to the included chapters; it does not transfer ownership."
+      "Atma Rekha stories, characters, writing, artwork, comic pages and covers belong to Arkesh Kaalvantik or their respective rights holders. All published chapters are free to read. Free access does not transfer ownership of the comic."
     ],
     bullets: [
       "Do not copy, repost, sell, distribute, translate or adapt comic pages or chapters without permission.",
@@ -25,20 +25,11 @@ const sections = [
     ]
   },
   {
-    heading: "4. Membership and payments",
+    heading: "4. Free reading and payment records",
     paragraphs: [
-      "Chapters 1 to 8 of Atma Rekha are free. Membership is needed from Chapter 9 onward. The membership options are:"
-    ],
-    bullets: [
-      "Free: ₹0. Chapters 1 to 8, reading progress, bookmarks, ratings and comments.",
-      "Supporter: ₹19 per month. Atma Rekha Chapter 9 onward and every Atma Rekha chapter.",
-      "Premium Supporter: ₹29 per month. Atma Rekha Chapter 9 onward and every Pal Do Pal Ke Lamhe chapter when available.",
-      "Super Supporter: ₹299 per year. Both stories, the Super Supporter badge and priority comments."
-    ],
-    tail: [
-      "Pal Do Pal Ke Lamhe is planned to begin on 25 April 2027. The ₹19 Supporter plan does not include it.",
-      "Membership renews automatically through the Razorpay UPI AutoPay mandate approved at checkout. Supporter and Premium Supporter renew monthly; Super Supporter renews yearly at ₹299. Cancellation stops future renewals, while access continues until the current paid period ends.",
-      "Membership payments are not refundable. Cancelling stops future renewals and does not return a payment already made."
+      "All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read. No membership, subscription or payment is required to access published chapters.",
+      "Atma Rekha is moving away from paid access. Existing payment agreements or recurring mandates are separate from website access changes and are not automatically cancelled by making chapters free. If you previously approved a recurring mandate, check its status with your payment provider and contact support if you need help.",
+      "Historical payment records may be retained where needed for accounting, security, dispute handling or legal compliance."
     ]
   },
   {

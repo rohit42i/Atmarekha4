@@ -7,8 +7,7 @@ import InfoPage from './InfoPage';
 import HomeAnnouncement from './HomeAnnouncement';
 import PalDoPalKeLamhe from './PalDoPalKeLamhe';
 import { buildPdlplChapters } from './palDoPalKeLamhe';
-import { fetchAuthenticatedMediaBlobUrl, getCurrentMembership, supabase } from './supabase';
-import { getAdminRole } from './adminAuth';
+import { fetchAuthenticatedMediaBlobUrl, supabase } from './supabase';
 import axios from 'axios';
 import { addComment, createReaderJourneySessionId, fetchChapterComments, fetchChapterEngagement, fetchCommentLikes, fetchPublicEngagement, likeComment, recordChapterShare, recordChapterView, recordReaderJourneyEvent, reportComment, sendReaderJourneyExitBeacon, submitRating } from './engagement';
 import { chapterCanonicalUrl, chapterLanguageUrl, chapterPath, findChapterForPath, getSiteRoute, isChapterPath, legacyChapterIdFromHash } from './routes';
@@ -18,24 +17,8 @@ import PrivacyCenter from './PrivacyCenter.jsx';
 import { captureMarketingAttribution } from './attribution';
 import MorePage from './MorePage.jsx';
 
-const MEMBER_PLAN_IDS = new Set(['mini_member', 'supporter', 'premium', 'premium_yearly']);
-
 async function canReadAtmaChapter(chapter) {
-  const raw = chapter?.chapterNumber ?? chapter?.chapter_number;
-  const number = raw === null || raw === undefined || raw === '' ? null : Number(raw);
-  if (number === null || !Number.isFinite(number) || number <= 8) return true;
-  try {
-    const { data: sessionData } = await supabase.auth.getSession();
-    const user = sessionData?.session?.user;
-    if (!user) return false;
-    const [planId, role] = await Promise.all([
-      getCurrentMembership(user.id),
-      getAdminRole(user.id),
-    ]);
-    return MEMBER_PLAN_IDS.has(String(planId || '').trim().toLowerCase()) || role === 'owner' || role === 'admin';
-  } catch {
-    return false;
-  }
+  return published(chapter);
 }
 
 // Keep the existing application implementation intact; this comment marks the production hotfix deployment.
@@ -708,8 +691,8 @@ export default function App() { const route = useHashRoute(); const [chapters, s
         about: 'Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English.',
         contact: 'Contact the Atma Rekha team for support, feedback, or general enquiries.',
         report: 'Report an issue with Atma Rekha website content or community activity.',
-        privacy: 'Read how Atma Rekha processes account, profile, reading, community, membership, email, analytics and payment data.',
-        terms: 'Read the Atma Rekha terms of use for comic access, accounts, memberships, payments and community features.',
+        privacy: 'Read how Atma Rekha processes account, profile, reading, community, email, analytics and payment records.',
+        terms: 'Read the Atma Rekha terms of use for free comic access, accounts and community features.',
       };
       description = infoDescriptions[infoType] || infoDescriptions.about;
     } else if (type === 'privacy-center') {
@@ -718,9 +701,6 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     } else if (type === 'community') {
       title = 'Atma Rekha | Community';
       description = 'The Atma Rekha community is a space for readers to discuss the comic and follow official updates.';
-    } else if (type === 'membership') {
-      title = 'Atma Rekha | Membership';
-      description = 'View Atma Rekha membership information and current reading access options on the official website.';
     } else if (type === 'pal-do-pal-ke-lamhe') {
       title = 'Atma Rekha | Pal Do Pal Ke Lamhe';
       description = 'Pal Do Pal Ke Lamhe is a school life side story from Atma Rekha, starting April 25, 2027.';

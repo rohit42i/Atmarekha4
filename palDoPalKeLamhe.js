@@ -44,22 +44,8 @@ const PDLPL_ACCESS_CACHE_MS = 30 * 1000;
 
 export async function getPdlplMemberAccess() {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { user: null, member: false, admin: false };
-  if (pdlplAccessCache.key === user.id && pdlplAccessCache.expiresAt > Date.now() && pdlplAccessCache.value) return pdlplAccessCache.value;
-
-  const [planId, role] = await Promise.all([
-    getCurrentMembership(user.id),
-    getAdminRole(user.id),
-  ]);
-
-  const result = {
-    user,
-    planId: String(planId || '').trim().toLowerCase() || null,
-    member: ['supporter', 'premium', 'premium_yearly'].includes(String(planId || '').trim().toLowerCase()),
-    admin: isAdminRole(role),
-  };
-  pdlplAccessCache = { key: user.id, value: result, expiresAt: Date.now() + PDLPL_ACCESS_CACHE_MS };
-  return result;
+  const role = user ? await getAdminRole(user.id).catch(() => null) : null;
+  return { user: user || null, planId: null, member: true, admin: isAdminRole(role) };
 }
 
 export async function buildPdlplChapterPages(chapterId) {

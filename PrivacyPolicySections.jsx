@@ -14,7 +14,7 @@ export default function PrivacyPolicySections() {
         <li><strong>Account and profile:</strong> email address, account ID, display name, avatar, profile details, age confirmation and account status.</li>
         <li><strong>Reading and community:</strong> chapters viewed, reading progress, bookmarks, ratings, comments, reports and related activity.</li>
         <li><strong>Anonymous reading analytics:</strong> a random browser identifier that is hashed before storage, individual chapter openings, daily unique browser and chapter counts, pages confirmed after a brief visibility period with their timestamps, the highest confirmed page and page open when a visit ends, chapter completion, time while the reader tab is visible and focused, and best-effort exit timestamps and reasons. When a browser does not send an exit event, a visit may be marked inactive after 30 minutes and an estimated end time may be calculated from its last recorded activity; this is not treated as the exact time a reader closed the tab. Broad device and entry-source categories are also stored. Full referring URLs and query strings are not stored in these analytics records. These records are not linked to account names and do not store raw IP addresses.</li>
-        <li><strong>Membership and payments:</strong> selected plan, subscription status, billing period, and Razorpay transaction or subscription references and payment status.</li>
+        <li><strong>Historical payment records:</strong> existing Razorpay transaction or subscription references, previous plan details and payment status where needed for accounting, security or dispute handling.</li>
         <li><strong>Email and preferences:</strong> verification events, delivery records, reader update preferences and unsubscribe status.</li>
         <li><strong>Technical and usage information:</strong> page and chapter views, basic performance metrics, and technical request information such as browser or IP data where provided by the site or its services.</li>
         <li><strong>Media:</strong> profile images, comic pages and chapter covers stored or displayed by the website.</li>
@@ -26,8 +26,8 @@ export default function PrivacyPolicySections() {
         <li>To create and manage accounts, verify email addresses and help users recover access.</li>
         <li>To display comic pages and save reading progress, bookmarks and reader preferences.</li>
         <li>To display comments and ratings, review reports and manage community content.</li>
-        <li>To confirm membership payments, maintain access and manage subscriptions.</li>
-        <li>To send account, verification, security, payment and membership emails.</li>
+        <li>To maintain historical payment records and respond to payment questions or disputes.</li>
+        <li>To send account, verification, security and essential payment related emails.</li>
         <li>To send chapter announcements and reader updates according to your preferences.</li>
         <li>To understand chapter views, improve site performance and investigate technical issues.</li>
       </ul>
@@ -35,7 +35,7 @@ export default function PrivacyPolicySections() {
     </Section>
 
     <Section title="3. Services used by Atma Rekha">
-      <p><strong>Supabase</strong> provides account sign in and backend data services. <strong>Cloudflare</strong> provides website infrastructure, analytics and media storage. <strong>Resend</strong> delivers email. <strong>Razorpay</strong> processes membership payments.</p>
+      <p><strong>Supabase</strong> provides account sign in and backend data services. <strong>Cloudflare</strong> provides website infrastructure, analytics and media storage. <strong>Resend</strong> delivers email. <strong>Razorpay</strong> processed previous payments and may retain transaction records.</p>
       <p>These services receive information needed to perform their functions. Payment information is handled through Razorpay; do not send passwords, OTPs, UPI PINs, CVVs or full card details to Atma Rekha by email.</p>
     </Section>
 
@@ -46,7 +46,7 @@ export default function PrivacyPolicySections() {
     </Section>
 
     <Section title="5. Retention and account deletion">
-      <p>We keep information while it is needed to run the account or feature, maintain a membership, support payments, manage community reports or address technical issues. Different services may keep their own logs or backups for different periods.</p>
+      <p>We keep information while it is needed to run the account or feature, retain historical payment records, support payment queries, manage community reports or address technical issues. Different services may keep their own logs or backups for different periods.</p>
       <p>To request account deletion, use the Privacy Center, confirm your password and verify the request by email OTP. A recovery window of 14 days starts after email verification. After that window, the request is reviewed and eligible information is processed for deletion. The request is not an instant erase, and some payment, security, moderation or backup records may remain for a period.</p>
     </Section>
 
