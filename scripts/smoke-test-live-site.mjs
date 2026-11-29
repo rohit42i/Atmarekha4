@@ -143,19 +143,19 @@ const html = await homepage.text();
 // one fresh nonce shared by every script tag and that the HTML is not cached.
 const csp = homepage.headers.get("content-security-policy") || "";
 assert.match(csp, /script-src[^;]*'strict-dynamic'/i, "HTML CSP must use strict-dynamic for AdSense.");
-assert.match(csp, /object-src\\s+'none'/i, "HTML CSP must block object embeds.");
-assert.match(csp, /base-uri\\s+'none'/i, "HTML CSP must block injected base URLs.");
-const nonceMatch = html.match(/<script\\b[^>]*\\bnonce=["']([^"']+)["']/i);
+assert.match(csp, /object-src\s+'none'/i, "HTML CSP must block object embeds.");
+assert.match(csp, /base-uri\s+'none'/i, "HTML CSP must block injected base URLs.");
+const nonceMatch = html.match(/<script\b[^>]*\bnonce=["']([^"']+)["']/i);
 assert.ok(nonceMatch, "HTML script tags must carry a CSP nonce.");
-const scriptNonces = [...html.matchAll(/<script\\b([^>]*)>/gi)].map(match => {
-  const found = match[1].match(/\\bnonce=["']([^"']+)["']/i);
+const scriptNonces = [...html.matchAll(/<script\b([^>]*)>/gi)].map(match => {
+  const found = match[1].match(/\bnonce=["']([^"']+)["']/i);
   return found ? found[1] : null;
 });
 assert.ok(scriptNonces.length > 0 && scriptNonces.every(value => value === nonceMatch[1]), "Every HTML script tag must use the same response nonce.");
 assert.ok(csp.includes("'nonce-" + nonceMatch[1] + "'"), "HTML CSP must authorize the nonce attached to its script tags.");
-assert.match(homepage.headers.get("cache-control") || "", /\\bno-store\\b/i, "Nonce-bearing HTML must not be browser cached.");
-assert.match(homepage.headers.get("cdn-cache-control") || "", /\\bno-store\\b/i, "Nonce-bearing HTML must not be CDN cached.");
-assert.match(html, /pagead\\.googlesyndication\\.com\\/pagead\\/js\\/adsbygoogle\\.js/i, "AdSense loader must remain in the document shell.");
+assert.match(homepage.headers.get("cache-control") || "", /\bno-store\b/i, "Nonce-bearing HTML must not be browser cached.");
+assert.match(homepage.headers.get("cdn-cache-control") || "", /\bno-store\b/i, "Nonce-bearing HTML must not be CDN cached.");
+assert.match(html, /pagead\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i, "AdSense loader must remain in the document shell.");
 
 // Verify the actual social preview image is publicly retrievable, lightweight,
 // JPEG encoded, and exactly 1200 x 630. Metadata alone does not prove it works.
