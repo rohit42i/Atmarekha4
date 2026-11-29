@@ -131,31 +131,6 @@ async function isAdmin(user, request, env) {
   return Array.isArray(rows) && rows.length > 0;
 }
 
-async function hasMembership(user, request, env) {
-  const authorization = getBearer(request);
-  if (!authorization || !user?.id) return false;
-
-  const rows = await supabaseRows(env, authorization, 'user_subscriptions', {
-    select: 'plan_id,status,current_period_end',
-    user_id: `eq.${user.id}`,
-    status: 'in.(active,cancelled)',
-  });
-
-  const now = Date.now();
-
-  return (rows || []).some(row => {
-    if (!['supporter', 'premium', 'premium_yearly'].includes(String(row?.plan_id || '').toLowerCase())) return false;
-
-    const end = row.current_period_end
-      ? new Date(row.current_period_end).getTime()
-      : null;
-
-    if (row.status === 'active') return end === null || end > now;
-
-    return row.status === 'cancelled' && end !== null && end > now;
-  });
-}
-
 function objectKey(request) {
   const pathname = new URL(request.url).pathname;
   if (!pathname.startsWith('/media/')) return null;
