@@ -95,7 +95,8 @@ function setAlternates(html, alternates) {
 }
 
 function privatePath(path) {
-  return /^\/(?:admin(?:\/|$)|profile(?:\/|$)|reader\/[^/]+$|read\/[^/]+$|more$|membership$|group-chat$|community(?:\/|$)|login$|signup$|bookmarks$|account(?:\/|$)|notifications$|settings(?:\/|$)|security$|privacy-center$|pal-do-pal-ke-lamhe\/read\/[^/]+$|maintenance$|403$|430$|503$)/i.test(path);
+  return /^\/(?:admin|profile|membership|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path)
+    || /^\/(?:reader\/[^/]+|read\/[^/]+|more|notifications|security|privacy-center|settings(?:\/|$)|pal-do-pal-ke-lamhe\/read\/[^/]+)$/.test(path);
 }
 
 function knownPath(path) {
