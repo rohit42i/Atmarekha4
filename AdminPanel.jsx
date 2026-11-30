@@ -1296,7 +1296,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
   useEffect(() => {
     const syncAdminTab = () => setTab(adminTabFromLocation());
     window.addEventListener('popstate', syncAdminTab);
-    if (window.location.pathname.replace(/\\/+$/, '') === '/admin') navigateTo('/admin/control-room', { replace: true });
+    if (window.location.pathname.replace(/\/+$/, '') === '/admin') navigateTo('/admin/control-room', { replace: true });
     return () => window.removeEventListener('popstate', syncAdminTab);
   }, []);
   useEffect(() => {
