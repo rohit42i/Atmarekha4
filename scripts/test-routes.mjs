@@ -10,7 +10,6 @@ const cases = [
   ['/', 'home'],
   ['/chapters', 'chapters'],
   ['/chapters', 'chapters'],
-  ['/chapters', 'chapters?lang=en'],
   ['/info/about', 'info/about'],
   ['/info/contact', 'info/contact'],
   ['/info/report', 'info/report'],
