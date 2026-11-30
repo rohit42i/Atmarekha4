@@ -8,6 +8,7 @@ import HomeAnnouncement from './HomeAnnouncement';
 import PalDoPalKeLamhe from './PalDoPalKeLamhe';
 import { buildPdlplChapters } from './palDoPalKeLamhe';
 import { fetchAuthenticatedMediaBlobUrl, supabase } from './supabase';
+import { getAdminRole } from './adminAuth';
 import axios from 'axios';
 import { addComment, createReaderJourneySessionId, fetchChapterComments, fetchChapterEngagement, fetchCommentLikes, fetchPublicEngagement, likeComment, recordChapterShare, recordChapterView, recordReaderJourneyEvent, reportComment, sendReaderJourneyExitBeacon, submitRating } from './engagement';
 import { chapterActionPath, chapterCanonicalUrl, chapterLanguageUrl, chapterPath, findChapterForPath, getSiteRoute, isChapterPath, legacyChapterIdFromHash, navigateTo } from './routes';
