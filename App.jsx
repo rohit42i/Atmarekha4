@@ -770,7 +770,7 @@ export default function App() { const route = useHashRoute(); const [chapters, s
       ? chapterCanonicalUrl(chapter)
       : type === 'chapter'
         ? SITE_URL + routeUrl.pathname + routeUrl.search
-        : ['admin','profile','membership','group-chat','community','login','signup','bookmarks','account','privacy-center','security','more','public-profile','reader','notifications','not-found','maintenance','403','430','503'].includes(type) ? SITE_URL + window.location.pathname : SITE_URL + publicRoute;
+        : (['admin','profile','membership','group-chat','community','login','signup','bookmarks','account','privacy-center','security','more','public-profile','reader','notifications','not-found','maintenance','403','430','503'].includes(type) || type === 'pal-do-pal-ke-lamhe' && routeParts[1] === 'read') ? SITE_URL + window.location.pathname : SITE_URL + publicRoute;
 
     const chapterLanguage = chapter
       ? normalizeChapterLanguage(chapter.language)
@@ -797,7 +797,7 @@ export default function App() { const route = useHashRoute(); const [chapters, s
       '403',
       '430',
       '503',
-    ].includes(type) || type.endsWith('-admin');
+    ].includes(type) || (type === 'pal-do-pal-ke-lamhe' && routeParts[1] === 'read') || type.endsWith('-admin');
 
     const unresolvedChapter = type === 'chapter' && !chapter;
     const robots = isPrivateRoute || unresolvedChapter
