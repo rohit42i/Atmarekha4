@@ -96,7 +96,7 @@ function setAlternates(html, alternates) {
 
 function privatePath(path) {
   return /^\/(?:admin|profile|membership|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path)
-    || /^\/(?:reader\/[^/]+|read\/[^/]+|more|notifications|security|privacy-center|settings(?:\/[^/]+)?|pal-do-pal-ke-lamhe\/read\/[^/]+)$/.test(path);
+    || /^\/(?:reader\/[^/]+|read\/[^/]+|more|notifications|security|privacy-center|settings(?:\/[^/]+)?|pal-do-pal-ke-lamhe\/(?:read|rate)\/[^/]+)$/.test(path);
 }
 
 function knownPath(path) {
