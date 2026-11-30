@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import Membership from './Membership.jsx';
 import GroupChat from './GroupChat.jsx';
 import { supabase } from './supabase';
 
@@ -91,7 +90,6 @@ export default function FeatureUnlocks() {
   }, []);
 
   return <>
-    {flags.membership_unlocked && <Membership />}
-    {flags.group_chat_unlocked && <GroupChat />}
+    <GroupChat />
   </>;
 }
