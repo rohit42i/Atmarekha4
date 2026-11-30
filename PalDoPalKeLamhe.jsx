@@ -11,6 +11,7 @@ import {
 import { fetchPdlplMedia } from './pdlplR2';
 import { fetchPdlplPublicEngagement, fetchPdlplChapterEngagement, getPdlplBookmark, togglePdlplBookmark, recordPdlplChapterView, recordPdlplChapterShare, submitPdlplRating, getPdlplReadingProgress, savePdlplReadingProgress } from './pdlplEngagement';
 import { supabase } from './supabase';
+import { getSiteRoute, navigateTo } from './routes';
 import './pal-do-pal-ke-lamhe.css';
 
 function formatDate(value) {
@@ -35,7 +36,7 @@ function openPdlplMembership(chapter) {
       title: chapter?.title || '',
     }));
   } catch {}
-  window.location.hash = 'membership';
+  navigateTo('/membership');
 }
 
 function LockedModal({ chapter, onClose, user, planId }) {
@@ -501,12 +502,13 @@ export default function PalDoPalKeLamhe() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('chapter');
   const [lockChapter, setLockChapter] = useState(null);
-  const [route, setRoute] = useState(() => window.location.hash.replace(/^#/, ''));
+  const [route, setRoute] = useState(getSiteRoute);
 
   useEffect(() => {
-    const update = () => setRoute(window.location.hash.replace(/^#/, ''));
+    const update = () => setRoute(getSiteRoute());
     window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    return () => { window.removeEventListener('hashchange', update); window.removeEventListener('popstate', update); };
   }, []);
 
   const load = useCallback(async () => {
@@ -580,11 +582,11 @@ export default function PalDoPalKeLamhe() {
       setLockChapter(chapter);
       return;
     }
-    window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
+    navigateTo('/' + PDLPL_ROUTE + '/read/' + encodeURIComponent(chapter.id));
   }, [member, admin]);
 
   const closeReader = useCallback(() => {
-    window.location.hash = PDLPL_ROUTE;
+    navigateTo('/' + PDLPL_ROUTE);
   }, []);
 
   const visibleChapters = useMemo(() => {
@@ -632,7 +634,7 @@ export default function PalDoPalKeLamhe() {
         stats={stats}
         onOpen={openChapter}
         onRating={setRatingChapter}
-        onBack={() => { window.location.hash = 'home'; }}
+        onBack={() => navigateTo('/')}
         language={language}
         onLanguageChange={value => { setLanguage(value); window.localStorage.setItem('pdlpl-language', value); }}
         query={query}
