@@ -642,6 +642,23 @@ export default {
       if (hasTrailingSlash) url.pathname = canonicalPath;
       return Response.redirect(url.toString(), 301);
     }
+    if (canNormalizePath) {
+      const legacyPathRedirects = {
+        "/group-chat": "/community/chat",
+        "/security": "/settings/security",
+        "/bookmarks": "/profile/favourites",
+        "/account": "/profile",
+        "/account/profile": "/profile",
+        "/account/security": "/settings/security",
+        "/account/notifications": "/settings/notifications",
+        "/notifications": "/settings/notifications",
+      };
+      const targetPath = legacyPathRedirects[canonicalPath];
+      if (targetPath) {
+        url.pathname = targetPath;
+        return Response.redirect(url.toString(), 301);
+      }
+    }
     if (request.method === "GET" && url.pathname === "/sitemap.xml") {
       return withSecurityHeaders(await serveSitemap(request, env));
     }
