@@ -61,6 +61,8 @@ function routeForPath(pathname, search = '') {
   return 'not-found';
 }
 
+export function resolveSiteRoute(pathname, search = '') { return routeForPath(pathname, search); }
+
 export function chapterPath(chapter) {
   if (!chapter?.id) return '/chapters';
   const rawNumber = chapter.chapterNumber;
