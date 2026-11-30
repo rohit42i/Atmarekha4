@@ -41,6 +41,7 @@ function routeForPath(pathname, search = '') {
   if (path === '/more') return 'more';
   if (path === '/profile' || /^\/profile\/(?:edit|history|favourites|ratings|comments)$/.test(path)) return path.slice(1);
   if (/^\/reader\/[^/]+$/.test(path)) return 'public-profile/' + safeDecode(path.split('/')[2]);
+  if (/^\/read\/[^/]+$/.test(path)) return 'read-chapter/' + safeDecode(path.split('/')[2]);
   if (path === '/community') return 'community';
   if (path === '/community/chat' || path === '/group-chat') return 'group-chat';
   if (path === '/membership') return 'membership';
