@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import GroupChat from './GroupChat.jsx';
+import GroupChat, { GroupChatLauncher } from './GroupChat.jsx';
 import { supabase } from './supabase';
 
 const DEFAULT_FLAGS = { membership_unlocked: false, group_chat_unlocked: false };
@@ -44,10 +44,12 @@ async function recordLoginOncePerUser() {
 
 export default function FeatureUnlocks() {
   const [flags, setFlags] = useState(DEFAULT_FLAGS);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     let active = true;
 
+    supabase.auth.getSession().then(({ data }) => { if (active) setUser(data?.session?.user || null); });
     const refresh = async () => {
       const tracked = await recordLoginOncePerUser();
       if (!active) return;
@@ -68,6 +70,7 @@ export default function FeatureUnlocks() {
 
     const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!active) return;
+      setUser(session?.user || null);
       if (event === 'SIGNED_IN' && session?.user) {
         const tracked = await recordLoginOncePerUser();
         if (!active) return;
@@ -91,5 +94,6 @@ export default function FeatureUnlocks() {
 
   return <>
     <GroupChat />
+    <GroupChatLauncher user={user} />
   </>;
 }
