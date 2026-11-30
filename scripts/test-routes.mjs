@@ -31,7 +31,7 @@ const cases = [
   ['/community', 'community'],
   ['/community/chat', 'group-chat'],
   ['/group-chat', 'group-chat'],
-  ['/membership', 'membership'],
+  ['/membership', 'chapters'],
   ['/login', 'login'],
   ['/signup', 'signup'],
   ['/admin/chapters', 'admin'],
