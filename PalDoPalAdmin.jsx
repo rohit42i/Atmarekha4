@@ -909,13 +909,13 @@ export default function PalDoPalAdmin({ embedded = false }) {
   return <Root className={rootClass}>
     {!embedded && <header className="pdlpl-admin-header">
       <div>
-        <button type="button" onClick={() => { window.location.hash = 'admin'; }}>←</button>
+        <button type="button" onClick={() => { navigateTo('/admin/control-room'); }}>←</button>
         <div><span>SIDE STORY ADMIN</span><h1>Pal Do Pal Ke Lamhe</h1><p>Cloudflare R2 media · separate PDPL metadata.</p></div>
       </div>
-      <div className="pdlpl-admin-header-actions"><button type="button" onClick={() => { window.location.hash = 'admin'; }}>Admin Dashboard</button><button type="button" className="pdlpl-admin-home" onClick={() => { navigateTo('/' + PDLPL_ROUTE); }}>View Side Story</button></div>
+      <div className="pdlpl-admin-header-actions"><button type="button" onClick={() => { navigateTo('/admin/control-room'); }}>Admin Dashboard</button><button type="button" className="pdlpl-admin-home" onClick={() => { navigateTo('/' + PDLPL_ROUTE); }}>View Side Story</button></div>
     </header>}
 
-    {embedded && <div className="pdlpl-embedded-heading"><div><span>PAL DO PAL KE LAMHE</span><h2>Side Story Upload & Management</h2><p>Separate chapters, pages, and Cloudflare R2 media.</p></div><div className="pdlpl-admin-header-actions"><button type="button" onClick={load} disabled={loading || busy}>Refresh</button><button type="button" onClick={() => { window.location.hash = PDLPL_ROUTE; }}>View public side story</button></div></div>}
+    {embedded && <div className="pdlpl-embedded-heading"><div><span>PAL DO PAL KE LAMHE</span><h2>Side Story Upload & Management</h2><p>Separate chapters, pages, and Cloudflare R2 media.</p></div><div className="pdlpl-admin-header-actions"><button type="button" onClick={load} disabled={loading || busy}>Refresh</button><button type="button" onClick={() => { navigateTo('/' + PDLPL_ROUTE); }}>View public side story</button></div></div>}
 
     <section className="pdlpl-admin-layout">
       <form id="pdlpl-upload-chapter" className="pdlpl-admin-card pdlpl-form" onSubmit={saveChapter}>
