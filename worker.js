@@ -352,7 +352,7 @@ async function addServerSeo(request, response, env) {
   if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
     try {
       const chapters = await loadPublishedChapters(env);
-      const chapter = findChapter(path, url, chapters);
+      const chapter = findChapter(seoPath, url, chapters);
       chapterResolved = Boolean(chapter);
       if (!chapter) {
         html = setMeta(html, "name", "robots", "noindex,nofollow,noarchive");
@@ -431,11 +431,11 @@ async function addServerSeo(request, response, env) {
   if (path === "/" || path === "/chapters" || path === "/info/about" || /^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
     try {
       const fallbackChapters = await loadPublishedChapters(env);
-      const fallbackContent = buildNoScriptFallback(path, url, fallbackChapters);
+      const fallbackContent = buildNoScriptFallback(seoPath, url, fallbackChapters);
       if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
       if (chapterResolved === false) headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     } catch (_) {
-      const fallbackContent = buildNoScriptFallback(path, url, []);
+      const fallbackContent = buildNoScriptFallback(seoPath, url, []);
       if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
     }
   }
