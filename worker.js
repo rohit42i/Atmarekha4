@@ -95,14 +95,14 @@ function setAlternates(html, alternates) {
 }
 
 function privatePath(path) {
-  return /^\/(?:admin|profile|membership|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path) || path === "/privacy-center";
+  return /^\\/(?:admin(?:\\/|$)|profile(?:\\/|$)|reader\\/[^/]+$|more$|membership$|group-chat$|community(?:\\/|$)|login$|signup$|bookmarks$|account(?:\\/|$)|notifications$|settings(?:\\/|$)|security$|privacy-center$|maintenance$|403$|430$|503$)/i.test(path);
 }
 
 function knownPath(path) {
   if (path === "/" || path === "/chapters" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
-  if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
-  if (/^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path)) return true;
-  return false;
+  if (/^\\/info\\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
+  if (/^\\/chapter\\/\\d+(?:\\.\\d+)?$/.test(path) || /^\\/chapter\\/special\\/[^/]+$/.test(path)) return true;
+  return privatePath(path);
 }
 
 function normalizeLanguage(value) {
