@@ -51,7 +51,10 @@ function routeForPath(pathname, search = '') {
   if (path === '/login') return 'login';
   if (path === '/signup') return 'signup';
   if (path === '/admin' || path.startsWith('/admin/')) return 'admin';
-  if (/^\/(?:account|bookmarks|notifications)(?:\/|$)/.test(path)) return path.slice(1) + search;
+  if (path === '/bookmarks') return 'profile/favourites';
+  if (path === '/account' || path === '/account/profile') return 'profile';
+  if (path === '/account/security') return 'security';
+  if (path === '/account/notifications' || path === '/notifications') return 'more';
   if (/^\/(?:maintenance|403|430|503)$/.test(path)) return path.slice(1);
   return 'not-found';
 }
