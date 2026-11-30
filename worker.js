@@ -272,10 +272,12 @@ function buildNoScriptFallback(path, url, chapters) {
 
 async function addServerSeo(request, response, env) {
   const url = new URL(request.url);
-  const path = url.pathname === "/" ? "/" : "/" + url.pathname.replace(/^\/+|\/+$/g, "");
+  const path = url.pathname === "/" ? "/" : "/" + url.pathname.replace(/^\\/+|\\/+$/g, "");
+  const chapterActionMatch = path.match(/^(\\/chapter\\/(?:\\d+(?:\\.\\d+)?|special\\/[^/]+))\\/(?:comments|rate)$/);
+  const seoPath = chapterActionMatch ? chapterActionMatch[1] : path;
   const headers = new Headers(response.headers);
   const isPrivate = privatePath(path);
-  const isKnown = knownPath(path);
+  const isKnown = knownPath(seoPath);
   let chapterResolved = null;
 
   if (!isKnown && response.status === 200 && (headers.get("Content-Type") || "").toLowerCase().includes("text/html")) {
