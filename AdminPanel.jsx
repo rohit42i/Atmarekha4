@@ -844,7 +844,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
       pin_target: item.pin_target || (item.is_pinned ? 'atma' : 'none'),
       display_position: item.display_position ? String(item.display_position) : '',
     });
-    setTab('Announcements');
+    activateTab('Announcements');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
