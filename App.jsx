@@ -185,8 +185,9 @@ function ChapterList({ chapters, onBack }) {
     try {
       const urlLanguage = new URLSearchParams(window.location.search).get('lang');
       if (urlLanguage === 'en' || urlLanguage === 'hi') return normalizeChapterLanguage(urlLanguage);
-      return normalizeChapterLanguage(window.localStorage.getItem('atma-language'));
-    } catch { return 'hi'; }
+      const savedLanguage = window.localStorage.getItem('atma-language');
+      return savedLanguage === 'en' || savedLanguage === 'hi' ? normalizeChapterLanguage(savedLanguage) : 'en';
+    } catch { return 'en'; }
   });
   const languageChapters = useMemo(
     () => chapters.filter(chapter => normalizeChapterLanguage(chapter.language) === language),
