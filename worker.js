@@ -18,8 +18,8 @@ const STATIC_SEO = {
   "/info/about": ["Atma Rekha | About the Creator", "Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English."],
   "/info/contact": ["Atma Rekha | Contact", "Contact the creator of Atma Rekha for reader support, publication enquiries, or website feedback."],
   "/info/report": ["Atma Rekha | Report a Problem", "Report a website issue, content concern, or accessibility problem to the Atma Rekha team."],
-  "/info/privacy": ["Atma Rekha | Privacy Policy", "Learn how Atma Rekha handles account, reading, community, membership, email, analytics, security, and payment information."],
-  "/info/terms": ["Atma Rekha | Terms of Use", "Read the terms for Atma Rekha accounts, comic access, community features, memberships, payments, and moderation."],
+  "/info/privacy": ["Atma Rekha | Privacy Policy", "Learn how Atma Rekha handles account, reading, community, email, analytics, and security information."],
+  "/info/terms": ["Atma Rekha | Terms of Use", "Read the terms for Atma Rekha accounts, comic access, community features, and moderation."],
   "/pal-do-pal-ke-lamhe": ["Pal Do Pal Ke Lamhe | Atma Rekha", "Read about Pal Do Pal Ke Lamhe, a separate school-life story from the creator of Atma Rekha."],
 };
 
@@ -95,7 +95,7 @@ function setAlternates(html, alternates) {
 }
 
 function privatePath(path) {
-  return /^\/(?:admin|profile|membership|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path)
+  return /^\/(?:admin|profile|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path)
     || /^\/(?:reader\/[^/]+|read\/[^/]+|more|notifications|security|privacy-center|settings(?:\/[^/]+)?|pal-do-pal-ke-lamhe\/(?:read|rate)\/[^/]+)$/.test(path);
 }
 
@@ -645,6 +645,7 @@ export default {
     if (canNormalizePath) {
       const legacyPathRedirects = {
         "/group-chat": "/community/chat",
+        "/membership": "/chapters",
         "/security": "/settings/security",
         "/bookmarks": "/profile/favourites",
         "/account": "/profile",
