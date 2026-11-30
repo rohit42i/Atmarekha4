@@ -48,6 +48,7 @@ const cases = [
   ['/chapter/special/intro-abc123/comments', 'chapter/special/intro-abc123?panel=comments'],
   ['/pal-do-pal-ke-lamhe', 'pal-do-pal-ke-lamhe'],
   ['/pal-do-pal-ke-lamhe/read/chapter-123', 'pal-do-pal-ke-lamhe/read/chapter-123'],
+  ['/pal-do-pal-ke-lamhe/rate/chapter-123', 'pal-do-pal-ke-lamhe/rate/chapter-123'],
   ['/unknown-route', 'not-found'],
 ];
 
