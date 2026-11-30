@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase, getPublicReaderTiers } from './supabase';
 import SubscriberBadge from './SubscriberBadge.jsx';
 import { fetchChapterComments, fetchAnnouncementComments, fetchCommunityPostComments, fetchCommentLikes, likeComment, unlikeComment, reportComment, addComment } from './engagement';
-import { getRenderedChapterId, legacyChapterIdFromHash } from './routes';
+import { getRenderedChapterId, legacyChapterIdFromHash, navigateTo } from './routes';
 import { fetchPdlplChapterComments, fetchPdlplCommentLikes, likePdlplComment, unlikePdlplComment, reportPdlplComment, addPdlplComment } from './pdlplEngagement';
 
 const ago = value => { const d = Math.max(0, Date.now() - new Date(value).getTime()); const m = Math.floor(d / 60000); if (m < 1) return 'just now'; if (m < 60) return `${m}m`; const h = Math.floor(m / 60); if (h < 24) return `${h}h`; const days = Math.floor(h / 24); if (days < 30) return `${days}d`; if (days < 365) return `${Math.floor(days / 30)}mo`; return `${Math.floor(days / 365)}y`; };
@@ -127,7 +127,7 @@ export default function EnhancedComments() {
   ()=>sortCommentFeed(comments.filter(c=>!c.parent_comment_id),membershipPlans,likes.counts,profilesById),
   [comments,membershipPlans,likes.counts,profilesById]
 ); const child=useMemo(()=>comments.filter(c=>c.parent_comment_id),[comments]); const profile=id=>profiles[id]||null;
-  const goProfile=id=>{if(!id)return;setPreview(null);setOpen(false);window.requestAnimationFrame(()=>{window.location.hash=`public-profile/${encodeURIComponent(id)}`})};
+  const goProfile=id=>{if(!id)return;setPreview(null);setOpen(false);window.requestAnimationFrame(()=>{navigateTo('/reader/'+encodeURIComponent(id))})};
   const ensureAuth=()=>{if(user)return true;setError('Please log in to do this action.');window.dispatchEvent(new CustomEvent('atma-open-auth',{detail:{mode:'login'}}));return false};
   const post=async event=>{event.preventDefault();if(!ensureAuth()||busy)return;const clean=text.trim();if(!clean)return;setBusy(true);setError('');try{const row=source==='pdlpl'?await addPdlplComment({chapterId,content:clean,parentCommentId:replyTo}):await addComment({chapterId: source==='community'?null:(chapterId||null), announcementId: announcementId || null, communityPostId: communityPostId || null, content:clean,parentCommentId:replyTo});setComments(p=>[...p,row]);setText('');setReplyTo(null)}catch(e){setError(friendlyError(e,'We couldn’t post your comment. Please try again.'))}finally{setBusy(false)}};
   const toggleLike=async comment=>{if(!ensureAuth())return;const liked=!!likes.liked[comment.id];try{if(liked){await (source==='pdlpl'?unlikePdlplComment(comment.id):unlikeComment(comment.id));setLikes(p=>({counts:{...p.counts,[comment.id]:Math.max(0,(p.counts[comment.id]||1)-1)},liked:{...p.liked,[comment.id]:false}}))}else{await (source==='pdlpl'?likePdlplComment(comment.id):likeComment(comment.id));setLikes(p=>({counts:{...p.counts,[comment.id]:(p.counts[comment.id]||0)+1},liked:{...p.liked,[comment.id]:true}}))}}catch(e){setError(friendlyError(e,'We couldn’t update the reaction. Please try again.'))}};

@@ -11,6 +11,7 @@ import {
 import { fetchPdlplMedia } from './pdlplR2';
 import { fetchPdlplPublicEngagement, fetchPdlplChapterEngagement, getPdlplBookmark, togglePdlplBookmark, recordPdlplChapterView, recordPdlplChapterShare, submitPdlplRating, getPdlplReadingProgress, savePdlplReadingProgress } from './pdlplEngagement';
 import { supabase } from './supabase';
+import { getSiteRoute, navigateTo } from './routes';
 import './pal-do-pal-ke-lamhe.css';
 
 function formatDate(value) {
@@ -35,7 +36,7 @@ function openPdlplMembership(chapter) {
       title: chapter?.title || '',
     }));
   } catch {}
-  window.location.hash = 'membership';
+  navigateTo('/membership');
 }
 
 function LockedModal({ chapter, onClose, user, planId }) {
@@ -432,7 +433,7 @@ function Reader({ chapter, chapters, onBack, onOpenChapter }) {
             <button type="button" className="reader-engagement-button reader-rating-button" onClick={() => setRatingOpen(true)} aria-label="Rate chapter"><span>★</span>{stats.rating.count ? stats.rating.average.toFixed(1) : '—'}</button>
             <button type="button" className="reader-engagement-button reader-comments-button" onClick={() => window.dispatchEvent(new CustomEvent('atma-open-pdlpl-comments',{detail:{chapterId:chapter.id}}))} aria-label="Open comments"><span>💬</span>{formatCount(stats.comments || 0)}</button>
             <button type="button" className="reader-share-button" onClick={async () => {
-              const shareUrl = `${window.location.origin}/pal-do-pal-ke-lamhe#${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
+              const shareUrl = `${window.location.origin}/${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
               const shareText = chapter.chapterNumber ? `Read Pal Do Pal Ke Lamhe Chapter ${chapter.chapterNumber}.` : 'Read Pal Do Pal Ke Lamhe.';
               try {
                 if (navigator.share) {
@@ -501,12 +502,13 @@ export default function PalDoPalKeLamhe() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('chapter');
   const [lockChapter, setLockChapter] = useState(null);
-  const [route, setRoute] = useState(() => window.location.hash.replace(/^#/, ''));
+  const [route, setRoute] = useState(getSiteRoute);
 
   useEffect(() => {
-    const update = () => setRoute(window.location.hash.replace(/^#/, ''));
+    const update = () => setRoute(getSiteRoute());
     window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    return () => { window.removeEventListener('hashchange', update); window.removeEventListener('popstate', update); };
   }, []);
 
   const load = useCallback(async () => {
@@ -569,6 +571,17 @@ export default function PalDoPalKeLamhe() {
     ? chapters.find(item => item.id === currentReaderId) || null
     : null;
 
+  const currentRatingId = useMemo(() => {
+    const cleanRoute = route.split('?')[0];
+    const prefix = `${PDLPL_ROUTE}/rate/`;
+    return cleanRoute.startsWith(prefix) ? decodeURIComponent(cleanRoute.slice(prefix.length)) : null;
+  }, [route]);
+
+  useEffect(() => {
+    if (!currentRatingId) { setRatingChapter(null); return; }
+    if (!loading) setRatingChapter(chapters.find(item => item.id === currentRatingId) || null);
+  }, [currentRatingId, chapters, loading]);
+
   useEffect(() => {
     if (!loading && currentReaderId && readerChapter && !member && !admin) {
       setLockChapter(readerChapter);
@@ -580,11 +593,11 @@ export default function PalDoPalKeLamhe() {
       setLockChapter(chapter);
       return;
     }
-    window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
+    navigateTo('/' + PDLPL_ROUTE + '/read/' + encodeURIComponent(chapter.id));
   }, [member, admin]);
 
   const closeReader = useCallback(() => {
-    window.location.hash = PDLPL_ROUTE;
+    navigateTo('/' + PDLPL_ROUTE);
   }, []);
 
   const visibleChapters = useMemo(() => {
@@ -631,8 +644,8 @@ export default function PalDoPalKeLamhe() {
         pageCounts={pageCounts}
         stats={stats}
         onOpen={openChapter}
-        onRating={setRatingChapter}
-        onBack={() => { window.location.hash = 'home'; }}
+        onRating={chapter => navigateTo('/' + PDLPL_ROUTE + '/rate/' + encodeURIComponent(chapter.id))}
+        onBack={() => navigateTo('/')}
         language={language}
         onLanguageChange={value => { setLanguage(value); window.localStorage.setItem('pdlpl-language', value); }}
         query={query}
@@ -640,7 +653,7 @@ export default function PalDoPalKeLamhe() {
         sort={sort}
         onSortChange={setSort}
       />
-      {ratingChapter && <PdlplRatingSheet chapter={ratingChapter} summary={stats[ratingChapter.id]?.rating} open onClose={() => setRatingChapter(null)} onChanged={load} />}
+      {ratingChapter && <PdlplRatingSheet chapter={ratingChapter} summary={stats[ratingChapter.id]?.rating} open onClose={() => { setRatingChapter(null); navigateTo('/' + PDLPL_ROUTE); }} onChanged={load} />}
       {lockChapter && <LockedModal chapter={lockChapter} user={memberUser} planId={memberPlanId} onClose={() => setLockChapter(null)} />}
     </>
   );

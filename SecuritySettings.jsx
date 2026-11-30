@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { verifyMfaCode } from './MfaGate.jsx';
+import { getSiteRoute, navigateTo } from './routes';
 
-const routeNow = () => window.location.hash.replace(/^#/, '') || 'home';
+const routeNow = () => getSiteRoute();
 
 export default function SecuritySettings() {
   const [route, setRoute] = useState(routeNow);
@@ -195,7 +196,7 @@ export default function SecuritySettings() {
   if (!user) {
     return <main className="security-page">
       <div className="security-shell">
-        <button type="button" className="security-back" onClick={() => { window.location.hash = 'profile'; }}>← Back to profile</button>
+        <button type="button" className="security-back" onClick={() => { navigateTo('/profile'); }}>← Back to profile</button>
         <section className="security-card">
           <p className="section-eyebrow">SECURITY</p>
           <h1>{loading ? 'Checking sign-in status' : 'Sign in to manage security'}</h1>
@@ -209,7 +210,7 @@ export default function SecuritySettings() {
 
   return <main className="security-page">
     <div className="security-shell">
-      <button type="button" className="security-back" onClick={() => { window.location.hash = 'profile'; }}>← Back to profile</button>
+      <button type="button" className="security-back" onClick={() => { navigateTo('/profile'); }}>← Back to profile</button>
       <section className="security-card">
         <p className="section-eyebrow">SECURITY</p>
         <h1>Account security</h1>

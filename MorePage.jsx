@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { navigateTo } from './routes';
 import './more-page-pwa.css';
 
 const initialPwaState = () => window.__atmaPwaState || {
@@ -25,11 +26,13 @@ export default function MorePage() {
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
   const [emailChapterAnnouncements, setEmailChapterAnnouncements] = useState(false);
   const [savedEmailChapterAnnouncements, setSavedEmailChapterAnnouncements] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(() => window.location.pathname === '/settings/notifications');
   const [prefsLoading, setPrefsLoading] = useState(true);
   const [prefsLoadFailed, setPrefsLoadFailed] = useState(false);
   const [prefsSaving, setPrefsSaving] = useState(false);
   const [prefsNotice, setPrefsNotice] = useState('');
+
+  useEffect(() => { const syncSettingsRoute = () => setSettingsOpen(window.location.pathname === '/settings/notifications'); window.addEventListener('popstate', syncSettingsRoute); return () => window.removeEventListener('popstate', syncSettingsRoute); }, []);
 
   useEffect(() => {
     let active = true;
@@ -178,7 +181,7 @@ export default function MorePage() {
 
   return <main className="site-shell more-page">
     <header className="subpage-header">
-      <button className="back-button" type="button" onClick={() => { window.location.hash = 'profile'; }} aria-label="Back to profile">←</button>
+      <button className="back-button" type="button" onClick={() => { navigateTo('/profile'); }} aria-label="Back to profile">←</button>
       <div><p className="header-kicker">PROFILE</p><h1>More &amp; Settings</h1></div>
     </header>
     <section className="more-page-content">
@@ -186,13 +189,13 @@ export default function MorePage() {
       <h2>More &amp; Settings</h2>
       <p className="more-page-intro">Membership, community, security and useful features for your Atma Rekha experience.</p>
       <div className="more-page-list">
-        <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'community'; }}>
+        <button type="button" className="more-page-button" onClick={() => { navigateTo('/community'); }}>
           <span className="more-page-button-icon" aria-hidden="true">→</span><span><strong>Community</strong><small>Creator updates and messages from the Atma Rekha community.</small></span><b aria-hidden="true">→</b>
         </button>
-        <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'security'; }}>
+        <button type="button" className="more-page-button" onClick={() => { navigateTo('/settings/security'); }}>
           <span className="more-page-button-icon" aria-hidden="true">•</span><span><strong>Security</strong><small>Two-step verification and account security.</small></span><b aria-hidden="true">→</b>
         </button>
-        <button type="button" className="more-page-button" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(value => !value)}>
+        <button type="button" className="more-page-button" aria-expanded={settingsOpen} onClick={() => { const next = !settingsOpen; setSettingsOpen(next); navigateTo(next ? '/settings/notifications' : '/more'); }}>
           <span className="more-page-button-icon" aria-hidden="true">♧</span><span><strong>Notification preferences</strong><small>Choose which updates you want to receive.</small></span><b aria-hidden="true">{settingsOpen ? '−' : '→'}</b>
         </button>
         {settingsOpen && <form className="more-page-notification-settings" onSubmit={savePreferences}>

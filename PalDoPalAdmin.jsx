@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getAdminRole } from './adminAuth';
 import { supabase } from './supabase';
+import { navigateTo } from './routes';
 import { normalizeChapterLanguage, chapterLanguageLabel } from './chapters';
 import { buildPdlplChapters, PDLPL_CHAPTERS, PDLPL_PAGES, PDLPL_ROUTE } from './palDoPalKeLamhe';
 import { fetchPdlplMedia, removePdlplFiles, uploadPdlplFile } from './pdlplR2';
@@ -866,7 +867,7 @@ export default function PalDoPalAdmin({ embedded = false }) {
         <div className="pdlpl-diagnostic-head"><strong>Exact diagnostic</strong><button type="button" onClick={async () => { try { await navigator.clipboard?.writeText(diagnosticText(diagnostic)); setNotice('Diagnostic copied.'); } catch (_) {} }}>Copy</button></div>
         <pre className="pdlpl-diagnostic-pre">{diagnosticText(diagnostic)}</pre>
       </section>}
-      <button type="button" onClick={() => { window.location.hash = 'admin'; }}>Back to Admin</button>
+      <button type="button" onClick={() => { navigateTo('/admin'); }}>Back to Admin</button>
     </div>
   </Root>;
 
@@ -908,13 +909,13 @@ export default function PalDoPalAdmin({ embedded = false }) {
   return <Root className={rootClass}>
     {!embedded && <header className="pdlpl-admin-header">
       <div>
-        <button type="button" onClick={() => { window.location.hash = 'admin'; }}>←</button>
+        <button type="button" onClick={() => { navigateTo('/admin/control-room'); }}>←</button>
         <div><span>SIDE STORY ADMIN</span><h1>Pal Do Pal Ke Lamhe</h1><p>Cloudflare R2 media · separate PDPL metadata.</p></div>
       </div>
-      <div className="pdlpl-admin-header-actions"><button type="button" onClick={() => { window.location.hash = 'admin'; }}>Admin Dashboard</button><button type="button" className="pdlpl-admin-home" onClick={() => { window.location.hash = PDLPL_ROUTE; }}>View Side Story</button></div>
+      <div className="pdlpl-admin-header-actions"><button type="button" onClick={() => { navigateTo('/admin/control-room'); }}>Admin Dashboard</button><button type="button" className="pdlpl-admin-home" onClick={() => { navigateTo('/' + PDLPL_ROUTE); }}>View Side Story</button></div>
     </header>}
 
-    {embedded && <div className="pdlpl-embedded-heading"><div><span>PAL DO PAL KE LAMHE</span><h2>Side Story Upload & Management</h2><p>Separate chapters, pages, and Cloudflare R2 media.</p></div><div className="pdlpl-admin-header-actions"><button type="button" onClick={load} disabled={loading || busy}>Refresh</button><button type="button" onClick={() => { window.location.hash = PDLPL_ROUTE; }}>View public side story</button></div></div>}
+    {embedded && <div className="pdlpl-embedded-heading"><div><span>PAL DO PAL KE LAMHE</span><h2>Side Story Upload & Management</h2><p>Separate chapters, pages, and Cloudflare R2 media.</p></div><div className="pdlpl-admin-header-actions"><button type="button" onClick={load} disabled={loading || busy}>Refresh</button><button type="button" onClick={() => { navigateTo('/' + PDLPL_ROUTE); }}>View public side story</button></div></div>}
 
     <section className="pdlpl-admin-layout">
       <form id="pdlpl-upload-chapter" className="pdlpl-admin-card pdlpl-form" onSubmit={saveChapter}>
@@ -1042,7 +1043,7 @@ export default function PalDoPalAdmin({ embedded = false }) {
               }}>Manage pages</button>
               {String(chapter.status).toLowerCase() !== 'published' && <button type="button" onClick={() => setChapterStatus(chapter, 'Published')} disabled={busy || savingStatus === chapter.id}>Publish</button>}
               {String(chapter.status).toLowerCase() === 'published' && <button type="button" onClick={() => setChapterStatus(chapter, 'Draft')} disabled={busy || savingStatus === chapter.id}>Unpublish</button>}
-              <button type="button" onClick={() => { window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`; }}>View</button>
+              <button type="button" onClick={() => { navigateTo('/' + PDLPL_ROUTE + '/read/' + encodeURIComponent(chapter.id)); }}>View</button>
               <button type="button" onClick={() => deleteChapter(chapter)} disabled={busy}>Delete</button>
             </div>
           </article>)}
@@ -1053,7 +1054,7 @@ export default function PalDoPalAdmin({ embedded = false }) {
 
     {selectedChapter && <section id="pdlpl-page-manager" className="pdlpl-admin-card pdlpl-page-manager">
       <div className="pdlpl-admin-card-head">
-        <div><span>PAGE MANAGER · INDIVIDUAL PAGES</span><h2>{label(selectedChapter)} · {selectedChapter.title}</h2><p>Manage individual pages: preview, replace, add, reorder, or delete one page without re-uploading the whole chapter.</p></div><div className="pdlpl-admin-header-actions"><label className="pdlpl-inline-file">Add pages<input type="file" accept={SUPPORTED_IMAGE_ACCEPT} multiple disabled={busy} onChange={e => { const files = e.target.files; e.target.value = ''; appendPages(files); }} /></label><button type="button" onClick={() => loadPages(selectedId)} disabled={busy}>Refresh pages</button><button type="button" onClick={() => { window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(selectedChapter.id)}`; }}>Preview chapter</button></div>
+        <div><span>PAGE MANAGER · INDIVIDUAL PAGES</span><h2>{label(selectedChapter)} · {selectedChapter.title}</h2><p>Manage individual pages: preview, replace, add, reorder, or delete one page without re-uploading the whole chapter.</p></div><div className="pdlpl-admin-header-actions"><label className="pdlpl-inline-file">Add pages<input type="file" accept={SUPPORTED_IMAGE_ACCEPT} multiple disabled={busy} onChange={e => { const files = e.target.files; e.target.value = ''; appendPages(files); }} /></label><button type="button" onClick={() => loadPages(selectedId)} disabled={busy}>Refresh pages</button><button type="button" onClick={() => { navigateTo('/' + PDLPL_ROUTE + '/read/' + encodeURIComponent(selectedChapter.id)); }}>Preview chapter</button></div>
       </div>
 
       {!selectedPages.length

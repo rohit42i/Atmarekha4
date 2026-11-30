@@ -95,14 +95,15 @@ function setAlternates(html, alternates) {
 }
 
 function privatePath(path) {
-  return /^\/(?:admin|profile|membership|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path) || path === "/privacy-center";
+  return /^\/(?:admin|profile|membership|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path)
+    || /^\/(?:reader\/[^/]+|read\/[^/]+|more|notifications|security|privacy-center|settings(?:\/[^/]+)?|pal-do-pal-ke-lamhe\/(?:read|rate)\/[^/]+)$/.test(path);
 }
 
 function knownPath(path) {
   if (path === "/" || path === "/chapters" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
   if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
   if (/^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path)) return true;
-  return false;
+  return privatePath(path);
 }
 
 function normalizeLanguage(value) {
@@ -273,9 +274,11 @@ function buildNoScriptFallback(path, url, chapters) {
 async function addServerSeo(request, response, env) {
   const url = new URL(request.url);
   const path = url.pathname === "/" ? "/" : "/" + url.pathname.replace(/^\/+|\/+$/g, "");
+  const chapterActionMatch = path.match(/^(\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+))\/(?:comments|rate)$/);
+  const seoPath = chapterActionMatch ? chapterActionMatch[1] : path;
   const headers = new Headers(response.headers);
   const isPrivate = privatePath(path);
-  const isKnown = knownPath(path);
+  const isKnown = knownPath(seoPath);
   let chapterResolved = null;
 
   if (!isKnown && response.status === 200 && (headers.get("Content-Type") || "").toLowerCase().includes("text/html")) {
@@ -349,10 +352,10 @@ async function addServerSeo(request, response, env) {
     }
   }
 
-  if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
+  if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(seoPath)) {
     try {
       const chapters = await loadPublishedChapters(env);
-      const chapter = findChapter(path, url, chapters);
+      const chapter = findChapter(seoPath, url, chapters);
       chapterResolved = Boolean(chapter);
       if (!chapter) {
         html = setMeta(html, "name", "robots", "noindex,nofollow,noarchive");
@@ -428,14 +431,14 @@ async function addServerSeo(request, response, env) {
     }
   }
 
-  if (path === "/" || path === "/chapters" || path === "/info/about" || /^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
+  if (seoPath === "/" || seoPath === "/chapters" || seoPath === "/info/about" || /^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(seoPath)) {
     try {
       const fallbackChapters = await loadPublishedChapters(env);
-      const fallbackContent = buildNoScriptFallback(path, url, fallbackChapters);
+      const fallbackContent = buildNoScriptFallback(seoPath, url, fallbackChapters);
       if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
       if (chapterResolved === false) headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     } catch (_) {
-      const fallbackContent = buildNoScriptFallback(path, url, []);
+      const fallbackContent = buildNoScriptFallback(seoPath, url, []);
       if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
     }
   }
@@ -638,6 +641,23 @@ export default {
       if (url.hostname === "atmarekha.in") url.hostname = "www.atmarekha.in";
       if (hasTrailingSlash) url.pathname = canonicalPath;
       return Response.redirect(url.toString(), 301);
+    }
+    if (canNormalizePath) {
+      const legacyPathRedirects = {
+        "/group-chat": "/community/chat",
+        "/security": "/settings/security",
+        "/bookmarks": "/profile/favourites",
+        "/account": "/profile",
+        "/account/profile": "/profile",
+        "/account/security": "/settings/security",
+        "/account/notifications": "/settings/notifications",
+        "/notifications": "/settings/notifications",
+      };
+      const targetPath = legacyPathRedirects[canonicalPath];
+      if (targetPath) {
+        url.pathname = targetPath;
+        return Response.redirect(url.toString(), 301);
+      }
     }
     if (request.method === "GET" && url.pathname === "/sitemap.xml") {
       return withSecurityHeaders(await serveSitemap(request, env));
