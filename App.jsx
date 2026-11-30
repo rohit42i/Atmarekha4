@@ -534,7 +534,7 @@ function Reader({ chapterId, onBack, chapters }) {
       <strong>Next ch</strong>
     </button>
   </div>
-</nav></section>{ratingOpen && <RatingSheet chapter={chapter} summary={stats.rating} open onClose={closeReaderPanel} onChanged={async () => setStats(await fetchChapterEngagement(chapter.id))}/>} {commentsOpen && <CommentsPanel chapter={chapter} open onClose={closeReaderPanel}/>}</main>;
+</nav></section>{ratingOpen && chapter && <RatingSheet chapter={chapter} summary={stats.rating} open onClose={closeReaderPanel} onChanged={async () => setStats(await fetchChapterEngagement(chapter.id))}/>} {commentsOpen && chapter && <CommentsPanel chapter={chapter} open onClose={closeReaderPanel}/>}</main>;
 }
 
 function AdUnit() {
