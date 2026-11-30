@@ -177,8 +177,6 @@ function Comment({ comment, replies, likes, reported, onLike, onReply, onReport 
 function ChapterList({ chapters, onBack }) {
   const [stats, setStats] = useState({});
   const [pageCounts, setPageCounts] = useState({});
-  const [ratingChapter, setRatingChapter] = useState(null);
-  const [commentChapter, setCommentChapter] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState('');
   const [language, setLanguage] = useState(() => {
@@ -227,8 +225,8 @@ function ChapterList({ chapters, onBack }) {
       visibleChapters={visibleChapters}
       recentChapterIds={recentChapterIds}
       stats={stats}
-      openRating={setRatingChapter}
-      openComments={setCommentChapter}
+      openRating={chapter => navigateTo(chapterActionPath(chapter, 'rate'))}
+      openComments={chapter => navigateTo(chapterActionPath(chapter, 'comments'))}
     />
   );
 
@@ -251,8 +249,6 @@ function ChapterList({ chapters, onBack }) {
       </section>
       <AdUnit/>
       <Footer/>
-      {ratingChapter && <RatingSheet chapter={ratingChapter} summary={stats[ratingChapter.id]?.rating} open onClose={() => setRatingChapter(null)} onChanged={refresh}/>}
-      {commentChapter && <CommentsPanel chapter={commentChapter} open onClose={() => setCommentChapter(null)}/>}
     </main>
   );
 }
