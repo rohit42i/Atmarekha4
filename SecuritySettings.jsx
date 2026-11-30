@@ -210,7 +210,7 @@ export default function SecuritySettings() {
 
   return <main className="security-page">
     <div className="security-shell">
-      <button type="button" className="security-back" onClick={() => { window.location.hash = 'profile'; }}>← Back to profile</button>
+      <button type="button" className="security-back" onClick={() => { navigateTo('/profile'); }}>← Back to profile</button>
       <section className="security-card">
         <p className="section-eyebrow">SECURITY</p>
         <h1>Account security</h1>
