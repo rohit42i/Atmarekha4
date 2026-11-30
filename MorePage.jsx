@@ -14,7 +14,6 @@ const CATEGORIES = [
   ['group_chat', 'Group chat', 'New group chat messages and activity.'],
   ['community_posts', 'Community posts', 'New posts and updates from the community.'],
   ['announcements', 'Announcements', 'Important creator updates and site announcements.'],
-  ['membership_account', 'Membership and account', 'Membership, security and account-related updates.'],
   ['other_updates', 'Other creator updates', 'Other updates you choose to receive.'],
 ];
 const DEFAULT_PREFERENCES = Object.fromEntries(CATEGORIES.map(([key]) => [key, true]));
@@ -187,10 +186,13 @@ export default function MorePage() {
     <section className="more-page-content">
       <p className="section-eyebrow">ATMA REKHA</p>
       <h2>More &amp; Settings</h2>
-      <p className="more-page-intro">Membership, community, security and useful features for your Atma Rekha experience.</p>
+      <p className="more-page-intro">Community, security and useful features for your Atma Rekha experience.</p>
       <div className="more-page-list">
         <button type="button" className="more-page-button" onClick={() => { navigateTo('/community'); }}>
           <span className="more-page-button-icon" aria-hidden="true">→</span><span><strong>Community</strong><small>Creator updates and messages from the Atma Rekha community.</small></span><b aria-hidden="true">→</b>
+        </button>
+        <button type="button" className="more-page-button" onClick={() => { navigateTo('/community/chat'); }}>
+          <span className="more-page-button-icon" aria-hidden="true">💬</span><span><strong>Group Chat</strong><small>Talk with other Atma Rekha readers in real time.</small></span><b aria-hidden="true">→</b>
         </button>
         <button type="button" className="more-page-button" onClick={() => { navigateTo('/settings/security'); }}>
           <span className="more-page-button-icon" aria-hidden="true">•</span><span><strong>Security</strong><small>Two-step verification and account security.</small></span><b aria-hidden="true">→</b>
