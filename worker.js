@@ -95,13 +95,13 @@ function setAlternates(html, alternates) {
 }
 
 function privatePath(path) {
-  return /^\\/(?:admin(?:\\/|$)|profile(?:\\/|$)|reader\\/[^/]+$|more$|membership$|group-chat$|community(?:\\/|$)|login$|signup$|bookmarks$|account(?:\\/|$)|notifications$|settings(?:\\/|$)|security$|privacy-center$|maintenance$|403$|430$|503$)/i.test(path);
+  return /^\/(?:admin(?:\/|$)|profile(?:\/|$)|reader\/[^/]+$|more$|membership$|group-chat$|community(?:\/|$)|login$|signup$|bookmarks$|account(?:\/|$)|notifications$|settings(?:\/|$)|security$|privacy-center$|maintenance$|403$|430$|503$)/i.test(path);
 }
 
 function knownPath(path) {
   if (path === "/" || path === "/chapters" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
-  if (/^\\/info\\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
-  if (/^\\/chapter\\/\\d+(?:\\.\\d+)?$/.test(path) || /^\\/chapter\\/special\\/[^/]+$/.test(path)) return true;
+  if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
+  if (/^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path)) return true;
   return privatePath(path);
 }
 
@@ -256,7 +256,7 @@ function buildNoScriptFallback(path, url, chapters) {
       '<p>Arkesh Kaalvantik is the creator and author of Atma Rekha, a fantasy adventure comic available in Hindi written in Roman script and English.</p>' +
       '<p>The project idea dates to 21 March 2025. Development began on 25 April 2025. The public introduction chapter is dated 7 September 2026, and Chapter 1 was published on 14 September 2026. New chapters are planned for the 14th of each month.</p>' +
       '<p>Contact: <a href="mailto:atmarekhasupport@gmail.com">atmarekhasupport@gmail.com</a>.</p>';
-  } else if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
+  } else if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(seoPath)) {
     const chapter = findChapter(path, url, rows);
     if (chapter) {
       const title = String(chapter.title || (chapter.chapter_number == null ? "Special chapter" : "Chapter " + chapter.chapter_number));
@@ -272,8 +272,8 @@ function buildNoScriptFallback(path, url, chapters) {
 
 async function addServerSeo(request, response, env) {
   const url = new URL(request.url);
-  const path = url.pathname === "/" ? "/" : "/" + url.pathname.replace(/^\\/+|\\/+$/g, "");
-  const chapterActionMatch = path.match(/^(\\/chapter\\/(?:\\d+(?:\\.\\d+)?|special\\/[^/]+))\\/(?:comments|rate)$/);
+  const path = url.pathname === "/" ? "/" : "/" + url.pathname.replace(/^\/+|\/+$/g, "");
+  const chapterActionMatch = path.match(/^(\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+))\/(?:comments|rate)$/);
   const seoPath = chapterActionMatch ? chapterActionMatch[1] : path;
   const headers = new Headers(response.headers);
   const isPrivate = privatePath(path);
@@ -430,7 +430,7 @@ async function addServerSeo(request, response, env) {
     }
   }
 
-  if (path === "/" || path === "/chapters" || path === "/info/about" || /^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
+  if (seoPath === "/" || seoPath === "/chapters" || seoPath === "/info/about" || /^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(seoPath)) {
     try {
       const fallbackChapters = await loadPublishedChapters(env);
       const fallbackContent = buildNoScriptFallback(seoPath, url, fallbackChapters);
