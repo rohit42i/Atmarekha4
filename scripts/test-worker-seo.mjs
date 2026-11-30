@@ -153,7 +153,7 @@ try {
   assert.equal(privatePage.headers.get("cache-control"), "private, no-store, max-age=0");
   assert.equal(privatePage.headers.get("cdn-cache-control"), null);
 
-  for (const path of ["/admin", "/login", "/signup", "/profile", "/bookmarks", "/membership", "/community", "/group-chat", "/privacy-center"]) {
+  for (const path of ["/admin", "/admin/chapters", "/login", "/signup", "/profile", "/profile/edit", "/profile/history", "/bookmarks", "/membership", "/community", "/community/chat", "/group-chat", "/more", "/settings/security", "/settings/notifications", "/reader/test-reader", "/read/test-chapter-id", "/notifications", "/privacy-center"]) {
     const response = await worker.fetch(new Request("https://www.atmarekha.in" + path), env);
     assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow, noarchive", "Private route must be noindex: " + path);
     assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0", "Private route must not be publicly cached: " + path);
@@ -182,6 +182,18 @@ try {
   const chapterEnglish = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1?lang=en"), env);
   const chapterEnglishHtml = await chapterEnglish.text();
   assert.match(chapterEnglishHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/chapter\/1\?lang=en"/);
+
+  const chapterComments = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1/comments"), env);
+  const chapterCommentsHtml = await chapterComments.text();
+  assert.equal(chapterComments.status, 200, "Chapter comments URLs must resolve through the reader.");
+  assert.match(chapterCommentsHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/chapter\/1"/, "Comments URLs must canonicalize to the chapter itself.");
+  assert.match(chapterCommentsHtml, /<title>Atma Rekha \| The Forgotten Dream<\/title>/, "Comments URLs must retain chapter metadata.");
+  assert.doesNotMatch(chapterCommentsHtml, /name="robots" content="noindex,nofollow,noarchive"/, "Public chapter comments must not be accidentally noindexed.");
+
+  const chapterRating = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1/rate"), env);
+  const chapterRatingHtml = await chapterRating.text();
+  assert.equal(chapterRating.status, 200, "Chapter rating URLs must resolve through the reader.");
+  assert.match(chapterRatingHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/chapter\/1"/, "Rating URLs must canonicalize to the chapter itself.");
 
   const largeChapterRows = Array.from({ length: 501 }, (_, index) => ({
     id: "pagination-" + (index + 1),
