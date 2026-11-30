@@ -794,7 +794,7 @@ export default function App() { const route = useHashRoute(); const [chapters, s
       '403',
       '430',
       '503',
-    ].includes(type) || (type === 'pal-do-pal-ke-lamhe' && routeParts[1] === 'read') || type.endsWith('-admin');
+    ].includes(type) || (type === 'pal-do-pal-ke-lamhe' && ['read','rate'].includes(routeParts[1])) || type.endsWith('-admin');
 
     const unresolvedChapter = type === 'chapter' && !chapter;
     const robots = isPrivateRoute || unresolvedChapter
