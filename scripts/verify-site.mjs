@@ -48,7 +48,6 @@ const required = [
   ['App.jsx', 'function shortSeoTitle(value, fallback)'],
   ['App.jsx', "title = 'Atma Rekha | Chapter List';"],
   ['App.jsx', "title = 'Atma Rekha | Community';"],
-  ['App.jsx', "title = 'Atma Rekha | Membership';"],
   ['App.jsx', "'@type': 'ComicIssue'"],
   ['InfoPage.jsx', '21 March 2025'],
   ['InfoPage.jsx', '25 April 2025'],
@@ -152,7 +151,6 @@ const required = [
   ['supabase/functions/dpdp-data-rights/index.ts', 'export reached the 100,000-row safety limit'],
   ['supabase/migrations/20261019083955_dpdp_privacy_controls_20261019.sql', 'auth_user_record_dpdp_signup_consent'],
   ['InfoPage.jsx', 'Report a problem'],
-  ['TermsOfUseSections.jsx', 'Membership renews automatically'],
   ['Community.jsx', 'Comments for community post'],
   ['Community.jsx', "atma-open-community-comments"],
   ['Community.jsx', 'community-post-comments'],
@@ -693,7 +691,8 @@ const termsCopyRegression = await readFile('TermsOfUseSections.jsx', 'utf8');
 const privacyCopyRegression = await readFile('PrivacyPolicySections.jsx', 'utf8');
 if (!legalCopyRegression.includes('AI tools assist selected parts of the visual workflow.') ||
     !legalCopyRegression.includes('AI-generated images are not published directly as finished comic pages.') ||
-    !termsCopyRegression.includes('Membership renews automatically') ||
+    !termsCopyRegression.includes('All published Atma Rekha chapters are currently free to read.') ||
+    termsCopyRegression.includes('Membership renews automatically') ||
     !termsCopyRegression.includes('atmarekhasupport@gmail.com') ||
     !termsCopyRegression.includes('no-reply@atmarekha.in') ||
     !legalCopyRegression.includes("const isPrivacy = type === 'privacy';") ||

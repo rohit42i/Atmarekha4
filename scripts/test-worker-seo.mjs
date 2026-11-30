@@ -147,13 +147,7 @@ try {
   assert.match(chaptersEnglishHtml, /hreflang="hi-Latn-IN"/);
   assert.match(chaptersEnglishHtml, /hreflang="en-IN"/);
 
-  const privatePage = await worker.fetch(new Request("https://www.atmarekha.in/membership"), env);
-  const privateHtml = await privatePage.text();
-  assert.match(privateHtml, /name="robots" content="noindex,nofollow,noarchive"/);
-  assert.equal(privatePage.headers.get("cache-control"), "private, no-store, max-age=0");
-  assert.equal(privatePage.headers.get("cdn-cache-control"), null);
-
-  for (const path of ["/admin", "/admin/chapters", "/login", "/signup", "/profile", "/profile/edit", "/profile/history", "/profile/favourites", "/membership", "/community", "/community/chat", "/more", "/settings/security", "/settings/notifications", "/reader/test-reader", "/read/test-chapter-id", "/pal-do-pal-ke-lamhe/read/test-chapter-id", "/pal-do-pal-ke-lamhe/rate/test-chapter-id", "/privacy-center"]) {
+  for (const path of ["/admin", "/admin/chapters", "/login", "/signup", "/profile", "/profile/edit", "/profile/history", "/profile/favourites", "/community", "/community/chat", "/more", "/settings/security", "/settings/notifications", "/reader/test-reader", "/read/test-chapter-id", "/pal-do-pal-ke-lamhe/read/test-chapter-id", "/pal-do-pal-ke-lamhe/rate/test-chapter-id", "/privacy-center"]) {
     const response = await worker.fetch(new Request("https://www.atmarekha.in" + path), env);
     assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow, noarchive", "Private route must be noindex: " + path);
     assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0", "Private route must not be publicly cached: " + path);
@@ -245,6 +239,7 @@ try {
 
   for (const [legacy, canonical] of [
     ["/group-chat", "/community/chat"],
+    ["/membership", "/chapters"],
     ["/security", "/settings/security"],
     ["/bookmarks", "/profile/favourites"],
     ["/account", "/profile"],

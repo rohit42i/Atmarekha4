@@ -7,7 +7,7 @@ import InfoPage from './InfoPage';
 import HomeAnnouncement from './HomeAnnouncement';
 import PalDoPalKeLamhe from './PalDoPalKeLamhe';
 import { buildPdlplChapters } from './palDoPalKeLamhe';
-import { fetchAuthenticatedMediaBlobUrl, getCurrentMembership, supabase } from './supabase';
+import { fetchAuthenticatedMediaBlobUrl, supabase } from './supabase';
 import { getAdminRole } from './adminAuth';
 import axios from 'axios';
 import { addComment, createReaderJourneySessionId, fetchChapterComments, fetchChapterEngagement, fetchCommentLikes, fetchPublicEngagement, likeComment, recordChapterShare, recordChapterView, recordReaderJourneyEvent, reportComment, sendReaderJourneyExitBeacon, submitRating } from './engagement';
@@ -17,26 +17,6 @@ import ContinueReading from './ContinueReading.jsx';
 import PrivacyCenter from './PrivacyCenter.jsx';
 import { captureMarketingAttribution } from './attribution';
 import MorePage from './MorePage.jsx';
-
-const MEMBER_PLAN_IDS = new Set(['mini_member', 'supporter', 'premium', 'premium_yearly']);
-
-async function canReadAtmaChapter(chapter) {
-  const raw = chapter?.chapterNumber ?? chapter?.chapter_number;
-  const number = raw === null || raw === undefined || raw === '' ? null : Number(raw);
-  if (number === null || !Number.isFinite(number) || number <= 8) return true;
-  try {
-    const { data: sessionData } = await supabase.auth.getSession();
-    const user = sessionData?.session?.user;
-    if (!user) return false;
-    const [planId, role] = await Promise.all([
-      getCurrentMembership(user.id),
-      getAdminRole(user.id),
-    ]);
-    return MEMBER_PLAN_IDS.has(String(planId || '').trim().toLowerCase()) || role === 'owner' || role === 'admin';
-  } catch {
-    return false;
-  }
-}
 
 // Keep the existing application implementation intact; this comment marks the production hotfix deployment.
 const STORY = { title: 'Atma Rekha', description: 'A fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery.' };
@@ -321,20 +301,7 @@ function Reader({ chapterId, onBack, chapters }) {
   const onTouchStart = event => { setTouchEnd(null); setTouchStart(event.targetTouches[0].clientX); };
   const onTouchMove = event => { setTouchEnd(event.targetTouches[0].clientX); };
   const onTouchEnd = () => { if (touchStart === null || touchEnd === null) return; const distance = touchStart - touchEnd; if (Math.abs(distance) < minSwipeDistance) return; if (distance > 0) setIndex(value => Math.min(value + 1, pages.length - 1)); else setIndex(value => Math.max(value - 1, 0)); setTouchStart(null); setTouchEnd(null); };
-  useEffect(() => { let cancelled = false; progressHydratedRef.current = false; const load = async () => { setLoading(true); setError(''); try { const all = chapters?.length ? chapters : await buildChapters(); const found = all.find(item => String(item.id) === String(chapterId)); if (!found || !published(found)) throw new Error('Chapter not found or not published.'); const readable = await canReadAtmaChapter(found);
-      if (!readable) {
-        window.history.replaceState(null, '', '/#chapters');
-        window.dispatchEvent(new PopStateEvent('popstate'));
-        window.dispatchEvent(new CustomEvent('atma:open-chapter-access', { detail: { chapter: found } }));
-        if (!cancelled) {
-          setChapter(found);
-          setPages([]);
-          setLoading(false);
-        }
-        return;
-      }
-
-      const livePages = await buildChapterPages(found.id);
+  useEffect(() => { let cancelled = false; progressHydratedRef.current = false; const load = async () => { setLoading(true); setError(''); try { const all = chapters?.length ? chapters : await buildChapters(); const found = all.find(item => String(item.id) === String(chapterId)); if (!found || !published(found)) throw new Error('Chapter not found or not published.'); const livePages = await buildChapterPages(found.id);
       if (cancelled) return; let restoredIndex = Number(window.localStorage.getItem(`atma-reading:${found.id}`)); if (!Number.isInteger(restoredIndex) || restoredIndex < 0 || restoredIndex >= livePages.length) restoredIndex = 0; progressHydratedRef.current = true; readerVisitIdRef.current = createReaderJourneySessionId(); setChapter(found); setPages(livePages); setIndex(restoredIndex); setLoading(false); if (restoredIndex === 0) { supabase.auth.getSession().then(async ({ data: sessionData }) => { const userId = sessionData?.session?.user?.id; if (!userId || cancelled) return; const { data: history } = await supabase.from('reading_history').select('chapter_id,page_number').eq('user_id', userId).maybeSingle(); const serverIndex = Number(history?.page_number) - 1; if (!cancelled && String(history?.chapter_id) === String(found.id) && Number.isInteger(serverIndex) && serverIndex >= 0 && serverIndex < livePages.length) { progressHydratedRef.current = false; setIndex(serverIndex); progressHydratedRef.current = true; } }).catch(historyError => console.warn('Reading progress restore skipped:', historyError)); } recordChapterView(found.id, readerVisitIdRef.current).catch(viewError => { console.warn('View tracking skipped:', viewError); }).then(() => { if (cancelled) return; return fetchChapterEngagement(found.id).then(engagement => { if (!cancelled) setStats(engagement); }); }).catch(engagementError => { console.warn('Engagement load skipped:', engagementError); }); } catch (err) { if (!cancelled) setError(err?.message || 'Unable to load this chapter.'); } finally { if (!cancelled) setLoading(false); } }; load(); return () => { cancelled = true; progressHydratedRef.current = false; }; }, [chapterId, chapters]);
   useEffect(() => {
     if (!chapter || !pages.length) return undefined;
@@ -734,8 +701,8 @@ export default function App() { const route = useHashRoute(); const [chapters, s
         about: 'Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English.',
         contact: 'Contact the Atma Rekha team for support, feedback, or general enquiries.',
         report: 'Report an issue with Atma Rekha website content or community activity.',
-        privacy: 'Read how Atma Rekha processes account, profile, reading, community, membership, email, analytics and payment data.',
-        terms: 'Read the Atma Rekha terms of use for comic access, accounts, memberships, payments and community features.',
+        privacy: 'Read how Atma Rekha processes account, profile, reading, community, email, analytics and security data.',
+        terms: 'Read the Atma Rekha terms of use for comic access, accounts and community features.',
       };
       description = infoDescriptions[infoType] || infoDescriptions.about;
     } else if (type === 'privacy-center') {
@@ -744,9 +711,6 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     } else if (type === 'community') {
       title = 'Atma Rekha | Community';
       description = 'The Atma Rekha community is a space for readers to discuss the comic and follow official updates.';
-    } else if (type === 'membership') {
-      title = 'Atma Rekha | Membership';
-      description = 'View Atma Rekha membership information and current reading access options on the official website.';
     } else if (type === 'pal-do-pal-ke-lamhe') {
       title = 'Atma Rekha | Pal Do Pal Ke Lamhe';
       description = 'Pal Do Pal Ke Lamhe is a school life side story from Atma Rekha, starting April 25, 2027.';
@@ -766,7 +730,7 @@ export default function App() { const route = useHashRoute(); const [chapters, s
       ? chapterCanonicalUrl(chapter)
       : type === 'chapter'
         ? SITE_URL + routeUrl.pathname + routeUrl.search
-        : (['admin','profile','membership','group-chat','community','login','signup','bookmarks','account','privacy-center','security','more','public-profile','reader','read-chapter','notifications','not-found','maintenance','403','430','503'].includes(type) || type === 'pal-do-pal-ke-lamhe' && ['read','rate'].includes(routeParts[1])) ? SITE_URL + window.location.pathname : SITE_URL + publicRoute;
+        : (['admin','profile','group-chat','community','login','signup','bookmarks','account','privacy-center','security','more','public-profile','reader','read-chapter','notifications','not-found','maintenance','403','430','503'].includes(type) || type === 'pal-do-pal-ke-lamhe' && ['read','rate'].includes(routeParts[1])) ? SITE_URL + window.location.pathname : SITE_URL + publicRoute;
 
     const chapterLanguage = chapter
       ? normalizeChapterLanguage(chapter.language)
@@ -775,7 +739,6 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     const isPrivateRoute = [
       'admin',
       'profile',
-      'membership',
       'group-chat',
       'community',
       'login',
@@ -986,6 +949,5 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     if (!chapter) return <main className="reader-page"><div className="reader-error"><div>⌁</div><h2>Chapter not found.</h2><button className="primary-button" onClick={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }}>Back to chapters</button></div></main>;
     return <Reader chapterId={chapter.id} onBack={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }} chapters={chapters}/>;
   }
-  const returnToAdmin = route === 'membership' && window.location.pathname.replace(/\/+$/, '') === '/admin';
-  if (returnToAdmin || route === 'admin') return <AdminRoute onExit={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>
+  if (route === 'admin') return <AdminRoute onExit={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>
   if (route === 'pal-do-pal-ke-lamhe' || route.startsWith('pal-do-pal-ke-lamhe/')) return <PalDoPalKeLamhe/>; if (route.startsWith('info/')) return <InfoPage type={route.split('/')[1]} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>; if (route === 'chapters' || route.startsWith('chapters?')) return <ChapterList chapters={chapters} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>; if (route.startsWith('read-chapter/')) return <Reader chapterId={decodeURIComponent(route.slice('read-chapter/'.length))} onBack={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }} chapters={chapters}/>; if (loading) return <main className="home-page"><LoadingState label="Loading Atma Rekha…"/></main>; if (error) return <main className="home-page"><div className="reader-error"><h2>{error}</h2><button className="primary-button" onClick={() => window.location.reload()}>Retry</button></div></main>; return <Home chapters={chapters}/>; }
