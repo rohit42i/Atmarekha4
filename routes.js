@@ -19,7 +19,7 @@ function shortChapterId(id) { return String(id || '').replace(/[^a-z0-9]/gi, '')
 const LEGACY_HASH_ROUTES = {
   home: '/', chapters: '/chapters', profile: '/profile', more: '/more',
   community: '/community', 'group-chat': '/community/chat',
-  security: '/settings/security', membership: '/membership', admin: '/admin',
+  security: '/settings/security', membership: '/chapters', admin: '/admin',
   'info/about': '/info/about', 'info/contact': '/info/contact',
   'info/report': '/info/report', 'info/privacy': '/info/privacy',
   'info/terms': '/info/terms', 'privacy-center': '/privacy-center',
@@ -46,7 +46,7 @@ function routeForPath(pathname, search = '') {
 
   if (path === '/community') return 'community';
   if (path === '/community/chat' || path === '/group-chat') return 'group-chat';
-  if (path === '/membership') return 'membership';
+  if (path === '/membership') return 'chapters';
   if (path === '/settings/security' || path === '/security') return 'security';
   if (path === '/settings/notifications' || path === '/settings') return 'more';
   if (path === '/settings/privacy' || path === '/privacy-center') return 'privacy-center';
