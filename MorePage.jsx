@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { navigateTo } from './routes';
 import './more-page-pwa.css';
 
 const initialPwaState = () => window.__atmaPwaState || {
@@ -178,7 +179,7 @@ export default function MorePage() {
 
   return <main className="site-shell more-page">
     <header className="subpage-header">
-      <button className="back-button" type="button" onClick={() => { window.location.hash = 'profile'; }} aria-label="Back to profile">←</button>
+      <button className="back-button" type="button" onClick={() => { navigateTo('/profile'); }} aria-label="Back to profile">←</button>
       <div><p className="header-kicker">PROFILE</p><h1>More &amp; Settings</h1></div>
     </header>
     <section className="more-page-content">
@@ -186,10 +187,10 @@ export default function MorePage() {
       <h2>More &amp; Settings</h2>
       <p className="more-page-intro">Membership, community, security and useful features for your Atma Rekha experience.</p>
       <div className="more-page-list">
-        <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'community'; }}>
+        <button type="button" className="more-page-button" onClick={() => { navigateTo('/community'); }}>
           <span className="more-page-button-icon" aria-hidden="true">→</span><span><strong>Community</strong><small>Creator updates and messages from the Atma Rekha community.</small></span><b aria-hidden="true">→</b>
         </button>
-        <button type="button" className="more-page-button" onClick={() => { window.location.hash = 'security'; }}>
+        <button type="button" className="more-page-button" onClick={() => { navigateTo('/settings/security'); }}>
           <span className="more-page-button-icon" aria-hidden="true">•</span><span><strong>Security</strong><small>Two-step verification and account security.</small></span><b aria-hidden="true">→</b>
         </button>
         <button type="button" className="more-page-button" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(value => !value)}>
