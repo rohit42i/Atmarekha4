@@ -571,6 +571,17 @@ export default function PalDoPalKeLamhe() {
     ? chapters.find(item => item.id === currentReaderId) || null
     : null;
 
+  const currentRatingId = useMemo(() => {
+    const cleanRoute = route.split('?')[0];
+    const prefix = `${PDLPL_ROUTE}/rate/`;
+    return cleanRoute.startsWith(prefix) ? decodeURIComponent(cleanRoute.slice(prefix.length)) : null;
+  }, [route]);
+
+  useEffect(() => {
+    if (!currentRatingId) { setRatingChapter(null); return; }
+    if (!loading) setRatingChapter(chapters.find(item => item.id === currentRatingId) || null);
+  }, [currentRatingId, chapters, loading]);
+
   useEffect(() => {
     if (!loading && currentReaderId && readerChapter && !member && !admin) {
       setLockChapter(readerChapter);
@@ -633,7 +644,7 @@ export default function PalDoPalKeLamhe() {
         pageCounts={pageCounts}
         stats={stats}
         onOpen={openChapter}
-        onRating={setRatingChapter}
+        onRating={chapter => navigateTo('/' + PDLPL_ROUTE + '/rate/' + encodeURIComponent(chapter.id))}
         onBack={() => navigateTo('/')}
         language={language}
         onLanguageChange={value => { setLanguage(value); window.localStorage.setItem('pdlpl-language', value); }}
@@ -642,7 +653,7 @@ export default function PalDoPalKeLamhe() {
         sort={sort}
         onSortChange={setSort}
       />
-      {ratingChapter && <PdlplRatingSheet chapter={ratingChapter} summary={stats[ratingChapter.id]?.rating} open onClose={() => setRatingChapter(null)} onChanged={load} />}
+      {ratingChapter && <PdlplRatingSheet chapter={ratingChapter} summary={stats[ratingChapter.id]?.rating} open onClose={() => { setRatingChapter(null); navigateTo('/' + PDLPL_ROUTE); }} onChanged={load} />}
       {lockChapter && <LockedModal chapter={lockChapter} user={memberUser} planId={memberPlanId} onClose={() => setLockChapter(null)} />}
     </>
   );
