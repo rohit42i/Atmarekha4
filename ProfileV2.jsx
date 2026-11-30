@@ -25,6 +25,7 @@ export default function ProfileV2() {
 
   const startEdit=()=>{setError('');setMessage('');setFieldErrors({});setEditing(true);cleanSnapshot.current=JSON.stringify({displayName,username,bio,email,avatar});navigateTo('/profile/edit')};
   const closeEdit=()=>{const changed=JSON.stringify({displayName,username,bio,email,avatar})!==cleanSnapshot.current;if(changed&&!window.confirm('Discard your unsaved profile changes?'))return;setEditing(false);setAvatarPicker(false);clearDraft('atma-profile-draft');navigateTo('/profile');load(user)};
+  useEffect(()=>{const segment=route.split('/')[1]||'';if(segment==='edit'){setEditing(true);return;}setEditing(false);if(['history','favourites','ratings','comments'].includes(segment)){const nextTab=segment==='favourites'?'bookmarks':segment;setTab(nextTab);localStorage.setItem('atma-profile-tab',nextTab);}},[route]);
   const fail=(key,msg)=>{setFieldErrors(current=>({...current,[key]:msg}));setShake(current=>({...current,[key]:false}));requestAnimationFrame(()=>setShake(current=>({...current,[key]:true})))};
   const clearField=key=>{setFieldErrors(current=>{if(!current[key])return current;const next={...current};delete next[key];return next});setError('')};
 
