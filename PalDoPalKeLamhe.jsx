@@ -433,7 +433,7 @@ function Reader({ chapter, chapters, onBack, onOpenChapter }) {
             <button type="button" className="reader-engagement-button reader-rating-button" onClick={() => setRatingOpen(true)} aria-label="Rate chapter"><span>★</span>{stats.rating.count ? stats.rating.average.toFixed(1) : '—'}</button>
             <button type="button" className="reader-engagement-button reader-comments-button" onClick={() => window.dispatchEvent(new CustomEvent('atma-open-pdlpl-comments',{detail:{chapterId:chapter.id}}))} aria-label="Open comments"><span>💬</span>{formatCount(stats.comments || 0)}</button>
             <button type="button" className="reader-share-button" onClick={async () => {
-              const shareUrl = `${window.location.origin}/pal-do-pal-ke-lamhe#${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
+              const shareUrl = `${window.location.origin}/${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
               const shareText = chapter.chapterNumber ? `Read Pal Do Pal Ke Lamhe Chapter ${chapter.chapterNumber}.` : 'Read Pal Do Pal Ke Lamhe.';
               try {
                 if (navigator.share) {
