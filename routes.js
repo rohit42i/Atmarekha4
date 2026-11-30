@@ -23,6 +23,7 @@ const LEGACY_HASH_ROUTES = {
   'info/about': '/info/about', 'info/contact': '/info/contact',
   'info/report': '/info/report', 'info/privacy': '/info/privacy',
   'info/terms': '/info/terms', 'privacy-center': '/privacy-center',
+  'pal-do-pal-ke-lamhe': '/pal-do-pal-ke-lamhe',
 };
 
 function routeForPath(pathname, search = '') {
@@ -133,7 +134,8 @@ export function getSiteRoute() {
   const hashRoute = (window.location.hash || '').replace(/^#/, '');
   if (pathname === '/' && hashRoute && !hashRoute.includes('access_token=') && !hashRoute.includes('type=recovery')) {
     const target = LEGACY_HASH_ROUTES[hashRoute]
-      || (hashRoute.startsWith('public-profile/') ? '/reader/' + encodeURIComponent(hashRoute.slice('public-profile/'.length)) : null);
+      || (hashRoute.startsWith('public-profile/') ? '/reader/' + encodeURIComponent(hashRoute.slice('public-profile/'.length)) : null)
+      || (hashRoute.startsWith('pal-do-pal-ke-lamhe/') ? '/' + hashRoute : null);
     if (target) {
       window.history.replaceState({}, '', target);
       return routeForPath(target);
@@ -141,7 +143,9 @@ export function getSiteRoute() {
     if (hashRoute.startsWith('read-chapter/')) return hashRoute;
   }
   if (hashRoute && pathname !== '/' && !hashRoute.includes('access_token=') && !hashRoute.includes('type=recovery')) {
-    const target = LEGACY_HASH_ROUTES[hashRoute];
+    const target = LEGACY_HASH_ROUTES[hashRoute]
+      || (hashRoute.startsWith('public-profile/') ? '/reader/' + encodeURIComponent(hashRoute.slice('public-profile/'.length)) : null)
+      || (hashRoute.startsWith('pal-do-pal-ke-lamhe/') ? '/' + hashRoute : null);
     if (target) {
       window.history.replaceState({}, '', target);
       return routeForPath(target);
