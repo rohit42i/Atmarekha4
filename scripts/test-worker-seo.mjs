@@ -243,6 +243,21 @@ try {
   assert.equal(trailingSlashRedirect.status, 301);
   assert.equal(trailingSlashRedirect.headers.get("location"), "https://www.atmarekha.in/chapters?lang=en");
 
+  for (const [legacy, canonical] of [
+    ["/group-chat", "/community/chat"],
+    ["/security", "/settings/security"],
+    ["/bookmarks", "/profile/favourites"],
+    ["/account", "/profile"],
+    ["/account/profile", "/profile"],
+    ["/account/security", "/settings/security"],
+    ["/account/notifications", "/settings/notifications"],
+    ["/notifications", "/settings/notifications"],
+  ]) {
+    const response = await worker.fetch(new Request("https://www.atmarekha.in" + legacy), env);
+    assert.equal(response.status, 301, "Legacy route must permanently redirect: " + legacy);
+    assert.equal(response.headers.get("location"), "https://www.atmarekha.in" + canonical, "Legacy route destination is incorrect: " + legacy);
+  }
+
   const combinedAliasRedirect = await worker.fetch(new Request("http://atmarekha.in/chapters/?lang=en"), env);
   assert.equal(combinedAliasRedirect.status, 301);
   assert.equal(combinedAliasRedirect.headers.get("location"), "https://www.atmarekha.in/chapters?lang=en");
