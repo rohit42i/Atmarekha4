@@ -1,20 +1,15 @@
 const SITE_ORIGIN = 'https://www.atmarekha.in';
 
 function cleanPathname(pathname = '/') {
-  const value = String(pathname || '/').replace(/\\\\+/g, '/');
+  const value = String(pathname || '/').replace(/\\/g, '/');
   if (value === '/') return '/';
-  return '/' + value.replace(/^\\/+|\\/+$/g, '');
+  return '/' + value.replace(/^\/+|\/+$/g, '');
 }
-
-function safeDecode(value) {
-  try { return decodeURIComponent(value); } catch { return value; }
-}
-
+function safeDecode(value) { try { return decodeURIComponent(value); } catch { return value; } }
 function slugify(value) {
-  return String(value || '').toLowerCase().trim()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  return String(value || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '').slice(0, 80);
 }
-
 function normalizeLanguage(language) { return String(language || '').trim().toLowerCase() === 'en' ? 'en' : 'hi'; }
 function languageFromSearch(search = '') {
   try { return normalizeLanguage(new URLSearchParams(search).get('lang')); } catch { return 'hi'; }
@@ -33,19 +28,19 @@ const LEGACY_HASH_ROUTES = {
 function routeForPath(pathname, search = '') {
   const path = cleanPathname(pathname);
   if (path === '/') return 'home';
-  if (isChapterPath(path)) return path.slice(1) + search;
-  const chapterAction = path.match(/^(\\/chapter\\/(?:\\d+(?:\\.\\d+)?|special\\/[^/]+))\\/(comments|rate)$/);
+  const chapterAction = path.match(/^(\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+))\/(comments|rate)$/);
   if (chapterAction) {
     const params = new URLSearchParams(search);
     params.set('panel', chapterAction[2]);
     return chapterAction[1].slice(1) + '?' + params.toString();
   }
+  if (isChapterPath(path)) return path.slice(1) + search;
   if (path === '/chapters') return 'chapters' + search;
-  if (/^\\/info\\/(?:about|contact|report|privacy|terms)$/.test(path)) return path.slice(1);
+  if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return path.slice(1);
   if (path === '/pal-do-pal-ke-lamhe' || path.startsWith('/pal-do-pal-ke-lamhe/')) return path.slice(1) + search;
   if (path === '/more') return 'more';
-  if (path === '/profile' || /^\\/profile\\/(?:edit|history|favourites|ratings|comments)$/.test(path)) return path.slice(1);
-  if (/^\\/reader\\/[^/]+$/.test(path)) return 'public-profile/' + safeDecode(path.split('/')[2]);
+  if (path === '/profile' || /^\/profile\/(?:edit|history|favourites|ratings|comments)$/.test(path)) return path.slice(1);
+  if (/^\/reader\/[^/]+$/.test(path)) return 'public-profile/' + safeDecode(path.split('/')[2]);
   if (path === '/community') return 'community';
   if (path === '/community/chat' || path === '/group-chat') return 'group-chat';
   if (path === '/membership') return 'membership';
@@ -55,8 +50,8 @@ function routeForPath(pathname, search = '') {
   if (path === '/login') return 'login';
   if (path === '/signup') return 'signup';
   if (path === '/admin' || path.startsWith('/admin/')) return 'admin';
-  if (/^\\/(?:account|bookmarks|notifications)(?:\\/|$)/.test(path)) return path.slice(1) + search;
-  if (/^\\/(?:maintenance|403|430|503)$/.test(path)) return path.slice(1);
+  if (/^\/(?:account|bookmarks|notifications)(?:\/|$)/.test(path)) return path.slice(1) + search;
+  if (/^\/(?:maintenance|403|430|503)$/.test(path)) return path.slice(1);
   return 'not-found';
 }
 
@@ -73,20 +68,17 @@ export function chapterPath(chapter) {
   const base = '/chapter/special/' + encodeURIComponent(suffix ? slug + '-' + suffix : slug);
   return normalizeLanguage(chapter.language) === 'en' ? base + '?lang=en' : base;
 }
-
 export function chapterActionPath(chapter, action) {
   const base = chapterPath(chapter);
   const [pathname, query = ''] = base.split('?');
   const params = new URLSearchParams(query);
   params.set('panel', action === 'rate' ? 'rate' : 'comments');
-  return pathname + '/'+ (action === 'rate' ? 'rate' : 'comments') + (params.toString() ? '?' + params.toString() : '');
+  return pathname + '/' + (action === 'rate' ? 'rate' : 'comments') + '?' + params.toString();
 }
-
 export function isChapterPath(pathname) {
   const path = cleanPathname(pathname);
-  return /^\\/chapter\\/\\d+(?:\\.\\d+)?$/.test(path) || /^\\/chapter\\/special\\/[^/]+$/.test(path);
+  return /^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path);
 }
-
 export function findChapterForPath(pathname, chapters = []) {
   const rawLocation = String(pathname || '/');
   const [pathnameOnly, inlineSearch = ''] = rawLocation.split('?');
@@ -114,18 +106,15 @@ export function findChapterForPath(pathname, chapters = []) {
   return matches.find(chapter => normalizeLanguage(chapter?.language) === wantedLanguage)
     || matches.find(chapter => normalizeLanguage(chapter?.language) === 'hi') || matches[0] || null;
 }
-
 export function legacyChapterIdFromHash(hash = '') {
   const value = String(hash || '');
   if (!value.startsWith('#read-chapter/')) return null;
   return safeDecode(value.slice('#read-chapter/'.length).split(/[?#]/, 1)[0]) || null;
 }
-
 export function getRenderedChapterId() {
   if (typeof document === 'undefined') return null;
   return document.querySelector('.reader-page[data-chapter-id]')?.getAttribute('data-chapter-id') || null;
 }
-
 export function navigateTo(path, options = {}) {
   if (typeof window === 'undefined') return;
   const target = path.startsWith('/') ? path : '/' + path;
@@ -133,29 +122,22 @@ export function navigateTo(path, options = {}) {
   else window.history.pushState({}, '', target);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
-
 export function getSiteRoute() {
   if (typeof window === 'undefined') return 'home';
   const pathname = cleanPathname(window.location.pathname);
-  const hash = window.location.hash || '';
-  const hashRoute = hash.replace(/^#/, '');
-
-  // Migrate legacy hash-based page links to real paths without a reload.
-  if (pathname === '/' && hashRoute && !hashRoute.startsWith('read-chapter/')
-      && !hashRoute.includes('access_token=') && !hashRoute.includes('type=recovery')) {
-    const legacyTarget = LEGACY_HASH_ROUTES[hashRoute]
+  const hashRoute = (window.location.hash || '').replace(/^#/, '');
+  if (pathname === '/' && hashRoute && !hashRoute.includes('access_token=') && !hashRoute.includes('type=recovery')) {
+    const target = LEGACY_HASH_ROUTES[hashRoute]
       || (hashRoute.startsWith('public-profile/') ? '/reader/' + encodeURIComponent(hashRoute.slice('public-profile/'.length)) : null);
-    if (legacyTarget) {
-      window.history.replaceState({}, '', legacyTarget);
-      return routeForPath(legacyTarget);
+    if (target) {
+      window.history.replaceState({}, '', target);
+      return routeForPath(target);
     }
     if (hashRoute.startsWith('read-chapter/')) return hashRoute;
   }
-
-  // A legacy hash navigation from inside the reader (for example #chapters) remains supported.
   if (hashRoute && pathname !== '/' && !hashRoute.includes('access_token=') && !hashRoute.includes('type=recovery')) {
-    if (LEGACY_HASH_ROUTES[hashRoute]) {
-      const target = LEGACY_HASH_ROUTES[hashRoute];
+    const target = LEGACY_HASH_ROUTES[hashRoute];
+    if (target) {
       window.history.replaceState({}, '', target);
       return routeForPath(target);
     }
@@ -163,7 +145,6 @@ export function getSiteRoute() {
   }
   return routeForPath(pathname, window.location.search || '');
 }
-
 export function getChapterIdFromLocation(chapters = []) {
   if (typeof window === 'undefined') return null;
   const pathChapter = findChapterForPath(window.location.pathname + (window.location.search || ''), chapters);
@@ -172,7 +153,6 @@ export function getChapterIdFromLocation(chapters = []) {
   if (rendered) return rendered;
   return legacyChapterIdFromHash(window.location.hash);
 }
-
 export function chapterCanonicalUrl(chapter) { return SITE_ORIGIN + chapterPath(chapter); }
 export function chapterLanguageUrl(chapter, language) {
   if (!chapter?.id) return SITE_ORIGIN + '/chapters';
