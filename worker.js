@@ -352,7 +352,7 @@ async function addServerSeo(request, response, env) {
     }
   }
 
-  if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
+  if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(seoPath)) {
     try {
       const chapters = await loadPublishedChapters(env);
       const chapter = findChapter(seoPath, url, chapters);
