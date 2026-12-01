@@ -1617,3 +1617,13 @@ html[data-theme="light"] .home-page > .hero-card.pdlpl-home-card {
 @media (max-width: 640px) {
   .home-page > .hero-card { margin-top: 12px !important; }
 }
+
+/* Homepage top spacing: keep the full area above the hero card pure black in dark mode. */
+html[data-theme="dark"] .home-page,
+html[data-theme="dark"] .home-page::before,
+html[data-theme="dark"] .home-page::after,
+html[data-theme="dark"] .home-header {
+  background: #000 !important;
+  background-color: #000 !important;
+  background-image: none !important;
+}
