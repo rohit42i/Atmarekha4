@@ -1596,15 +1596,15 @@ html[data-theme="dark"] .user-auth-home-button .subscriber-badge--home{
 }
 html[data-theme="dark"] .home-page > .hero-card,
 html[data-theme="dark"] .home-page > .hero-card.pdlpl-home-card {
-  background: #030303 !important;
-  background-color: #030303 !important;
+  background: #000 !important;
+  background-color: #000 !important;
   background-image: none !important;
   color: #fff !important;
   border-color: #292929 !important;
   box-shadow: none !important;
 }
 html[data-theme="dark"] .home-page > .hero-card .hero-art {
-  background: #080808 !important;
+  background: #000 !important;
 }
 html[data-theme="light"] .home-page > .hero-card,
 html[data-theme="light"] .home-page > .hero-card.pdlpl-home-card {
