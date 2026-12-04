@@ -64,6 +64,9 @@ export default function HomeAnnouncement({ target = null, variant = 'all' }) {
         ? orderedUnpinned.filter(Boolean)
         : [...pinned, ...orderedUnpinned.filter(Boolean)];
 
+  // Do not render an empty announcement wrapper: its margins create a blank gap above the hero card.
+  if (!orderedAnnouncements.length) return null;
+
   const announcementClasses = [
     'home-announcements',
     target ? `home-announcements-target-${target}` : '',
