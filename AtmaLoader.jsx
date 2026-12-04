@@ -87,9 +87,25 @@ function Artwork(){
 export default function AtmaLoader(){
   const mainRef=useRef(null); const refreshRef=useRef(null); const timers=useRef({main:null,refresh:null});
   useEffect(()=>{
-    const hide=(variant)=>{const el=variant==='refresh'?refreshRef.current:mainRef.current;if(!el)return;el.classList.add('hidden');clearTimeout(timers.current[variant]);timers.current[variant]=setTimeout(()=>{el.hidden=true},500)};
-    const show=(variant='main')=>{const el=variant==='refresh'?refreshRef.current:mainRef.current;if(!el)return;clearTimeout(timers.current[variant]);el.hidden=false;requestAnimationFrame(()=>el.classList.remove('hidden'))};
-    const hideMain=()=>setTimeout(()=>hide('main'),400);
+    const hide=(variant)=>{
+      const el=variant==='refresh'?refreshRef.current:mainRef.current;
+      if(!el)return;
+      el.classList.add('hidden');
+      clearTimeout(timers.current[variant]);
+      timers.current[variant]=setTimeout(()=>{el.hidden=true},500);
+    };
+    const show=(variant='main')=>{
+      const el=variant==='refresh'?refreshRef.current:mainRef.current;
+      if(!el)return;
+      clearTimeout(timers.current[variant]);
+      el.hidden=false;
+      requestAnimationFrame(()=>el.classList.remove('hidden'));
+    };
+    const hideAfterPaint=(variant,delay)=>{
+      clearTimeout(timers.current[variant]);
+      timers.current[variant]=setTimeout(()=>hide(variant),delay);
+    };
+
     window.AtmaLoader={show,hide,showMain:()=>show('main'),hideMain:()=>hide('main'),showRefresh:()=>show('refresh'),hideRefresh:()=>hide('refresh')};
     const nav=performance.getEntriesByType?.('navigation')?.[0];
     const isReload=nav?.type==='reload';
@@ -97,17 +113,22 @@ export default function AtmaLoader(){
       mainRef.current.hidden=true;
       mainRef.current.classList.add('hidden');
       show('refresh');
-      const hideRefresh=()=>hide('refresh');
-      if(document.readyState==='complete') requestAnimationFrame(hideRefresh);
-      else window.addEventListener('load',hideRefresh,{once:true});
+      // The refresh indicator is decorative and must never wait for third-party
+      // scripts, images, fonts, or the browser's window.load event.
+      hideAfterPaint('refresh',250);
     } else {
       refreshRef.current.hidden=true;
       refreshRef.current.classList.add('hidden');
       show('main');
-      if(document.readyState==='complete') hideMain();
-      else window.addEventListener('load',hideMain,{once:true});
+      // Hide after the React app has mounted. Waiting for window.load can keep
+      // the full-screen overlay visible while async AdSense or other resources load.
+      hideAfterPaint('main',350);
     }
-    return()=>{window.removeEventListener('load',hideMain);clearTimeout(timers.current.main);clearTimeout(timers.current.refresh);};
+
+    return()=>{
+      clearTimeout(timers.current.main);
+      clearTimeout(timers.current.refresh);
+    };
   },[]);
   return <><style>{CSS}</style>
     <div ref={mainRef} className="atma-loader-overlay" data-variant="main" role="status" aria-label="Loading Atma Rekha"><Artwork/></div>
