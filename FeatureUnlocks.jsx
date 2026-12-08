@@ -1,9 +1,23 @@
-import { useEffect, useState } from 'react';
-import GroupChat, { GroupChatLauncher } from './GroupChat.jsx';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { getSiteRoute } from './routes';
+import { GroupChatLauncher } from './GroupChatLauncher.jsx';
+
+const GroupChat = lazy(() => import('./GroupChat.jsx'));
 
 export default function FeatureUnlocks() {
   const [user, setUser] = useState(null);
+  const [route, setRoute] = useState(getSiteRoute);
+
+  useEffect(() => {
+    const updateRoute = () => setRoute(getSiteRoute());
+    window.addEventListener('popstate', updateRoute);
+    window.addEventListener('hashchange', updateRoute);
+    return () => {
+      window.removeEventListener('popstate', updateRoute);
+      window.removeEventListener('hashchange', updateRoute);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -20,7 +34,9 @@ export default function FeatureUnlocks() {
   }, []);
 
   return <>
-    <GroupChat />
+    <Suspense fallback={null}>
+      {route === 'group-chat' && <GroupChat />}
+    </Suspense>
     <GroupChatLauncher user={user} />
   </>;
 }
