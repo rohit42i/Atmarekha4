@@ -2,10 +2,12 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { buildChapters, buildChapterPages, formatChapterLabel, formatChapterEyebrow, normalizeChapterLanguage } from './chapters';
 const AdminLogin = lazy(() => import('./AdminLogin.jsx'));
 const AdminPanel = lazy(() => import('./AdminPanel.jsx'));
+const InfoPage = lazy(() => import('./InfoPage.jsx'));
+const PalDoPalKeLamhe = lazy(() => import('./PalDoPalKeLamhe.jsx'));
+const PrivacyCenter = lazy(() => import('./PrivacyCenter.jsx'));
+const MorePage = lazy(() => import('./MorePage.jsx'));
 import Footer from './Footer';
-import InfoPage from './InfoPage';
 import HomeAnnouncement from './HomeAnnouncement';
-import PalDoPalKeLamhe from './PalDoPalKeLamhe';
 import { buildPdlplChapters } from './palDoPalKeLamhe';
 import { fetchAuthenticatedMediaBlobUrl, supabase } from './supabase';
 import { getAdminRole } from './adminAuth';
@@ -14,9 +16,7 @@ import { addComment, createReaderJourneySessionId, fetchChapterComments, fetchCh
 import { chapterActionPath, chapterCanonicalUrl, chapterLanguageUrl, chapterPath, findChapterForPath, getSiteRoute, isChapterPath, legacyChapterIdFromHash, navigateTo } from './routes';
 import ChapterDiscovery, { ChapterDiscoveryRender } from './ChapterDiscovery.jsx';
 import ContinueReading from './ContinueReading.jsx';
-import PrivacyCenter from './PrivacyCenter.jsx';
 import { captureMarketingAttribution } from './attribution';
-import MorePage from './MorePage.jsx';
 
 // Keep the existing application implementation intact; this comment marks the production hotfix deployment.
 const STORY = { title: 'Atma Rekha', description: 'A fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery.' };
@@ -940,8 +940,8 @@ export default function App() { const route = useHashRoute(); const [chapters, s
  useEffect(() => {
     captureMarketingAttribution();
   }, [route]);
- useEffect(() => { let cancelled = false; buildChapters().then(data => { if (!cancelled) setChapters(data.filter(published).sort((a, b) => Number(a.chapterNumber) - Number(b.chapterNumber))); }).catch(err => { if (!cancelled) setError(err?.message || 'Unable to load chapters.'); }).finally(() => { if (!cancelled) setLoading(false); }); return () => { cancelled = true; }; }, []); useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [route]);   if (route === 'info/privacy' || route === 'privacy-center') return <PrivacyCenter/>;
-  if (route === 'more') return <MorePage/>;
+ useEffect(() => { let cancelled = false; buildChapters().then(data => { if (!cancelled) setChapters(data.filter(published).sort((a, b) => Number(a.chapterNumber) - Number(b.chapterNumber))); }).catch(err => { if (!cancelled) setError(err?.message || 'Unable to load chapters.'); }).finally(() => { if (!cancelled) setLoading(false); }); return () => { cancelled = true; }; }, []); useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [route]);   if (route === 'info/privacy' || route === 'privacy-center') return <Suspense fallback={<main className="site-shell"><LoadingState label="Opening privacy settings…"/></main>}><PrivacyCenter/></Suspense>;
+  if (route === 'more') return <Suspense fallback={<main className="site-shell"><LoadingState label="Opening settings…"/></main>}><MorePage/></Suspense>;
   if (route === 'not-found') return <main className="site-shell"><div className="reader-error"><h1>Page not found</h1><p>This Atma Rekha page does not exist or may have moved.</p><button type="button" className="primary-button" onClick={() => navigateTo('/')}>Back to home</button></div></main>;
   if (route.startsWith('chapter/')) {
     const chapter = findChapterForPath('/' + route, chapters);
@@ -950,4 +950,4 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     return <Reader chapterId={chapter.id} onBack={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }} chapters={chapters}/>;
   }
   if (route === 'admin') return <AdminRoute onExit={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>
-  if (route === 'pal-do-pal-ke-lamhe' || route.startsWith('pal-do-pal-ke-lamhe/')) return <PalDoPalKeLamhe/>; if (route.startsWith('info/')) return <InfoPage type={route.split('/')[1]} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>; if (route === 'chapters' || route.startsWith('chapters?')) return <ChapterList chapters={chapters} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>; if (route.startsWith('read-chapter/')) return <Reader chapterId={decodeURIComponent(route.slice('read-chapter/'.length))} onBack={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }} chapters={chapters}/>; if (loading) return <main className="home-page"><LoadingState label="Loading Atma Rekha…"/></main>; if (error) return <main className="home-page"><div className="reader-error"><h2>{error}</h2><button className="primary-button" onClick={() => window.location.reload()}>Retry</button></div></main>; return <Home chapters={chapters}/>; }
+  if (route === 'pal-do-pal-ke-lamhe' || route.startsWith('pal-do-pal-ke-lamhe/')) return <Suspense fallback={<main className="site-shell"><LoadingState label="Opening story…"/></main>}><PalDoPalKeLamhe/></Suspense>; if (route.startsWith('info/')) return <Suspense fallback={<main className="site-shell"><LoadingState label="Opening page…"/></main>}><InfoPage type={route.split('/')[1]} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/></Suspense>; if (route === 'chapters' || route.startsWith('chapters?')) return <ChapterList chapters={chapters} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>; if (route.startsWith('read-chapter/')) return <Reader chapterId={decodeURIComponent(route.slice('read-chapter/'.length))} onBack={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }} chapters={chapters}/>; if (loading) return <main className="home-page"><LoadingState label="Loading Atma Rekha…"/></main>; if (error) return <main className="home-page"><div className="reader-error"><h2>{error}</h2><button className="primary-button" onClick={() => window.location.reload()}>Retry</button></div></main>; return <Home chapters={chapters}/>; }
