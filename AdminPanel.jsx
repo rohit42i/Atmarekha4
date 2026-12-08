@@ -4,6 +4,7 @@ import { buildChapters, normalizeChapterLanguage, chapterLanguageLabel } from '.
 import AdminOverview from './AdminOverview';
 import AdminControlRoom from './AdminControlRoom.jsx';
 import AdminReaderAnalytics from './AdminReaderAnalytics.jsx';
+import AdminWebsiteAnalytics from './AdminWebsiteAnalytics.jsx';
 import AdminMembership from './AdminMembership.jsx';
 import AdminChapterPages from './AdminChapterPages';
 import PalDoPalAdmin from './PalDoPalAdmin';
@@ -160,7 +161,7 @@ async function logAdminAction(user, action, entityType, entityId = null, details
 }
 
 const ADMIN_TAB_SLUGS = {
-  'Overview': 'overview', 'Control Room': 'control-room', 'Reader Analytics': 'reader-analytics',
+  'Overview': 'overview', 'Control Room': 'control-room', 'Website Analytics': 'website-analytics', 'Reader Analytics': 'reader-analytics',
   'Chapters': 'chapters', 'Pages': 'pages', 'Comments': 'comments', 'Reports': 'reports',
   'Announcements': 'announcements', 'Email Campaigns': 'email-campaigns', 'Community Posts': 'community-posts',
   'Membership & Earnings': 'membership', 'Card Thumbnails': 'card-thumbnails', 'Media': 'media',
@@ -175,7 +176,8 @@ const ADMIN_NAV_GROUPS = [
   { label: 'Workspace', items: [
     { key: 'Overview', icon: 'grid', label: 'Dashboard' },
     { key: 'Control Room', icon: 'chart', label: 'Control Room' },
-    { key: 'Reader Analytics', icon: 'chart', label: 'Reader Analytics' },
+    { key: 'Website Analytics', icon: 'chart', label: 'Website Analytics' },
+    { key: 'Reader Analytics', icon: 'book', label: 'Reader Analytics' },
   ]},
   { label: 'Publishing', items: [
     { key: 'Chapters', icon: 'book', label: 'Chapter Manager' },
@@ -1287,7 +1289,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
 
   async function logout() { await supabase.auth.signOut(); onLogout?.(); }
 
-  const tabs = ['Overview', 'Control Room', 'Reader Analytics', 'Chapters', 'Pages', 'Comments', 'Reports', 'Announcements', 'Email Campaigns', 'Community Posts', 'Membership & Earnings', 'Card Thumbnails', 'Media', 'Privacy Requests'];
+  const tabs = ['Overview', 'Control Room', 'Website Analytics', 'Reader Analytics', 'Chapters', 'Pages', 'Comments', 'Reports', 'Announcements', 'Email Campaigns', 'Community Posts', 'Membership & Earnings', 'Card Thumbnails', 'Media', 'Privacy Requests'];
   const chapterName = id => { const chapter = chapters.find(item => item.id === id); return chapter ? `Chapter ${chapter.chapterNumber ?? 'Special'} — ${chapter.title} · ${chapterLanguageLabel(chapter.language)}` : 'Unknown chapter'; };
   const commentById = id => comments.find(comment => comment.id === id);
   const reportCount = openReportCount ?? reports.filter(report => (report.status || 'open') === 'open').length;
@@ -1391,7 +1393,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
         </header>
         <div className="ar-admin-content">
           {notice.text && <div className={`ar-admin-notice ${notice.type === 'error' ? 'error' : 'success'}`} role="status">{notice.type === 'error' ? <AdminIcon name="flag" size={16}/> : <AdminIcon name="sparkle" size={16}/>}<span>{notice.text}</span></div>}
-    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
+    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Website Analytics' ? <AdminWebsiteAnalytics /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
       chapters={sorted}
       pageCounts={pageCounts}
       form={form}
