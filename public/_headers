@@ -57,6 +57,9 @@
 /profile*
   X-Robots-Tag: noindex, nofollow, noarchive
 
+/membership*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
 /group-chat*
   X-Robots-Tag: noindex, nofollow, noarchive
 

@@ -13,6 +13,7 @@ const CommunityPage = lazy(() => import('./CommunityPage.jsx'));
 const EnhancedComments = lazy(() => import('./EnhancedComments.jsx'));
 const PublicProfile = lazy(() => import('./PublicProfile.jsx'));
 import FeatureUnlocks from './FeatureUnlocks.jsx';
+import ChapterAccessGuard from './ChapterAccessGuard.jsx';
 import AtmaLoader from './AtmaLoader.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import ExperienceEnhancements from './ExperienceEnhancements.jsx';
@@ -78,6 +79,7 @@ createRoot(document.getElementById('root')).render(
     <AuthGate/>
     <ChapterCompletionPrompt/>
     <FeatureUnlocks/>
+    <ChapterAccessGuard/>
     <ThemeToggle/>
     <ExperienceEnhancements/>
       <Suspense fallback={null}>

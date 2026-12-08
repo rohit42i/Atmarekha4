@@ -7,23 +7,43 @@ import InfoPage from './InfoPage';
 import HomeAnnouncement from './HomeAnnouncement';
 import PalDoPalKeLamhe from './PalDoPalKeLamhe';
 import { buildPdlplChapters } from './palDoPalKeLamhe';
-import { fetchAuthenticatedMediaBlobUrl, supabase } from './supabase';
+import { fetchAuthenticatedMediaBlobUrl, getCurrentMembership, supabase } from './supabase';
 import { getAdminRole } from './adminAuth';
 import axios from 'axios';
 import { addComment, createReaderJourneySessionId, fetchChapterComments, fetchChapterEngagement, fetchCommentLikes, fetchPublicEngagement, likeComment, recordChapterShare, recordChapterView, recordReaderJourneyEvent, reportComment, sendReaderJourneyExitBeacon, submitRating } from './engagement';
-import { chapterActionPath, chapterCanonicalUrl, chapterLanguageUrl, chapterPath, findChapterForPath, getSiteRoute, isChapterPath, legacyChapterIdFromHash, navigateTo } from './routes';
+import { chapterCanonicalUrl, chapterLanguageUrl, chapterPath, findChapterForPath, getSiteRoute, isChapterPath, legacyChapterIdFromHash } from './routes';
 import ChapterDiscovery, { ChapterDiscoveryRender } from './ChapterDiscovery.jsx';
 import ContinueReading from './ContinueReading.jsx';
 import PrivacyCenter from './PrivacyCenter.jsx';
 import { captureMarketingAttribution } from './attribution';
 import MorePage from './MorePage.jsx';
 
+const MEMBER_PLAN_IDS = new Set(['mini_member', 'supporter', 'premium', 'premium_yearly']);
+
+async function canReadAtmaChapter(chapter) {
+  const raw = chapter?.chapterNumber ?? chapter?.chapter_number;
+  const number = raw === null || raw === undefined || raw === '' ? null : Number(raw);
+  if (number === null || !Number.isFinite(number) || number <= 8) return true;
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const user = sessionData?.session?.user;
+    if (!user) return false;
+    const [planId, role] = await Promise.all([
+      getCurrentMembership(user.id),
+      getAdminRole(user.id),
+    ]);
+    return MEMBER_PLAN_IDS.has(String(planId || '').trim().toLowerCase()) || role === 'owner' || role === 'admin';
+  } catch {
+    return false;
+  }
+}
+
 // Keep the existing application implementation intact; this comment marks the production hotfix deployment.
 const STORY = { title: 'Atma Rekha', description: 'A fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery.' };
 const SITE_URL = 'https://www.atmarekha.in';
 const DEFAULT_SEO_TITLE = 'Atma Rekha | Fantasy Adventure Comic';
 const DEFAULT_SEO_DESCRIPTION = 'Explore Atma Rekha, a fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery.';
-const DEFAULT_SEO_IMAGE = SITE_URL + '/og-atmarekha.jpg?v=20261130-share5';
+const DEFAULT_SEO_IMAGE = SITE_URL + '/og-atmarekha.jpg?v=20261124-share4';
 
 function upsertMeta(attribute, key, content) {
   if (typeof document === 'undefined') return;
@@ -157,6 +177,8 @@ function Comment({ comment, replies, likes, reported, onLike, onReply, onReport 
 function ChapterList({ chapters, onBack }) {
   const [stats, setStats] = useState({});
   const [pageCounts, setPageCounts] = useState({});
+  const [ratingChapter, setRatingChapter] = useState(null);
+  const [commentChapter, setCommentChapter] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState('');
   const [language, setLanguage] = useState(() => {
@@ -205,8 +227,8 @@ function ChapterList({ chapters, onBack }) {
       visibleChapters={visibleChapters}
       recentChapterIds={recentChapterIds}
       stats={stats}
-      openRating={chapter => navigateTo(chapterActionPath(chapter, 'rate'))}
-      openComments={chapter => navigateTo(chapterActionPath(chapter, 'comments'))}
+      openRating={setRatingChapter}
+      openComments={setCommentChapter}
     />
   );
 
@@ -227,8 +249,9 @@ function ChapterList({ chapters, onBack }) {
           <ChapterDiscovery chapters={languageChapters} stats={stats} renderChapter={renderRows} language={language} onLanguageChange={changeLanguage}/>
         )}
       </section>
-      <AdUnit/>
       <Footer/>
+      {ratingChapter && <RatingSheet chapter={ratingChapter} summary={stats[ratingChapter.id]?.rating} open onClose={() => setRatingChapter(null)} onChanged={refresh}/>}
+      {commentChapter && <CommentsPanel chapter={commentChapter} open onClose={() => setCommentChapter(null)}/>}
     </main>
   );
 }
@@ -291,17 +314,27 @@ function getReaderAnalyticsContext() {
 }
 
 function Reader({ chapterId, onBack, chapters }) {
-   const [chapter, setChapter] = useState(null); const [pages, setPages] = useState([]); const [pageImageLoading, setPageImageLoading] = useState(true); const [loadedPageKey, setLoadedPageKey] = useState(null); const readerJourneyRef = useRef(null); const readerVisitIdRef = useRef(null); const [index, setIndex] = useState(0); const [protectedUrls, setProtectedUrls] = useState({}); const protectedUrlsRef = useRef(new Map()); const [stats, setStats] = useState({ rating: { average: 0, count: 0 }, views: 0, likes: 0, comments: 0 }); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [ratingOpen, setRatingOpen] = useState(false); const [commentsOpen, setCommentsOpen] = useState(false);
-  const syncReaderPanel = () => { const panel = new URLSearchParams(window.location.search).get('panel'); setRatingOpen(panel === 'rate' || window.location.pathname.endsWith('/rate')); setCommentsOpen(panel === 'comments' || window.location.pathname.endsWith('/comments')); };
-  useEffect(() => { window.addEventListener('popstate', syncReaderPanel); syncReaderPanel(); return () => window.removeEventListener('popstate', syncReaderPanel); }, [chapterId]);
-  const closeReaderPanel = () => { setRatingOpen(false); setCommentsOpen(false); if (chapter?.id) navigateTo(chapterPath(chapter), { replace: true }); }; const [touchStart, setTouchStart] = useState(null); const [touchEnd, setTouchEnd] = useState(null); const [favoriteUser, setFavoriteUser] = useState(null);
+   const [chapter, setChapter] = useState(null); const [pages, setPages] = useState([]); const [pageImageLoading, setPageImageLoading] = useState(true); const [loadedPageKey, setLoadedPageKey] = useState(null); const readerJourneyRef = useRef(null); const readerVisitIdRef = useRef(null); const [index, setIndex] = useState(0); const [protectedUrls, setProtectedUrls] = useState({}); const protectedUrlsRef = useRef(new Map()); const [stats, setStats] = useState({ rating: { average: 0, count: 0 }, views: 0, likes: 0, comments: 0 }); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [ratingOpen, setRatingOpen] = useState(false); const [commentsOpen, setCommentsOpen] = useState(false); const [touchStart, setTouchStart] = useState(null); const [touchEnd, setTouchEnd] = useState(null); const [favoriteUser, setFavoriteUser] = useState(null);
   useEffect(() => { const protectedPage = Number(chapter?.chapterNumber) > 8; const url = protectedPage ? protectedUrls[index] : pages[index]; setPageImageLoading(Boolean(url)); }, [chapter, pages, index, protectedUrls]);
  const [favoriteSaved, setFavoriteSaved] = useState(false); const [favoriteBusy, setFavoriteBusy] = useState(false); const [favoriteError, setFavoriteError] = useState(''); const specialPageFallbackRef = useRef(new Set()); const progressHydratedRef = useRef(false);
   const minSwipeDistance = 50;
   const onTouchStart = event => { setTouchEnd(null); setTouchStart(event.targetTouches[0].clientX); };
   const onTouchMove = event => { setTouchEnd(event.targetTouches[0].clientX); };
   const onTouchEnd = () => { if (touchStart === null || touchEnd === null) return; const distance = touchStart - touchEnd; if (Math.abs(distance) < minSwipeDistance) return; if (distance > 0) setIndex(value => Math.min(value + 1, pages.length - 1)); else setIndex(value => Math.max(value - 1, 0)); setTouchStart(null); setTouchEnd(null); };
-  useEffect(() => { let cancelled = false; progressHydratedRef.current = false; const load = async () => { setLoading(true); setError(''); try { const all = chapters?.length ? chapters : await buildChapters(); const found = all.find(item => String(item.id) === String(chapterId)); if (!found || !published(found)) throw new Error('Chapter not found or not published.'); const livePages = await buildChapterPages(found.id);
+  useEffect(() => { let cancelled = false; progressHydratedRef.current = false; const load = async () => { setLoading(true); setError(''); try { const all = chapters?.length ? chapters : await buildChapters(); const found = all.find(item => String(item.id) === String(chapterId)); if (!found || !published(found)) throw new Error('Chapter not found or not published.'); const readable = await canReadAtmaChapter(found);
+      if (!readable) {
+        window.history.replaceState(null, '', '/#chapters');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        window.dispatchEvent(new CustomEvent('atma:open-chapter-access', { detail: { chapter: found } }));
+        if (!cancelled) {
+          setChapter(found);
+          setPages([]);
+          setLoading(false);
+        }
+        return;
+      }
+
+      const livePages = await buildChapterPages(found.id);
       if (cancelled) return; let restoredIndex = Number(window.localStorage.getItem(`atma-reading:${found.id}`)); if (!Number.isInteger(restoredIndex) || restoredIndex < 0 || restoredIndex >= livePages.length) restoredIndex = 0; progressHydratedRef.current = true; readerVisitIdRef.current = createReaderJourneySessionId(); setChapter(found); setPages(livePages); setIndex(restoredIndex); setLoading(false); if (restoredIndex === 0) { supabase.auth.getSession().then(async ({ data: sessionData }) => { const userId = sessionData?.session?.user?.id; if (!userId || cancelled) return; const { data: history } = await supabase.from('reading_history').select('chapter_id,page_number').eq('user_id', userId).maybeSingle(); const serverIndex = Number(history?.page_number) - 1; if (!cancelled && String(history?.chapter_id) === String(found.id) && Number.isInteger(serverIndex) && serverIndex >= 0 && serverIndex < livePages.length) { progressHydratedRef.current = false; setIndex(serverIndex); progressHydratedRef.current = true; } }).catch(historyError => console.warn('Reading progress restore skipped:', historyError)); } recordChapterView(found.id, readerVisitIdRef.current).catch(viewError => { console.warn('View tracking skipped:', viewError); }).then(() => { if (cancelled) return; return fetchChapterEngagement(found.id).then(engagement => { if (!cancelled) setStats(engagement); }); }).catch(engagementError => { console.warn('Engagement load skipped:', engagementError); }); } catch (err) { if (!cancelled) setError(err?.message || 'Unable to load this chapter.'); } finally { if (!cancelled) setLoading(false); } }; load(); return () => { cancelled = true; progressHydratedRef.current = false; }; }, [chapterId, chapters]);
   useEffect(() => {
     if (!chapter || !pages.length) return undefined;
@@ -475,7 +508,7 @@ function Reader({ chapterId, onBack, chapters }) {
   useEffect(() => { if (chapter && pages.length > 0) { window.dispatchEvent(new CustomEvent('atma-reading-progress', { detail: { chapterId: chapter.id, pageNumber: index + 1 } })); } }, [chapter, index, pages.length]);
 
 
-  useEffect(() => { const keyHandler = event => { if (!document.querySelector('.reader-page')) return; const tagName = String(event.target?.tagName || '').toLowerCase(); const typing = tagName === 'input' || tagName === 'textarea' || tagName === 'select' || event.target?.isContentEditable; if (typing || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); setIndex(value => Math.min(value + 1, pages.length - 1)); } if (event.key === 'ArrowLeft') { event.preventDefault(); setIndex(value => Math.max(value - 1, 0)); } if (event.key === 'Escape') { closeReaderPanel(); } }; window.addEventListener('keydown', keyHandler); return () => window.removeEventListener('keydown', keyHandler); }, [pages.length]);
+  useEffect(() => { const keyHandler = event => { if (!document.querySelector('.reader-page')) return; const tagName = String(event.target?.tagName || '').toLowerCase(); const typing = tagName === 'input' || tagName === 'textarea' || tagName === 'select' || event.target?.isContentEditable; if (typing || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); setIndex(value => Math.min(value + 1, pages.length - 1)); } if (event.key === 'ArrowLeft') { event.preventDefault(); setIndex(value => Math.max(value - 1, 0)); } if (event.key === 'Escape') { setRatingOpen(false); setCommentsOpen(false); } }; window.addEventListener('keydown', keyHandler); return () => window.removeEventListener('keydown', keyHandler); }, [pages.length]);
   useEffect(() => { let active = true; supabase.auth.getUser().then(({ data }) => { if (active) setFavoriteUser(data?.user || null); }); const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { if (active) setFavoriteUser(session?.user || null); }); return () => { active = false; listener.subscription.unsubscribe(); }; }, []);
   useEffect(() => { let cancelled = false; setFavoriteSaved(false); setFavoriteError(''); if (!favoriteUser || !chapter?.id) return undefined; supabase.from('bookmarks').select('id').eq('user_id', favoriteUser.id).eq('chapter_id', chapter.id).maybeSingle().then(({ data, error: bookmarkError }) => { if (cancelled) return; if (bookmarkError) setFavoriteError(bookmarkError.message || 'Unable to load favourite status.'); else setFavoriteSaved(Boolean(data)); }); return () => { cancelled = true; }; }, [favoriteUser?.id, chapter?.id]);
   const toggleFavorite = async () => { if (favoriteBusy || !chapter?.id) return; if (!favoriteUser) { window.dispatchEvent(new CustomEvent('atma-open-auth', { detail: { mode: 'login' } })); return; } setFavoriteBusy(true); setFavoriteError(''); try { if (favoriteSaved) { const { error: deleteError } = await supabase.from('bookmarks').delete().eq('user_id', favoriteUser.id).eq('chapter_id', chapter.id); if (deleteError) throw deleteError; setFavoriteSaved(false); } else { const { error: insertError } = await supabase.from('bookmarks').insert({ user_id: favoriteUser.id, chapter_id: chapter.id }); if (insertError) throw insertError; setFavoriteSaved(true); } } catch (err) { console.error('Favourite toggle failed:', err); setFavoriteError(err?.message || 'Unable to update favourite.'); } finally { setFavoriteBusy(false); } };
@@ -490,7 +523,7 @@ function Reader({ chapterId, onBack, chapters }) {
   const chapterIndex = languageChapters.findIndex(item => String(item.id) === String(chapter.id));
   const previousChapter = chapterIndex > 0 ? languageChapters[chapterIndex - 1] : null;
   const nextChapter = chapterIndex >= 0 && chapterIndex < languageChapters.length - 1 ? languageChapters[chapterIndex + 1] : null;
-  return <main className="reader-page" data-chapter-id={String(chapter.id)} data-reader-background="dark" data-reader-fit="width"><header className="reader-header"><div className="reader-header-inner"><button className="reader-back" onClick={() => { finishReaderJourney(readerJourneyRef.current, 'chapter_list'); onBack(); }} aria-label="Back to chapters">←</button><div className="reader-title"><p>{chapter.chapterNumber != null && String(chapter.chapterNumber).trim() !== '' ? String(chapter.chapterNumber).trim() : ''}</p></div><div className="reader-engagement"><button type="button" className={`reader-favorite-button${favoriteSaved ? ' is-saved' : ''}`} onClick={toggleFavorite} disabled={favoriteBusy} aria-label={favoriteSaved ? 'Remove from favourites' : favoriteUser ? 'Add to favourites' : 'Sign in to add to favourites'} title={favoriteSaved ? 'Remove from favourites' : favoriteUser ? 'Add to favourites' : 'Sign in to add to favourites'} aria-busy={favoriteBusy}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button><button type="button" className="reader-engagement-button reader-rating-button" onClick={() => chapter?.id && navigateTo(chapterActionPath(chapter, 'rate'))} aria-label="Rate chapter"><span>★</span>{stats.rating.count ? stats.rating.average.toFixed(1) : '—'}</button><button type="button" className="reader-engagement-button reader-comments-button" onClick={() => chapter?.id && navigateTo(chapterActionPath(chapter, 'comments'))} aria-label="Open comments"><span>💬</span>{formatCount(stats.comments || 0)}</button><button type="button" className="reader-share-button" onClick={async () => { const shareUrl = chapterCanonicalUrl(chapter); const shareNumber = chapter.chapterNumber != null && String(chapter.chapterNumber).trim() !== '' ? String(chapter.chapterNumber).trim() : ''; const shareTitle = shareNumber ? `Atma Rekha ${shareNumber}` : 'Atma Rekha'; const shareText = shareNumber ? `Read Atma Rekha ${shareNumber}.` : 'Read Atma Rekha.'; try { if (navigator.share) { await navigator.share({ title: shareTitle || 'Atma Rekha', text: shareText, url: shareUrl }); await recordChapterShare(chapter.id); } else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); await recordChapterShare(chapter.id); window.dispatchEvent(new CustomEvent('atma-toast', { detail: { message: 'Chapter link copied.' } })); } } catch (shareError) { if (shareError?.name !== 'AbortError') console.warn('Chapter share failed:', shareError); } }} aria-label="Share" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="m8 11 7.7-4.2M8 13l7.7 4.2"/></svg></button><span className="reader-page-pill">{index + 1}/{pages.length}</span>{favoriteError && <span className="reader-favorite-status" role="status" aria-live="polite">{favoriteError}</span>}</div></div><div className="reader-progress"><span style={{ width: `${progress}%` }}/></div></header><section className="reader-content"><div className="reader-stage" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onDoubleClick={event => { if (event.target?.tagName === 'IMG') { if (!document.fullscreenElement) event.target.requestFullscreen?.(); else document.exitFullscreen?.(); } }}>{currentPageUrl ? <img src={currentPageUrl} alt={`${formatChapterLabel(chapter.chapterNumber, { title: chapter.title })} page ${index + 1}`} decoding="async" fetchPriority={index === 0 ? 'high' : 'auto'} draggable="false" onLoad={() => { setPageImageLoading(false); setLoadedPageKey(String(chapter.id) + ':' + index + ':' + String(currentPageUrl || '')); }} onError={async () => { setPageImageLoading(false); if (!specialChapter || protectedChapter || specialPageFallbackRef.current.has(index)) { setError('Unable to load this page. Please retry.'); return; } specialPageFallbackRef.current.add(index); try { const workerUrl = 'https://tiny-pond-c959.rohitbaswaraj.workers.dev'; const response = await fetch(workerUrl + '/storage/v1/object/list/chapter-pages/' + encodeURIComponent(chapter.id), { headers: { Accept: 'application/json' }, credentials: 'omit' }); if (!response.ok) throw new Error('Media fallback unavailable.'); const payload = await response.json(); const keys = (Array.isArray(payload?.keys) ? payload.keys : []).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true })); const fallback = keys[index]; if (!fallback) throw new Error('This page is unavailable.'); const fallbackUrl = workerUrl + '/storage/v1/object/public/' + String(fallback).split('/').map(encodeURIComponent).join('/'); setPages(current => current.map((url, pageIndex) => pageIndex === index ? fallbackUrl : url)); setError(''); } catch (fallbackError) { console.warn('Special chapter page fallback failed:', fallbackError); setError('Unable to load this page. Please retry.'); } }}/> : <LoadingState label="Loading page…"/>}</div><div className="reader-info-row"><span>Page {index + 1} of {pages.length}</span></div><div className="reader-controls"><button className="reader-control secondary" disabled={index === 0} onClick={() => setIndex(value => Math.max(value - 1, 0))}>← <span>Previous</span></button><div className="reader-counter"><strong>{index + 1} / {pages.length}</strong><span>PAGE</span></div><button className="reader-control primary" disabled={index === pages.length - 1} onClick={() => setIndex(value => Math.min(value + 1, pages.length - 1))}><span>Next</span> →</button></div><nav className="reader-chapter-nav" aria-label="Chapter navigation">
+  return <main className="reader-page" data-chapter-id={String(chapter.id)} data-reader-background="dark" data-reader-fit="width"><header className="reader-header"><div className="reader-header-inner"><button className="reader-back" onClick={() => { finishReaderJourney(readerJourneyRef.current, 'chapter_list'); onBack(); }} aria-label="Back to chapters">←</button><div className="reader-title"><p>{chapter.chapterNumber != null && String(chapter.chapterNumber).trim() !== '' ? String(chapter.chapterNumber).trim() : ''}</p></div><div className="reader-engagement"><button type="button" className={`reader-favorite-button${favoriteSaved ? ' is-saved' : ''}`} onClick={toggleFavorite} disabled={favoriteBusy} aria-label={favoriteSaved ? 'Remove from favourites' : favoriteUser ? 'Add to favourites' : 'Sign in to add to favourites'} title={favoriteSaved ? 'Remove from favourites' : favoriteUser ? 'Add to favourites' : 'Sign in to add to favourites'} aria-busy={favoriteBusy}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button><button type="button" className="reader-engagement-button reader-rating-button" onClick={() => setRatingOpen(true)} aria-label="Rate chapter"><span>★</span>{stats.rating.count ? stats.rating.average.toFixed(1) : '—'}</button><button type="button" className="reader-engagement-button reader-comments-button" onClick={() => setCommentsOpen(true)} aria-label="Open comments"><span>💬</span>{formatCount(stats.comments || 0)}</button><button type="button" className="reader-share-button" onClick={async () => { const shareUrl = chapterCanonicalUrl(chapter); const shareNumber = chapter.chapterNumber != null && String(chapter.chapterNumber).trim() !== '' ? String(chapter.chapterNumber).trim() : ''; const shareTitle = shareNumber ? `Atma Rekha ${shareNumber}` : 'Atma Rekha'; const shareText = shareNumber ? `Read Atma Rekha ${shareNumber}.` : 'Read Atma Rekha.'; try { if (navigator.share) { await navigator.share({ title: shareTitle || 'Atma Rekha', text: shareText, url: shareUrl }); await recordChapterShare(chapter.id); } else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); await recordChapterShare(chapter.id); window.dispatchEvent(new CustomEvent('atma-toast', { detail: { message: 'Chapter link copied.' } })); } } catch (shareError) { if (shareError?.name !== 'AbortError') console.warn('Chapter share failed:', shareError); } }} aria-label="Share" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="m8 11 7.7-4.2M8 13l7.7 4.2"/></svg></button><span className="reader-page-pill">{index + 1}/{pages.length}</span>{favoriteError && <span className="reader-favorite-status" role="status" aria-live="polite">{favoriteError}</span>}</div></div><div className="reader-progress"><span style={{ width: `${progress}%` }}/></div></header><section className="reader-content"><div className="reader-stage" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onDoubleClick={event => { if (event.target?.tagName === 'IMG') { if (!document.fullscreenElement) event.target.requestFullscreen?.(); else document.exitFullscreen?.(); } }}>{currentPageUrl ? <img src={currentPageUrl} alt={`${formatChapterLabel(chapter.chapterNumber, { title: chapter.title })} page ${index + 1}`} decoding="async" fetchPriority={index === 0 ? 'high' : 'auto'} draggable="false" onLoad={() => { setPageImageLoading(false); setLoadedPageKey(String(chapter.id) + ':' + index + ':' + String(currentPageUrl || '')); }} onError={async () => { setPageImageLoading(false); if (!specialChapter || protectedChapter || specialPageFallbackRef.current.has(index)) { setError('Unable to load this page. Please retry.'); return; } specialPageFallbackRef.current.add(index); try { const workerUrl = 'https://tiny-pond-c959.rohitbaswaraj.workers.dev'; const response = await fetch(workerUrl + '/storage/v1/object/list/chapter-pages/' + encodeURIComponent(chapter.id), { headers: { Accept: 'application/json' }, credentials: 'omit' }); if (!response.ok) throw new Error('Media fallback unavailable.'); const payload = await response.json(); const keys = (Array.isArray(payload?.keys) ? payload.keys : []).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true })); const fallback = keys[index]; if (!fallback) throw new Error('This page is unavailable.'); const fallbackUrl = workerUrl + '/storage/v1/object/public/' + String(fallback).split('/').map(encodeURIComponent).join('/'); setPages(current => current.map((url, pageIndex) => pageIndex === index ? fallbackUrl : url)); setError(''); } catch (fallbackError) { console.warn('Special chapter page fallback failed:', fallbackError); setError('Unable to load this page. Please retry.'); } }}/> : <LoadingState label="Loading page…"/>}</div><div className="reader-info-row"><span>Page {index + 1} of {pages.length}</span></div><div className="reader-controls"><button className="reader-control secondary" disabled={index === 0} onClick={() => setIndex(value => Math.max(value - 1, 0))}>← <span>Previous</span></button><div className="reader-counter"><strong>{index + 1} / {pages.length}</strong><span>PAGE</span></div><button className="reader-control primary" disabled={index === pages.length - 1} onClick={() => setIndex(value => Math.min(value + 1, pages.length - 1))}><span>Next</span> →</button></div><nav className="reader-chapter-nav" aria-label="Chapter navigation">
   <div className="reader-chapter-nav-item">
     <button type="button" onClick={() => { if (previousChapter) { finishReaderJourney(readerJourneyRef.current, 'previous_chapter', previousChapter.id); navigateChapter(previousChapter); } }} disabled={!previousChapter} aria-label={previousChapter ? 'Go to previous chapter' : 'No previous chapter'}>
       <strong>Previous ch</strong>
@@ -501,33 +534,7 @@ function Reader({ chapterId, onBack, chapters }) {
       <strong>Next ch</strong>
     </button>
   </div>
-</nav></section>{ratingOpen && chapter && <RatingSheet chapter={chapter} summary={stats.rating} open onClose={closeReaderPanel} onChanged={async () => setStats(await fetchChapterEngagement(chapter.id))}/>} {commentsOpen && chapter && <CommentsPanel chapter={chapter} open onClose={closeReaderPanel}/>}</main>;
-}
-
-function AdUnit() {
-  const initialized = useRef(false);
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    try {
-      window.adsbygoogle = window.adsbygoogle || [];
-      window.adsbygoogle.push({});
-    } catch (error) {
-      console.warn('AdSense ad unit could not initialize:', error);
-    }
-  }, []);
-  return (
-    <div className="adsense-placement" aria-label="Advertisement" style={{ width: '100%', maxWidth: 980, margin: '24px auto', padding: '0 16px', boxSizing: 'border-box' }}>
-      <ins
-        className="adsbygoogle"
-        style={{ display: 'block', minHeight: 100 }}
-        data-ad-client="ca-pub-9510499240290497"
-        data-ad-slot="1429859985"
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
-    </div>
-  );
+</nav></section>{ratingOpen && <RatingSheet chapter={chapter} summary={stats.rating} open onClose={() => setRatingOpen(false)} onChanged={async () => setStats(await fetchChapterEngagement(chapter.id))}/>} {commentsOpen && <CommentsPanel chapter={chapter} open onClose={() => setCommentsOpen(false)}/>}</main>;
 }
 
 function Home({ chapters }) { const [adminRole, setAdminRole] = useState(null); const [pdlplFeatured, setPdlplFeatured] = useState(null); const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'; const featured = [...chapters].reverse().find(chapter => (chapter.cardThumbnailDesktop || chapter.cardThumbnailMobile || chapter.cover) && normalizeChapterLanguage(chapter.language) === 'hi')
@@ -535,7 +542,7 @@ function Home({ chapters }) { const [adminRole, setAdminRole] = useState(null); 
     || chapters[chapters.length - 1];
   useEffect(() => { let active = true; buildPdlplChapters().then(rows => { if (!active) return; const featuredChapter = [...rows].reverse().find(chapter => published(chapter) && (chapter.cardThumbnailDesktop || chapter.cardThumbnailMobile || chapter.cover) && String(chapter.language || 'hi').toLowerCase() === 'hi')
         || [...rows].reverse().find(chapter => published(chapter) && (chapter.cardThumbnailDesktop || chapter.cardThumbnailMobile || chapter.cover)); setPdlplFeatured(featuredChapter || null); }).catch(() => { if (active) setPdlplFeatured(null); }); return () => { active = false; }; }, []); useEffect(() => { let active = true; supabase.auth.getUser().then(({ data: { user } }) => getAdminRole(user?.id).then(role => { if (active) setAdminRole(role); }).catch(() => { if (active) setAdminRole(null); })); const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { getAdminRole(session?.user?.id).then(role => { if (active) setAdminRole(role); }).catch(() => { if (active) setAdminRole(null); }); }); return () => { active = false; listener.subscription.unsubscribe(); }; }, []);
-  return <main className="home-page"><header className="home-header"><a className="brand-wordmark" href="#home">Atma Rekha</a><div className="home-header-actions">{(adminRole === 'owner' || adminRole === 'admin') && <a className="admin-link" href="#admin" aria-label="Admin Panel"><span>Admin Panel</span></a>}<button type="button" className="home-profile-button" aria-label="Open profile" title="Profile" onClick={async () => { const { data } = await supabase.auth.getSession(); if (data?.session?.user) window.location.hash = 'profile'; else window.dispatchEvent(new CustomEvent('atma-open-auth', { detail: { mode: 'login' } })); }}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.8-3.4 3.4-5.2 7.2-5.2s6.4 1.8 7.2 5.2"/></svg></button></div></header><HomeAnnouncement target="atma" variant="pinned"/><section className="hero-card"><div className="hero-art">{(featured?.cardThumbnailDesktop || featured?.cardThumbnailMobile || featured?.cover) ? (() => { const desktop = featured.cardThumbnailDesktop || featured.cardThumbnailMobile || featured.cover; const mobile = featured.cardThumbnailMobile || desktop; return <picture><source media="(max-width: 640px)" srcSet={mobile}/><img src={desktop} alt={featured?.title ? `Atma Rekha chapter cover: ${featured.title}` : "Atma Rekha fantasy adventure comic cover artwork"} loading="eager" fetchPriority="high" decoding="async"/></picture>; })() : <span className="hero-fallback">AR</span>}</div><div className="hero-copy"><h1>{STORY.title}</h1><p className="hero-description">{STORY.description}</p><a className="hero-button" href="/chapters">View Chapters →</a></div></section><AdUnit/><ContinueReading chapters={chapters}/><HomeAnnouncement target="pdpkl" variant="pinned"/><section className="hero-card pdlpl-home-card" aria-labelledby="pdlpl-home-title"><div className="hero-art">{(pdlplFeatured?.cardThumbnailDesktop || pdlplFeatured?.cardThumbnailMobile || pdlplFeatured?.cover) ? (() => { const desktop = pdlplFeatured.cardThumbnailDesktop || pdlplFeatured.cardThumbnailMobile || pdlplFeatured.cover; const mobile = pdlplFeatured.cardThumbnailMobile || desktop; return <picture><source media="(max-width: 640px)" srcSet={mobile}/><img src={desktop} alt={pdlplFeatured?.title ? `Pal Do Pal Ke Lamhe chapter cover: ${pdlplFeatured.title}` : "Pal Do Pal Ke Lamhe school life manga cover artwork"} loading="lazy" decoding="async"/></picture>; })() : <span className="hero-fallback">PDPL</span>}</div><div className="hero-copy"><p className="hero-eyebrow">SIDE STORY · SCHOOL LIFE</p><h1 id="pdlpl-home-title">Pal Do Pal Ke Lamhe</h1><p className="hero-description">Starts April 25, 2027</p><a className="hero-button" href="/pal-do-pal-ke-lamhe">View Chapters →</a></div></section><HomeAnnouncement variant="normal"/><Footer/></main>; }
+  return <main className="home-page"><header className="home-header"><a className="brand-wordmark" href="#home">Atma Rekha</a><div className="flex items-center gap-2">{(adminRole === 'owner' || adminRole === 'admin') && <div className="flex items-center gap-3"><a className="admin-link" href="#admin" aria-label="Admin Panel"><span>Admin Panel</span></a></div>}</div></header><HomeAnnouncement target="atma" variant="pinned"/><section className="hero-card"><div className="hero-art">{(featured?.cardThumbnailDesktop || featured?.cardThumbnailMobile || featured?.cover) ? (() => { const desktop = featured.cardThumbnailDesktop || featured.cardThumbnailMobile || featured.cover; const mobile = featured.cardThumbnailMobile || desktop; return <picture><source media="(max-width: 640px)" srcSet={mobile}/><img src={desktop} alt={featured?.title ? `Atma Rekha chapter cover: ${featured.title}` : "Atma Rekha fantasy adventure comic cover artwork"} loading="eager" fetchPriority="high" decoding="async"/></picture>; })() : <span className="hero-fallback">AR</span>}</div><div className="hero-copy"><h1>{STORY.title}</h1><p className="hero-description">{STORY.description}</p><a className="hero-button" href="/chapters">View Chapters →</a></div></section><ContinueReading chapters={chapters}/><HomeAnnouncement target="pdpkl" variant="pinned"/><section className="hero-card pdlpl-home-card" aria-labelledby="pdlpl-home-title"><div className="hero-art">{(pdlplFeatured?.cardThumbnailDesktop || pdlplFeatured?.cardThumbnailMobile || pdlplFeatured?.cover) ? (() => { const desktop = pdlplFeatured.cardThumbnailDesktop || pdlplFeatured.cardThumbnailMobile || pdlplFeatured.cover; const mobile = pdlplFeatured.cardThumbnailMobile || desktop; return <picture><source media="(max-width: 640px)" srcSet={mobile}/><img src={desktop} alt={pdlplFeatured?.title ? `Pal Do Pal Ke Lamhe chapter cover: ${pdlplFeatured.title}` : "Pal Do Pal Ke Lamhe school life manga cover artwork"} loading="lazy" decoding="async"/></picture>; })() : <span className="hero-fallback">PDPL</span>}</div><div className="hero-copy"><p className="hero-eyebrow">SIDE STORY · SCHOOL LIFE</p><h1 id="pdlpl-home-title">Pal Do Pal Ke Lamhe</h1><p className="hero-description">Starts April 25, 2027</p><a className="hero-button" href="/pal-do-pal-ke-lamhe">View Chapters →</a></div></section><HomeAnnouncement variant="normal"/><Footer/></main>; }
 function AccessDenied({ onExit }) { return <main className="site-shell"><div className="reader-error"><h2>Access Denied</h2><p>You don't have permission to access the Atma Rekha Admin Panel.</p><button className="primary-button" onClick={onExit}>Back to Home</button></div></main>; }
 function withAdminTimeout(operation, message, timeoutMs = 12000) {
   let timer;
@@ -701,8 +708,8 @@ export default function App() { const route = useHashRoute(); const [chapters, s
         about: 'Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English.',
         contact: 'Contact the Atma Rekha team for support, feedback, or general enquiries.',
         report: 'Report an issue with Atma Rekha website content or community activity.',
-        privacy: 'Read how Atma Rekha processes account, profile, reading, community, email, analytics and security data.',
-        terms: 'Read the Atma Rekha terms of use for comic access, accounts and community features.',
+        privacy: 'Read how Atma Rekha processes account, profile, reading, community, membership, email, analytics and payment data.',
+        terms: 'Read the Atma Rekha terms of use for comic access, accounts, memberships, payments and community features.',
       };
       description = infoDescriptions[infoType] || infoDescriptions.about;
     } else if (type === 'privacy-center') {
@@ -711,6 +718,9 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     } else if (type === 'community') {
       title = 'Atma Rekha | Community';
       description = 'The Atma Rekha community is a space for readers to discuss the comic and follow official updates.';
+    } else if (type === 'membership') {
+      title = 'Atma Rekha | Membership';
+      description = 'View Atma Rekha membership information and current reading access options on the official website.';
     } else if (type === 'pal-do-pal-ke-lamhe') {
       title = 'Atma Rekha | Pal Do Pal Ke Lamhe';
       description = 'Pal Do Pal Ke Lamhe is a school life side story from Atma Rekha, starting April 25, 2027.';
@@ -730,7 +740,7 @@ export default function App() { const route = useHashRoute(); const [chapters, s
       ? chapterCanonicalUrl(chapter)
       : type === 'chapter'
         ? SITE_URL + routeUrl.pathname + routeUrl.search
-        : (['admin','profile','group-chat','community','login','signup','bookmarks','account','privacy-center','security','more','public-profile','reader','read-chapter','notifications','not-found','maintenance','403','430','503'].includes(type) || type === 'pal-do-pal-ke-lamhe' && ['read','rate'].includes(routeParts[1])) ? SITE_URL + window.location.pathname : SITE_URL + publicRoute;
+        : SITE_URL + publicRoute;
 
     const chapterLanguage = chapter
       ? normalizeChapterLanguage(chapter.language)
@@ -739,6 +749,7 @@ export default function App() { const route = useHashRoute(); const [chapters, s
     const isPrivateRoute = [
       'admin',
       'profile',
+      'membership',
       'group-chat',
       'community',
       'login',
@@ -746,18 +757,12 @@ export default function App() { const route = useHashRoute(); const [chapters, s
       'bookmarks',
       'account',
       'privacy-center',
-      'security',
-      'more',
-      'public-profile',
-      'reader',
-      'read-chapter',
-      'notifications',
       'not-found',
       'maintenance',
       '403',
       '430',
       '503',
-    ].includes(type) || (type === 'pal-do-pal-ke-lamhe' && ['read','rate'].includes(routeParts[1])) || type.endsWith('-admin');
+    ].includes(type) || type.endsWith('-admin');
 
     const unresolvedChapter = type === 'chapter' && !chapter;
     const robots = isPrivateRoute || unresolvedChapter
@@ -942,12 +947,12 @@ export default function App() { const route = useHashRoute(); const [chapters, s
   }, [route]);
  useEffect(() => { let cancelled = false; buildChapters().then(data => { if (!cancelled) setChapters(data.filter(published).sort((a, b) => Number(a.chapterNumber) - Number(b.chapterNumber))); }).catch(err => { if (!cancelled) setError(err?.message || 'Unable to load chapters.'); }).finally(() => { if (!cancelled) setLoading(false); }); return () => { cancelled = true; }; }, []); useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [route]);   if (route === 'info/privacy' || route === 'privacy-center') return <PrivacyCenter/>;
   if (route === 'more') return <MorePage/>;
-  if (route === 'not-found') return <main className="site-shell"><div className="reader-error"><h1>Page not found</h1><p>This Atma Rekha page does not exist or may have moved.</p><button type="button" className="primary-button" onClick={() => navigateTo('/')}>Back to home</button></div></main>;
   if (route.startsWith('chapter/')) {
     const chapter = findChapterForPath('/' + route, chapters);
     if (loading) return <main className="reader-page"><LoadingState label="Opening chapter…"/></main>;
     if (!chapter) return <main className="reader-page"><div className="reader-error"><div>⌁</div><h2>Chapter not found.</h2><button className="primary-button" onClick={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }}>Back to chapters</button></div></main>;
     return <Reader chapterId={chapter.id} onBack={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }} chapters={chapters}/>;
   }
-  if (route === 'admin') return <AdminRoute onExit={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>
+  const returnToAdmin = route === 'membership' && window.location.pathname.replace(/\/+$/, '') === '/admin';
+  if (returnToAdmin || route === 'admin') return <AdminRoute onExit={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>
   if (route === 'pal-do-pal-ke-lamhe' || route.startsWith('pal-do-pal-ke-lamhe/')) return <PalDoPalKeLamhe/>; if (route.startsWith('info/')) return <InfoPage type={route.split('/')[1]} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>; if (route === 'chapters' || route.startsWith('chapters?')) return <ChapterList chapters={chapters} onBack={() => { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); }}/>; if (route.startsWith('read-chapter/')) return <Reader chapterId={decodeURIComponent(route.slice('read-chapter/'.length))} onBack={() => { window.history.pushState({}, '', '/chapters'); window.dispatchEvent(new PopStateEvent('popstate')); }} chapters={chapters}/>; if (loading) return <main className="home-page"><LoadingState label="Loading Atma Rekha…"/></main>; if (error) return <main className="home-page"><div className="reader-error"><h2>{error}</h2><button className="primary-button" onClick={() => window.location.reload()}>Retry</button></div></main>; return <Home chapters={chapters}/>; }
