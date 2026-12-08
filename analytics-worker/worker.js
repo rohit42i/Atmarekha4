@@ -882,13 +882,23 @@ async function buildCloudflareEdgeAnalytics(env, days) {
       }
     }
   }`;
-  const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ query }),
-  });
+  let response;
+  try {
+    response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ query }),
+    });
+  } catch {
+    return { available: false, reason: 'Cloudflare GraphQL could not be reached. First-party website analytics are still available.' };
+  }
   if (!response.ok) return { available: false, reason: 'Cloudflare GraphQL request failed (' + response.status + '). Check token permission and zone scope.' };
-  const payload = await response.json();
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    return { available: false, reason: 'Cloudflare GraphQL returned an unreadable response. First-party website analytics are still available.' };
+  }
   if (Array.isArray(payload?.errors) && payload.errors.length) return { available: false, reason: 'Cloudflare GraphQL rejected the analytics query: ' + String(payload.errors[0]?.message || 'unknown error').slice(0, 240) };
   const zone = payload?.data?.viewer?.zones?.[0];
   if (!zone) return { available: false, reason: 'Cloudflare returned no analytics zone for the configured zone ID.' };
