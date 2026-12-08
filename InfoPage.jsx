@@ -1,3 +1,4 @@
+import './InfoPage.css';
 import FeedbackForm from './FeedbackForm.jsx';
 import PrivacyPolicySections from './PrivacyPolicySections.jsx';
 import TermsOfUseSections from './TermsOfUseSections.jsx';
