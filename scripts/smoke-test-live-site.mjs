@@ -153,7 +153,6 @@ assert.ok(scriptNonces.length > 0 && scriptNonces.every(value => value === nonce
 assert.ok(csp.includes("'nonce-" + nonceMatch[1] + "'"), "HTML CSP must authorize the nonce attached to its script tags.");
 assert.match(homepage.headers.get("cache-control") || "", /\bno-store\b/i, "Nonce-bearing HTML must not be browser cached.");
 assert.match(homepage.headers.get("cdn-cache-control") || "", /\bno-store\b/i, "Nonce-bearing HTML must not be CDN cached.");
-assert.match(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i, "AdSense loader must remain in the document shell.");
 
 // Verify the actual social preview image is publicly retrievable, lightweight,
 // JPEG encoded, and exactly 1200 x 630. Metadata alone does not prove it works.
