@@ -15,7 +15,7 @@ const PAGES = {
       ['Format', 'Digital comic'], ['Created', 'Project idea: 21 March 2025'],
       ['Development', 'Started: 25 April 2025'], ['First chapter', 'Published: 14 September 2026'],
       ['Release schedule', 'New chapters are planned for the 14th of each month'],
-      ['Reading access', 'All published chapters are free to read'], ['Age guidance', '17+'],
+      ['Reading access', 'Chapters 1 to 8 are currently listed as free'], ['Age guidance', '15+'],
       ['Production', 'Independent solo creator'],
     ],
     story: [
@@ -29,7 +29,7 @@ const PAGES = {
   contact: {
     eyebrow: 'CONTACT', title: 'Contact',
     sections: [
-      { heading: 'Email', body: 'Have a question or need help with your account or reading experience? Send us an email.', links: [{ label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }] },
+      { heading: 'Email', body: 'Have a question or need help with your account or membership? Send us an email.', links: [{ label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }] },
       { heading: 'Instagram', body: 'Follow Atma Rekha for updates and previews.', links: [{ label: '@atma.rekha', href: INSTAGRAM_URL }] },
       { heading: 'YouTube', body: 'Watch official Atma Rekha videos and updates.', links: [{ label: '@atmarekha', href: YOUTUBE_URL }] },
     ],
@@ -37,12 +37,12 @@ const PAGES = {
   report: {
     eyebrow: 'REPORT', title: 'Report a problem',
     sections: [
-      { heading: 'Complaints and support', body: 'For a broken page, comment, account or privacy issue, email us with the details. Never send passwords, OTPs, UPI PINs or full card details.', links: [{ label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}?subject=Atma%20Rekha%20Support` }] },
+      { heading: 'Complaints and support', body: 'For a broken page, comment, account, membership or privacy issue, email us with the details. Never send passwords, OTPs, UPI PINs or full card details.', links: [{ label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}?subject=Atma%20Rekha%20Support` }] },
     ],
   },
   terms: {
     eyebrow: 'LEGAL', title: 'Terms of Use',
-    description: 'Rules for reading the comic, using accounts and community features.',
+    description: 'Rules for reading the comic, using accounts and community features, and purchasing membership.',
   },
   privacy: {
     eyebrow: 'PRIVACY', title: 'Privacy Policy',
@@ -83,7 +83,7 @@ export default function InfoPage({ type, onBack }) {
     {isTerms && <section className="info-card info-content-card terms-privacy-policy legal-document-card" aria-label="Terms of Use">
       <header className="legal-document-intro">
         <p>{page.description}</p>
-        <span>Last updated: 4 November 2026</span>
+        <span>Last updated: 25 October 2026</span>
       </header>
       <div className="legal-document-sections terms-document-sections"><TermsOfUseSections /></div>
     </section>}
@@ -91,7 +91,7 @@ export default function InfoPage({ type, onBack }) {
     {isPrivacy && <section className="info-card info-content-card terms-privacy-policy legal-document-card" aria-label="Privacy Policy">
       <header className="legal-document-intro">
         <p>{page.description}</p>
-        <span>Last updated: 4 November 2026</span>
+        <span>Last updated: 3 November 2026</span>
       </header>
       <div className="legal-document-sections privacy-document-sections"><PrivacyPolicySections /></div>
     </section>}
