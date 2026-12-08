@@ -1,3 +1,4 @@
+import './enhanced-comments.css';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase, getPublicReaderTiers } from './supabase';
 import SubscriberBadge from './SubscriberBadge.jsx';
