@@ -145,62 +145,28 @@ export function AdminModal({ open, onClose, title, description, children, footer
   );
 }
 
-export function AdminSidebar({
-  groups,
-  activeKey,
-  mobileOpen,
-  onClose,
-  onSelect,
-  email,
-  reportCount = 0,
-  connectionState = 'Operational',
-  connectionError = false,
-}) {
+export function AdminSidebar({ groups, activeKey, mobileOpen, onClose, onSelect, email, reportCount = 0, connectionState = 'Operational', connectionError = false }) {
   return (
-    <aside id="ar-admin-sidebar" className={`ar-admin-sidebar${mobileOpen ? ' is-open' : ''}`} aria-label="Admin navigation">
-      <div className="ar-admin-brand">
-        <div className="ar-admin-brand-mark">AR</div>
-        <div>
-          <strong>Atma Rekha</strong>
-          <span>Admin studio</span>
-        </div>
-        <button type="button" className="ar-admin-mobile-close" onClick={onClose} aria-label="Close navigation">
-          <AdminIcon name="close" size={18} />
-        </button>
-      </div>
-
-      <nav className="admin-tabs ar-admin-nav">
-        {groups.map(group => (
-          <div className="ar-admin-nav-group" key={group.label}>
-            <span className="ar-admin-nav-label">{group.label}</span>
-            {group.items.map(item => {
-              const active = !item.action && activeKey === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={active ? 'active' : ''}
-                  data-admin-tab={item.key}
-                  onClick={() => onSelect(item)}
-                  aria-current={active ? 'page' : undefined}
-                  title={item.label}
-                >
-                  <span className="ar-admin-nav-icon"><AdminIcon name={item.icon} size={16} /></span>
-                  <span className="ar-admin-nav-text">{item.label}</span>
+    <aside id="ar-admin-sidebar" className={'ar-admin-sidebar sidebar js-sidebar offcanvas-lg offcanvas-start' + (mobileOpen ? ' is-open' : '')} aria-label="Admin navigation" tabIndex={-1}>
+      <div className="ar-admin-sidebar-content sidebar-content js-simplebar">
+        <a className="ar-admin-brand sidebar-brand" href="#admin-dashboard" onClick={event => { event.preventDefault(); onSelect({ key: 'Control Room' }); }}>
+          <div className="ar-admin-brand-mark">AR</div><div><strong>Atma Rekha</strong><span>Admin workspace</span></div>
+        </a>
+        <button type="button" className="ar-admin-mobile-close sidebar-mobile-close" onClick={onClose} aria-label="Close navigation"><AdminIcon name="close" size={18} /></button>
+        <nav className="admin-tabs ar-admin-nav sidebar-nav" aria-label="Workspace sections">
+          {groups.map(group => <div className="ar-admin-nav-group" key={group.label}>
+            <span className="ar-admin-nav-label sidebar-header">{group.label}</span>
+            {group.items.map(item => { const active = !item.action && activeKey === item.key; return (
+              <div className={'sidebar-item' + (active ? ' active' : '')} key={item.key}>
+                <button type="button" className={'sidebar-link' + (active ? ' active' : '')} data-admin-tab={item.key} onClick={() => onSelect(item)} aria-current={active ? 'page' : undefined} title={item.label}>
+                  <span className="ar-admin-nav-icon"><AdminIcon name={item.icon} size={16} /></span><span className="ar-admin-nav-text">{item.label}</span>
                   {item.key === 'Reports' && reportCount > 0 ? <b>{reportCount}</b> : null}
                 </button>
-              );
-            })}
-          </div>
-        ))}
-      </nav>
-
-      <div className="ar-admin-status-card">
-        <span className={`status-dot ${connectionError ? 'danger' : ''}`} />
-        <div>
-          <strong>Data connection</strong>
-          <small>{connectionState}</small>
-        </div>
+              </div>
+            ); })}
+          </div>)}
+        </nav>
+        <div className="ar-admin-status-card sidebar-status"><span className={'status-dot' + (connectionError ? ' danger' : '')} /><div><strong>Data connection</strong><small>{connectionState}</small></div></div>
       </div>
     </aside>
   );

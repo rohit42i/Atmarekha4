@@ -4,6 +4,7 @@ import { buildChapters, normalizeChapterLanguage, chapterLanguageLabel } from '.
 import AdminOverview from './AdminOverview';
 import AdminControlRoom from './AdminControlRoom.jsx';
 import AdminReaderAnalytics from './AdminReaderAnalytics.jsx';
+import AdminWebsiteAnalytics from './AdminWebsiteAnalytics.jsx';
 import AdminMembership from './AdminMembership.jsx';
 import AdminChapterPages from './AdminChapterPages';
 import PalDoPalAdmin from './PalDoPalAdmin';
@@ -11,6 +12,7 @@ import { getAdminRole } from './adminAuth';
 import { AdminIcon } from './admin-redesign-ui.jsx';
 import { AdminSidebar } from './admin-studio-ui.jsx';
 import './admin-master-system.css';
+import './admin-kit-exact.css';
 import AdminCommandPalette from './AdminCommandPalette.jsx';
 import AdminChapterManager from './AdminChapterManager.jsx';
 import AdminModerationQueue from './AdminModerationQueue.jsx';
@@ -164,6 +166,7 @@ const ADMIN_NAV_GROUPS = [
   { label: 'Workspace', items: [
     { key: 'Overview', icon: 'grid', label: 'Dashboard' },
     { key: 'Control Room', icon: 'chart', label: 'Control Room' },
+    { key: 'Website Analytics', icon: 'chart', label: 'Website Analytics' },
     { key: 'Reader Analytics', icon: 'chart', label: 'Reader Analytics' },
   ]},
   { label: 'Publishing', items: [
@@ -276,7 +279,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const fontLinks = [
-      ['ar-admin-poppins-font', 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap'],
+      ['ar-admin-poppins-font', 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap'],
       ['ar-admin-material-icons-sharp', 'https://fonts.googleapis.com/icon?family=Material+Icons+Sharp'],
     ];
     const created = [];
@@ -1276,7 +1279,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
 
   async function logout() { await supabase.auth.signOut(); onLogout?.(); }
 
-  const tabs = ['Overview', 'Control Room', 'Reader Analytics', 'Chapters', 'Pages', 'Comments', 'Reports', 'Announcements', 'Email Campaigns', 'Community Posts', 'Membership & Earnings', 'Card Thumbnails', 'Media', 'Privacy Requests'];
+  const tabs = ['Overview', 'Control Room', 'Website Analytics', 'Reader Analytics', 'Chapters', 'Pages', 'Comments', 'Reports', 'Announcements', 'Email Campaigns', 'Community Posts', 'Membership & Earnings', 'Card Thumbnails', 'Media', 'Privacy Requests'];
   const chapterName = id => { const chapter = chapters.find(item => item.id === id); return chapter ? `Chapter ${chapter.chapterNumber ?? 'Special'} — ${chapter.title} · ${chapterLanguageLabel(chapter.language)}` : 'Unknown chapter'; };
   const commentById = id => comments.find(comment => comment.id === id);
   const reportCount = openReportCount ?? reports.filter(report => (report.status || 'open') === 'open').length;
@@ -1337,10 +1340,10 @@ export default function AdminPanel({ onLogout, adminUser }) {
         connectionError={notice.type === 'error'}
       />
       {mobileSidebarOpen && <button type="button" className="ar-admin-drawer-backdrop" onClick={() => setMobileSidebarOpen(false)} aria-label="Close admin navigation" />}
-      <div className="ar-admin-main">
-        <header className="ar-admin-topbar">
+      <div className="ar-admin-main wrapper">
+        <header className="ar-admin-topbar navbar navbar-expand navbar-light navbar-bg">
           <div className="ar-admin-topbar-left">
-            <button type="button" className="ar-admin-menu-button" onClick={() => setMobileSidebarOpen(value => !value)} aria-label={mobileSidebarOpen ? 'Close navigation' : 'Open navigation'} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen}>
+            <button type="button" className="ar-admin-menu-button sidebar-toggle js-sidebar-toggle" onClick={() => setMobileSidebarOpen(value => !value)} aria-label={mobileSidebarOpen ? 'Close navigation' : 'Open navigation'} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen}>
               <AdminIcon name="menu" size={19}/>
             </button>
             <div className="ar-admin-page-context"><span>ATMA REKHA</span><strong>{navLabel(tab)}</strong></div>
@@ -1372,9 +1375,9 @@ export default function AdminPanel({ onLogout, adminUser }) {
             </div>
           </div>
         </header>
-        <div className="ar-admin-content">
+        <div className="ar-admin-content content"><div className="container-fluid p-0">
           {notice.text && <div className={`ar-admin-notice ${notice.type === 'error' ? 'error' : 'success'}`} role="status">{notice.type === 'error' ? <AdminIcon name="flag" size={16}/> : <AdminIcon name="sparkle" size={16}/>}<span>{notice.text}</span></div>}
-    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
+    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Website Analytics' ? <AdminWebsiteAnalytics /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
       chapters={sorted}
       pageCounts={pageCounts}
       form={form}
@@ -1424,7 +1427,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
       </div>
     </section> : <section className="admin-stack"><form onSubmit={saveMedia} className="admin-card admin-form"><div className="admin-card-title"><div><span>CONTENT</span><h2>Media library</h2></div></div><div className="admin-form-grid"><input value={mediaForm.title} onChange={e => setMediaForm({ ...mediaForm, title: e.target.value })} placeholder="Title" required/><input value={mediaForm.category} onChange={e => setMediaForm({ ...mediaForm, category: e.target.value })} placeholder="Category" required/><label className="admin-file-field wide"><span>Image file</span><input type="file" accept={SUPPORTED_IMAGE_ACCEPT} required onChange={e => { const file = e.target.files?.[0] || null; e.target.value = ''; setMediaForm({ ...mediaForm, file }); }}/>{mediaForm.file && <em>{mediaForm.file.name}</em>}</label></div><button type="submit" className="admin-submit" disabled={busy}>Add media</button></form><div className="admin-media-grid">{media.map(item => <article key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy"/>}<div><strong>{item.title}</strong><span>{item.category}</span><button type="button" className="danger-text" onClick={() => deleteMedia(item)}>Delete</button></div></article>)}</div></section>}
 
-        </div>
+        </div></div>
 
         <nav className="admin-bottom-nav" aria-label="Admin quick navigation">
           <button type="button" className={tab === 'Control Room' ? 'active' : ''} onClick={() => activateTab('Control Room')}><AdminIcon name="chart" size={16}/><span>Control Room</span></button>

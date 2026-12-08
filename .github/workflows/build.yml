@@ -47,6 +47,9 @@ jobs:
       - name: Test analytics Worker view ingestion and counts
         run: node scripts/test-analytics-worker.mjs
 
+      - name: Test first-party website analytics
+        run: node scripts/test-site-analytics-worker.mjs
+
       - name: Production dependency security audit
         run: npm audit --omit=dev --audit-level=high
 
