@@ -91,6 +91,10 @@ export default function AdminWebsiteAnalytics() {
     {loading && <div className="ar-site-notice" role="status">Loading website analytics…</div>}
     {!loading && data && <>
       {!data.coverage_complete && <div className="ar-site-notice" role="status">{data.coverage_note}</div>}
+      <div className="ar-site-edge-panel">
+        <div><span className="ar-kicker">CLOUDFLARE EDGE ANALYTICS</span><strong>HTTP traffic and IP-based reach</strong><p>Separate from browser pageviews and chapter readers.</p></div>
+        {data.edge_analytics?.available ? <div className="ar-site-edge-values"><Metric label="Edge requests" value={format(data.edge_analytics.requests)} note="Cloudflare HTTP requests" icon="globe"/><Metric label="Daily unique IPs · summed" value={format(data.edge_analytics.daily_unique_ips_sum)} note="Same IP can recur on different days" icon="network"/></div> : <p className="ar-site-edge-missing">{data.edge_analytics?.reason || 'Cloudflare edge analytics are not connected.'}</p>}
+      </div>
       <div className="ar-site-metrics">
         <Metric label="Page views" value={format(data.pageviews)} note="Tracked page loads and SPA navigation" icon="eye"/>
         <Metric label="Unique browsers" value={format(data.unique_visitors)} note="Anonymous first-party browser IDs" icon="users"/>
