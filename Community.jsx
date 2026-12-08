@@ -1,3 +1,4 @@
+import './community.css';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { getSiteRoute, navigateTo } from './routes';
