@@ -12,6 +12,7 @@ import { getAdminRole } from './adminAuth';
 import { AdminIcon } from './admin-redesign-ui.jsx';
 import { AdminSidebar } from './admin-studio-ui.jsx';
 import './admin-master-system.css';
+import './admin-kit-exact.css';
 import AdminCommandPalette from './AdminCommandPalette.jsx';
 import AdminChapterManager from './AdminChapterManager.jsx';
 import AdminModerationQueue from './AdminModerationQueue.jsx';
@@ -278,7 +279,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const fontLinks = [
-      ['ar-admin-poppins-font', 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap'],
+      ['ar-admin-inter-font', 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap'],
       ['ar-admin-material-icons-sharp', 'https://fonts.googleapis.com/icon?family=Material+Icons+Sharp'],
     ];
     const created = [];
