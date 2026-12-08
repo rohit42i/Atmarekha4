@@ -26,7 +26,7 @@ const origin = 'https://www.atmarekha.in';
 const viewerKey = 'viewer-key-for-site-analytics-0001';
 const sessionId = 'd9428888-0000-4000-8000-000000000001';
 const originalFetch = globalThis.fetch;
-let rejectCloudflareRequest = false;
+let cloudflareFailureMode = 'none';
 globalThis.fetch = async (url, options = {}) => {
   const value = String(url);
   if (value.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'admin-user-id' }), { status: 200 });
@@ -35,7 +35,8 @@ globalThis.fetch = async (url, options = {}) => {
     assert.equal(options.headers?.Authorization, 'Bearer test-cloudflare-token');
     const request = JSON.parse(options.body);
     assert.match(request.query, /httpRequests1dGroups/);
-    if (rejectCloudflareRequest) return new Response('Forbidden', { status: 403 });
+    if (cloudflareFailureMode === 'http') return new Response('Forbidden', { status: 403 });
+    if (cloudflareFailureMode === 'network') throw new Error('Simulated Cloudflare network outage.');
     return new Response(JSON.stringify({
       data: { viewer: { zones: [{
         httpRequests1dGroups: [
@@ -94,7 +95,7 @@ try {
   assert.equal(edgeResult.edge_analytics.days_returned, 2);
   assert.equal(edgeResult.edge_analytics.daily_trend.length, 2);
 
-  rejectCloudflareRequest = true;
+  cloudflareFailureMode = 'http';
   const deniedResponse = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/site-analytics?days=30', {
     method: 'GET',
     headers: { Origin: origin, Authorization: 'Bearer test-token' },
@@ -102,6 +103,17 @@ try {
   const deniedResult = await deniedResponse.json();
   assert.equal(deniedResult.edge_analytics.available, false);
   assert.match(deniedResult.edge_analytics.reason, /403/);
+
+  cloudflareFailureMode = 'network';
+  const outageResponse = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/site-analytics?days=30', {
+    method: 'GET',
+    headers: { Origin: origin, Authorization: 'Bearer test-token' },
+  }), env);
+  assert.equal(outageResponse.status, 200, 'Cloudflare outage must not break first-party analytics');
+  const outageResult = await outageResponse.json();
+  assert.equal(outageResult.pageviews, 1);
+  assert.equal(outageResult.edge_analytics.available, false);
+  assert.match(outageResult.edge_analytics.reason, /could not be reached/);
 
   const invalid = await analyticsWorker.fetch(new Request('https://analytics.test/v1/site-pageview', {
     method: 'POST',
