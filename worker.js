@@ -45,7 +45,7 @@ function htmlContentSecurityPolicy(nonce) {
     "object-src 'none'",
     "frame-ancestors 'self'",
     "form-action 'self'",
-    `script-src 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https:`,
+    `script-src 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval' https:`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https:",
     "connect-src 'self' https: wss:",
