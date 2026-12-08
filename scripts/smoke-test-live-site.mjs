@@ -139,10 +139,8 @@ assert.equal(homepage.headers.get("strict-transport-security"), "max-age=1555200
 assert.equal(homepage.headers.get("x-content-type-options"), "nosniff", "Homepage nosniff header missing.");
 const html = await homepage.text();
 
-// AdSense requires a strict nonce-based CSP. Verify that each HTML response has
-// one fresh nonce shared by every script tag and that the HTML is not cached.
+// Verify the response CSP, nonce, and cache policy remain intact.
 const csp = homepage.headers.get("content-security-policy") || "";
-assert.match(csp, /script-src[^;]*'strict-dynamic'/i, "HTML CSP must use strict-dynamic for AdSense.");
 assert.match(csp, /object-src\s+'none'/i, "HTML CSP must block object embeds.");
 assert.match(csp, /base-uri\s+'none'/i, "HTML CSP must block injected base URLs.");
 const nonceMatch = html.match(/<script\b[^>]*\bnonce=["']([^"']+)["']/i);
@@ -155,7 +153,6 @@ assert.ok(scriptNonces.length > 0 && scriptNonces.every(value => value === nonce
 assert.ok(csp.includes("'nonce-" + nonceMatch[1] + "'"), "HTML CSP must authorize the nonce attached to its script tags.");
 assert.match(homepage.headers.get("cache-control") || "", /\bno-store\b/i, "Nonce-bearing HTML must not be browser cached.");
 assert.match(homepage.headers.get("cdn-cache-control") || "", /\bno-store\b/i, "Nonce-bearing HTML must not be CDN cached.");
-assert.match(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/i, "AdSense loader must remain in the document shell.");
 
 // Verify the actual social preview image is publicly retrievable, lightweight,
 // JPEG encoded, and exactly 1200 x 630. Metadata alone does not prove it works.
@@ -210,12 +207,10 @@ for (const match of html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
   let url;
   try { url = new URL(raw, ROOT); } catch { continue; }
   if (/^(?:https?:)?\/\//i.test(raw)) {
-    // These are the intentional third-party resources in the page shell.
-    // AdSense requires its loader; all other absolute links stay on the site origin.
+    // Only the approved font resources may load from external origins.
     const allowedStaticOrigins = new Set([
       "https://fonts.googleapis.com",
       "https://fonts.gstatic.com",
-      "https://pagead2.googlesyndication.com",
     ]);
     assert.ok(
       url.origin === ROOT_URL.origin || allowedStaticOrigins.has(url.origin),
