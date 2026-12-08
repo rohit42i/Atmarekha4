@@ -1,3 +1,4 @@
+import './InfoPage.css';
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import PrivacyPolicySections from './PrivacyPolicySections.jsx';
