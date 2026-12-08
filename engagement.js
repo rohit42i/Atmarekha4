@@ -112,6 +112,7 @@ export function sendReaderJourneyExitBeacon(event) {
 }
 
 let inMemoryViewerKey = null;
+let viewerKeyFallbackCounter = 0;
 
 function createViewerKey() {
   try {
@@ -124,7 +125,10 @@ function createViewerKey() {
       return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
     }
   } catch (_) {}
-  return `viewer-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  // This identifier is only for anonymous analytics, never authentication.
+  // Secure production origins use Web Crypto; this fallback avoids Math.random.
+  viewerKeyFallbackCounter += 1;
+  return `viewer-${Date.now().toString(36)}-${viewerKeyFallbackCounter.toString(36)}`;
 }
 
 export function getViewerKey() {
@@ -458,4 +462,17 @@ export async function submitRating(chapterId, rating) {
   ).select('id,rating,created_at').single();
   if (error) throw error;
   return { ...data, previousRating: existing?.rating ?? null, alreadyRated: Boolean(existing) };
+}
+
+
+export async function fetchCloudflareSiteAnalytics(days = 30) {
+  const value = Number(days);
+  if (![1, 7, 30, 90].includes(value)) throw new Error('Analytics period must be 1, 7, 30 or 90 days.');
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  const token = sessionData?.session?.access_token;
+  if (!token) throw new Error('Admin session required.');
+  return analyticsRequest('/v1/admin/site-analytics?days=' + value, {
+    headers: { Authorization: 'Bearer ' + token },
+  });
 }

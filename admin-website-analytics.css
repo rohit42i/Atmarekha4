@@ -1,0 +1,52 @@
+main.admin-page.ar-admin-v3 .ar-site-analytics { display:grid; gap:16px; min-width:0; }
+main.admin-page.ar-admin-v3 .ar-site-analytics-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+main.admin-page.ar-admin-v3 .ar-site-analytics-head h2 { margin:5px 0 4px; font-size:26px; }
+main.admin-page.ar-admin-v3 .ar-site-analytics-head p { margin:0; color:var(--admin-text-secondary); }
+main.admin-page.ar-admin-v3 .ar-site-analytics-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+main.admin-page.ar-admin-v3 .ar-site-analytics .ar-period-switch { display:flex; gap:4px; flex-wrap:wrap; }
+main.admin-page.ar-admin-v3 .ar-site-analytics .ar-period-switch button,
+main.admin-page.ar-admin-v3 .ar-site-action { min-height:34px; padding:7px 10px; border:1px solid var(--admin-border-color); border-radius:7px; background:var(--admin-card-bg); color:var(--admin-text-primary); font-size:12px; }
+main.admin-page.ar-admin-v3 .ar-site-analytics .ar-period-switch button.active { background:var(--admin-text-primary); color:var(--admin-bg-primary); }
+main.admin-page.ar-admin-v3 .ar-site-action { display:inline-flex; align-items:center; gap:6px; }
+main.admin-page.ar-admin-v3 .ar-site-action:disabled { opacity:.45; cursor:not-allowed; }
+main.admin-page.ar-admin-v3 .ar-site-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+main.admin-page.ar-admin-v3 .ar-site-metric { position:relative; display:grid; gap:6px; min-width:0; padding:17px; border:1px solid var(--admin-border-color); border-radius:9px; background:var(--admin-card-bg); }
+main.admin-page.ar-admin-v3 .ar-site-metric-icon { display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--admin-border-color); border-radius:7px; color:var(--admin-text-primary); }
+main.admin-page.ar-admin-v3 .ar-site-metric small { color:var(--admin-text-secondary); font-size:12px; }
+main.admin-page.ar-admin-v3 .ar-site-metric strong { font-size:26px; line-height:1.2; font-weight:750; font-variant-numeric:tabular-nums; }
+main.admin-page.ar-admin-v3 .ar-site-metric-note { color:var(--admin-text-muted); font-size:11px; }
+main.admin-page.ar-admin-v3 .ar-site-trend { padding:18px; }
+main.admin-page.ar-admin-v3 .ar-site-trend-chart { display:flex; align-items:flex-end; gap:5px; min-height:170px; padding-top:18px; overflow-x:auto; }
+main.admin-page.ar-admin-v3 .ar-site-trend-chart > div { display:flex; flex:1 0 12px; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; height:150px; min-width:12px; }
+main.admin-page.ar-admin-v3 .ar-site-trend-chart i { display:block; width:min(100%,20px); min-height:0; border-radius:4px 4px 0 0; background:var(--admin-text-primary); }
+main.admin-page.ar-admin-v3 .ar-site-trend-chart small { color:var(--admin-text-muted); font-size:9px; white-space:nowrap; }
+main.admin-page.ar-admin-v3 .ar-site-rank-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+main.admin-page.ar-admin-v3 .ar-site-ranking { padding:16px; min-width:0; }
+main.admin-page.ar-admin-v3 .ar-site-ranking-list { display:grid; gap:13px; }
+main.admin-page.ar-admin-v3 .ar-site-ranking-list > div { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+main.admin-page.ar-admin-v3 .ar-site-rank { display:grid; place-items:center; width:23px; height:23px; flex:0 0 23px; border:1px solid var(--admin-border-color); border-radius:6px; color:var(--admin-text-secondary); font-size:10px; }
+main.admin-page.ar-admin-v3 .ar-site-rank-main { display:grid; gap:6px; flex:1; min-width:0; }
+main.admin-page.ar-admin-v3 .ar-site-rank-main > div { display:flex; justify-content:space-between; gap:10px; }
+main.admin-page.ar-admin-v3 .ar-site-rank-main strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+main.admin-page.ar-admin-v3 .ar-site-rank-main small { flex:0 0 auto; color:var(--admin-text-secondary); font-variant-numeric:tabular-nums; }
+main.admin-page.ar-admin-v3 .ar-site-rank-main i { display:block; height:5px; overflow:hidden; border-radius:5px; background:var(--admin-bg-tertiary); }
+main.admin-page.ar-admin-v3 .ar-site-rank-main i b { display:block; height:100%; border-radius:inherit; background:var(--admin-text-primary); }
+main.admin-page.ar-admin-v3 .ar-site-empty { margin:0; color:var(--admin-text-secondary); font-size:12px; }
+main.admin-page.ar-admin-v3 .ar-site-notice { padding:12px 14px; border:1px solid var(--admin-border-color); border-radius:8px; color:var(--admin-text-secondary); background:var(--admin-bg-secondary); font-size:12px; }
+main.admin-page.ar-admin-v3 .ar-site-footnote { padding:14px 16px; border:1px solid var(--admin-border-color); border-radius:8px; color:var(--admin-text-secondary); background:var(--admin-bg-secondary); font-size:12px; }
+main.admin-page.ar-admin-v3 .ar-site-footnote p { margin:6px 0 0; color:var(--admin-text-secondary); }
+@media(max-width:760px) {
+ main.admin-page.ar-admin-v3 .ar-site-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ main.admin-page.ar-admin-v3 .ar-site-rank-grid { grid-template-columns:1fr; }
+ main.admin-page.ar-admin-v3 .ar-site-analytics-head { display:grid; }
+ main.admin-page.ar-admin-v3 .ar-site-analytics-actions { justify-content:flex-start; }
+}
+
+main.admin-page.ar-admin-v3 .ar-site-edge-panel { display:grid; grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr); align-items:center; gap:16px; padding:16px; border:1px solid var(--admin-border-color); border-radius:9px; background:var(--admin-bg-secondary); }
+main.admin-page.ar-admin-v3 .ar-site-edge-panel > div:first-child { display:grid; gap:5px; }
+main.admin-page.ar-admin-v3 .ar-site-edge-panel > div:first-child strong { font-size:14px; }
+main.admin-page.ar-admin-v3 .ar-site-edge-panel p { margin:0; color:var(--admin-text-secondary); font-size:11px; }
+main.admin-page.ar-admin-v3 .ar-site-edge-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+main.admin-page.ar-admin-v3 .ar-site-edge-values .ar-site-metric { padding:12px; }
+main.admin-page.ar-admin-v3 .ar-site-edge-missing { padding:12px; border:1px dashed var(--admin-border-color); border-radius:7px; }
+@media(max-width:760px) { main.admin-page.ar-admin-v3 .ar-site-edge-panel { grid-template-columns:1fr; } }
