@@ -112,6 +112,7 @@ export function sendReaderJourneyExitBeacon(event) {
 }
 
 let inMemoryViewerKey = null;
+let viewerKeyFallbackCounter = 0;
 
 function createViewerKey() {
   try {
@@ -124,7 +125,10 @@ function createViewerKey() {
       return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
     }
   } catch (_) {}
-  return `viewer-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  // This identifier is only for anonymous analytics, never authentication.
+  // Secure production origins use Web Crypto; this fallback avoids Math.random.
+  viewerKeyFallbackCounter += 1;
+  return `viewer-${Date.now().toString(36)}-${viewerKeyFallbackCounter.toString(36)}`;
 }
 
 export function getViewerKey() {
