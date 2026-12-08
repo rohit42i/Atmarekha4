@@ -1,8 +1,9 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import SiteRuntime from './SiteRuntime.jsx';
 import { installGlobalErrorLogging } from './errorLogger.js';
+import { getSiteRoute } from './routes.js';
 import UserAuth from './UserAuth.jsx';
 import MfaGate from './MfaGate.jsx';
 import SecuritySettings from './SecuritySettings.jsx';
@@ -61,6 +62,27 @@ import './typography-text-system.css';
 import './error-feedback.css';
 import './mfa-security.css';
 
+function RouteBoundPublicFeatures() {
+  const [route, setRoute] = useState(getSiteRoute);
+
+  useEffect(() => {
+    const updateRoute = () => setRoute(getSiteRoute());
+    window.addEventListener('popstate', updateRoute);
+    window.addEventListener('hashchange', updateRoute);
+    return () => {
+      window.removeEventListener('popstate', updateRoute);
+      window.removeEventListener('hashchange', updateRoute);
+    };
+  }, []);
+
+  return (
+    <Suspense fallback={null}>
+      {route === 'community' && <CommunityPage />}
+      {route.startsWith('public-profile/') && <PublicProfile />}
+    </Suspense>
+  );
+}
+
 installGlobalErrorLogging();
 
 createRoot(document.getElementById('root')).render(
@@ -75,11 +97,8 @@ createRoot(document.getElementById('root')).render(
     <ChapterCompletionPrompt/>
     <FeatureUnlocks/>
     <ThemeToggle/>
-      <Suspense fallback={null}>
-      <CommunityPage/>
       <EnhancedComments/>
-      <PublicProfile/>
-      </Suspense>
+    <RouteBoundPublicFeatures/>
       <SiteRuntime/>
   </React.StrictMode>
 );
