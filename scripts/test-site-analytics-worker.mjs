@@ -26,10 +26,26 @@ const origin = 'https://www.atmarekha.in';
 const viewerKey = 'viewer-key-for-site-analytics-0001';
 const sessionId = 'd9428888-0000-4000-8000-000000000001';
 const originalFetch = globalThis.fetch;
-globalThis.fetch = async url => {
+let rejectCloudflareRequest = false;
+globalThis.fetch = async (url, options = {}) => {
   const value = String(url);
   if (value.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'admin-user-id' }), { status: 200 });
   if (value.includes('/rest/v1/admins?')) return new Response(JSON.stringify([{ user_id: 'admin-user-id' }]), { status: 200 });
+  if (value.includes('/graphql')) {
+    assert.equal(options.headers?.Authorization, 'Bearer test-cloudflare-token');
+    const request = JSON.parse(options.body);
+    assert.match(request.query, /httpRequests1dGroups/);
+    if (rejectCloudflareRequest) return new Response('Forbidden', { status: 403 });
+    return new Response(JSON.stringify({
+      data: { viewer: { zones: [{
+        httpRequests1dGroups: [
+          { dimensions: { date: '2026-12-07' }, sum: { requests: 320 }, uniq: { uniques: 11 } },
+          { dimensions: { date: '2026-12-08' }, sum: { requests: 180 }, uniq: { uniques: 7 } },
+        ],
+      }] } },
+      errors: null,
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   throw new Error('Unexpected fetch in test: ' + value);
 };
 
@@ -63,6 +79,29 @@ try {
   assert.equal(result.traffic_sources[0].label, 'Social');
   assert.equal(result.coverage_complete, true);
   assert.equal(result.edge_analytics.available, false, 'edge analytics should clearly report missing optional token');
+
+  env.CLOUDFLARE_API_TOKEN = 'test-cloudflare-token';
+  env.CLOUDFLARE_ZONE_ID = '8dbd4ce15e5916a6c1d95dbb5f1581d0';
+  const edgeResponse = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/site-analytics?days=30', {
+    method: 'GET',
+    headers: { Origin: origin, Authorization: 'Bearer test-token' },
+  }), env);
+  assert.equal(edgeResponse.status, 200);
+  const edgeResult = await edgeResponse.json();
+  assert.equal(edgeResult.edge_analytics.available, true);
+  assert.equal(edgeResult.edge_analytics.requests, 500);
+  assert.equal(edgeResult.edge_analytics.daily_unique_ips_sum, 18);
+  assert.equal(edgeResult.edge_analytics.days_returned, 2);
+  assert.equal(edgeResult.edge_analytics.daily_trend.length, 2);
+
+  rejectCloudflareRequest = true;
+  const deniedResponse = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/site-analytics?days=30', {
+    method: 'GET',
+    headers: { Origin: origin, Authorization: 'Bearer test-token' },
+  }), env);
+  const deniedResult = await deniedResponse.json();
+  assert.equal(deniedResult.edge_analytics.available, false);
+  assert.match(deniedResult.edge_analytics.reason, /403/);
 
   const invalid = await analyticsWorker.fetch(new Request('https://analytics.test/v1/site-pageview', {
     method: 'POST',
