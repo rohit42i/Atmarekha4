@@ -35,7 +35,7 @@ These metrics are intentionally separate from Cloudflare zone edge analytics, wh
 
 ## Limits and operations
 
-The admin aggregation scans at most 50,000 R2 event objects per request and returns `coverage_complete: false` if that safety limit is reached. Do not present partial totals as complete. The Worker uses the existing `ANALYTICS_BUCKET` binding; no new Cloudflare binding or secret is required.
+The admin aggregation scans at most 50,000 R2 event objects per request and returns `coverage_complete: false` if that safety limit is reached. Do not present partial totals as complete. First-party event ingestion uses the existing `ANALYTICS_BUCKET` binding and works without a Cloudflare API token. The separate Cloudflare edge comparison requires the optional `CLOUDFLARE_API_TOKEN` secret described below.
 
 Run the isolated test with:
 
