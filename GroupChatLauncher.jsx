@@ -1,0 +1,5 @@
+import { useEffect, useState } from 'react';
+import { navigateTo } from './routes';
+
+export function GroupChatLauncher({user}){const[done,setDone]=useState(false);useEffect(()=>{if(!user||done)return;const mount=()=>{const card=document.querySelector('.profile-v2-card'),community=card?.querySelector('.profile-community-card');if(!card||!community)return false;if(card.querySelector('.profile-group-chat-card'))return true;const button=document.createElement('button');button.type='button';button.className='profile-community-card profile-group-chat-card';button.innerHTML='<span class="profile-community-icon group-chat-launch-icon">💬</span><span><strong>Group Chat</strong><small>Talk with the Atma Rekha community</small></span><b>→</b>';button.addEventListener('click',()=>{navigateTo('/community/chat')});community.insertAdjacentElement('afterend',button);return true};if(mount())setDone(true);const observer=new MutationObserver(()=>{if(mount())setDone(true)});observer.observe(document.body,{childList:true,subtree:true});return()=>observer.disconnect()},[user,done]);return null}
+
