@@ -2,6 +2,7 @@ const DATASET_NAME = 'atma_rekha_views';
 const DATASET_TABLE = `events.analyticsEngine."${DATASET_NAME}"`;
 const ARCHIVE_PREFIX = 'analytics/views';
 const JOURNEY_PREFIX = 'analytics/reader-journeys';
+const SITE_ANALYTICS_PREFIX = 'analytics/site-events';
 const SITE_ORIGINS = new Set([
   'https://www.atmarekha.in',
   'https://atmarekha.in',
@@ -790,6 +791,175 @@ async function buildAdminAnalytics(env, days) {
   };
 }
 
+
+function normalizeSitePath(value) {
+  const path = String(value || '/').split('?')[0].split('#')[0];
+  if (!path.startsWith('/') || path.startsWith('//')) return null;
+  if (path.startsWith('/admin') || path.startsWith('/auth/callback')) return null;
+  return path.slice(0, 240);
+}
+
+function classifySiteBrowser(userAgent) {
+  const ua = String(userAgent || '');
+  if (/edg\//i.test(ua)) return 'Edge';
+  if (/opr\//i.test(ua)) return 'Opera';
+  if (/firefox\//i.test(ua)) return 'Firefox';
+  if (/chrome\//i.test(ua) && !/chromium/i.test(ua)) return 'Chrome';
+  if (/safari\//i.test(ua) && !/chrome\//i.test(ua)) return 'Safari';
+  return 'Other';
+}
+
+function classifySiteDevice(userAgent) {
+  const ua = String(userAgent || '');
+  if (/ipad|tablet/i.test(ua)) return 'Tablet';
+  if (/mobi|iphone|android/i.test(ua)) return 'Mobile';
+  return ua ? 'Desktop' : 'Unknown';
+}
+
+function classifySiteSource(referrer) {
+  let host = '';
+  try { host = new URL(String(referrer || '')).hostname.toLowerCase().replace(/^www\./, ''); } catch {}
+  if (!host) return 'Direct';
+  if (host === 'atmarekha.in') return 'Internal';
+  if (/google\.|bing\.|yahoo\.|duckduckgo\.|yandex\./.test(host)) return 'Search';
+  if (/instagram\.|facebook\.|t\.co$|twitter\.|x\.com$|youtube\.|tiktok\.|threads\./.test(host)) return 'Social';
+  return 'Referral';
+}
+
+async function handleSitePageview(request, env) {
+  let payload;
+  try { payload = await request.json(); } catch { return text(request, 'Invalid JSON body.', 400); }
+  const viewerKey = payload?.viewerKey;
+  const sessionId = String(payload?.sessionId || '');
+  const path = normalizeSitePath(payload?.path);
+  if (!validViewerKey(viewerKey) || !validJourneySessionId(sessionId) || !path) {
+    return text(request, 'Invalid visitor, session or page path.', 400);
+  }
+  const userAgent = request.headers.get('User-Agent') || '';
+  if (/bot|crawler|spider|slurp|headless|lighthouse|pagespeed|uptime|monitoring|preview/i.test(userAgent)) {
+    return json(request, { recorded: false, ignored: 'automated_traffic' }, 202);
+  }
+  const createdAt = new Date();
+  const visitorHash = await sha256(viewerKey);
+  let referrer = '';
+  try { referrer = new URL(String(payload?.referrer || '')).hostname.toLowerCase().slice(0, 120); } catch {}
+  const event = {
+    version: 1,
+    visitorHash,
+    sessionId,
+    path,
+    referrer,
+    source: classifySiteSource(referrer ? 'https://' + referrer : ''),
+    country: /^[A-Z]{2}$/.test(String(request.cf?.country || '')) ? request.cf.country : 'Unknown',
+    device: classifySiteDevice(userAgent),
+    browser: classifySiteBrowser(userAgent),
+    createdAt: createdAt.toISOString(),
+  };
+  const eventId = crypto.randomUUID();
+  const key = SITE_ANALYTICS_PREFIX + '/' + dayKey(createdAt) + '/' + eventId + '.json';
+  await writeJson(env, key, event);
+  return json(request, { recorded: true, eventId, createdAt: event.createdAt }, 202, { 'Cache-Control': 'no-store' });
+}
+
+async function buildSiteAnalytics(env, days) {
+  const now = new Date();
+  const start = new Date(now.getTime() - days * DAY_MS);
+  const visitorSessions = new Map();
+  const sessionPages = new Map();
+  const pageCounts = new Map();
+  const sourceCounts = new Map();
+  const countryCounts = new Map();
+  const deviceCounts = new Map();
+  const browserCounts = new Map();
+  const daily = new Map();
+  let eventsScanned = 0;
+  let limited = false;
+  const maxEvents = 50000;
+  const firstSeen = [];
+  const daysToRead = [];
+  for (let cursor = dayStart(start); cursor < now; cursor = addDays(cursor, 1)) daysToRead.push(dayKey(cursor));
+
+  for (const day of daysToRead) {
+    const prefix = SITE_ANALYTICS_PREFIX + '/' + day + '/';
+    let cursor;
+    do {
+      const page = await env.ANALYTICS_BUCKET.list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
+      const objects = page.objects || [];
+      if (eventsScanned + objects.length > maxEvents) {
+        objects.splice(Math.max(0, maxEvents - eventsScanned));
+        limited = true;
+      }
+      const events = await mapWithConcurrency(objects, 16, async object => {
+        const stored = await env.ANALYTICS_BUCKET.get(object.key);
+        if (!stored) return null;
+        try { return await stored.json(); } catch { return null; }
+      });
+      for (const event of events) {
+        if (!event || !event.visitorHash || !event.sessionId || !event.createdAt) continue;
+        const timestamp = new Date(event.createdAt).getTime();
+        if (!Number.isFinite(timestamp) || timestamp < start.getTime() || timestamp > now.getTime()) continue;
+        eventsScanned++;
+        firstSeen.push(timestamp);
+        const visitor = String(event.visitorHash);
+        const session = visitor + ':' + String(event.sessionId);
+        if (!visitorSessions.has(visitor)) visitorSessions.set(visitor, new Set());
+        visitorSessions.get(visitor).add(session);
+        sessionPages.set(session, (sessionPages.get(session) || 0) + 1);
+        const add = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+        add(pageCounts, String(event.path || '/'));
+        add(sourceCounts, String(event.source || 'Unknown'));
+        add(countryCounts, String(event.country || 'Unknown'));
+        add(deviceCounts, String(event.device || 'Unknown'));
+        add(browserCounts, String(event.browser || 'Other'));
+        if (!daily.has(day)) daily.set(day, { pageviews: 0, visitors: new Set() });
+        const row = daily.get(day);
+        row.pageviews++;
+        row.visitors.add(visitor);
+      }
+      if (limited || !page.truncated || !page.cursor) break;
+      cursor = page.cursor;
+    } while (true);
+    if (limited) break;
+  }
+
+  const sessions = sessionPages.size;
+  const bounceSessions = [...sessionPages.values()].filter(count => count === 1).length;
+  const returningVisitors = [...visitorSessions.values()].filter(values => values.size > 1).length;
+  const rank = map => [...map.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
+  return {
+    period_days: days,
+    pageviews: eventsScanned,
+    unique_visitors: visitorSessions.size,
+    sessions,
+    repeat_visitors_in_period: returningVisitors,
+    bounce_rate: sessions ? bounceSessions / sessions * 100 : null,
+    pages_per_session: sessions ? eventsScanned / sessions : null,
+    top_pages: rank(pageCounts).slice(0, 20),
+    traffic_sources: rank(sourceCounts),
+    countries: rank(countryCounts).slice(0, 20),
+    devices: rank(deviceCounts),
+    browsers: rank(browserCounts),
+    daily_trend: daysToRead.map(day => {
+      const row = daily.get(day);
+      return { day, pageviews: row?.pageviews || 0, unique_visitors: row?.visitors.size || 0 };
+    }),
+    tracking_started_at: firstSeen.length ? new Date(Math.min(...firstSeen)).toISOString() : null,
+    events_scanned: eventsScanned,
+    coverage_complete: !limited,
+    coverage_note: limited ? 'The event scan reached the 50,000-event safety limit. Totals are partial.' : 'Counts include first-party browser pageviews recorded since tracking was enabled.',
+    updated_at: new Date().toISOString(),
+  };
+}
+
+async function handleAdminSiteAnalytics(request, env) {
+  if (!(await verifyAdmin(request, env))) return text(request, 'Admin authorization required.', 403);
+  const days = Number(new URL(request.url).searchParams.get('days') || 30);
+  if (!PERIODS.has(days)) return text(request, 'Analytics period must be 1, 7, 30 or 90 days.', 400);
+  const payload = await buildSiteAnalytics(env, days);
+  return json(request, payload, 200, { 'Cache-Control': 'private, no-store' });
+}
+
+
 async function handleAdminAnalytics(request, env) {
   if (!(await verifyAdmin(request, env))) return text(request, 'Admin authorization required.', 403);
   const days = Number(new URL(request.url).searchParams.get('days') || 30);
@@ -1419,6 +1589,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/v1/reader-event') return await handleReaderJourneyEvent(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/views') return await handlePublicViews(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/admin/analytics') return await handleAdminAnalytics(request, env);
+      if (request.method === 'GET' && url.pathname === '/v1/admin/site-analytics') return await handleAdminSiteAnalytics(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/admin/reader-analytics') return await handleAdminReaderAnalytics(request, env);
       return text(request, 'Not found.', 404);
     } catch (error) {
