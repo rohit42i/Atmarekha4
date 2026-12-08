@@ -19,7 +19,7 @@ const required = [
   ['InfoPage.jsx', 'className="legal-document-intro"'],
   ['InfoPage.css', 'font-family: Roboto, Arial, Helvetica, sans-serif;'],
   ['InfoPage.css', '.legal-document-sections .info-section h3'],
-  ['index.html', 'family=Roboto:wght@400;500;600;700&display=swap'],
+  ['index.css', 'font-family: Roboto, Arial, Helvetica, sans-serif;'],
   ['theme-system.css', ':root[data-theme="dark"]'],
   ['theme-system.css', ':root[data-theme="light"]'],
   ['worker.js', 'https://atma-rekha-analytics.rohitbaswaraj.workers.dev'],
