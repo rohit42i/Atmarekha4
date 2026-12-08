@@ -62,6 +62,7 @@ try {
   assert.equal(result.top_pages[0].label, '/chapters');
   assert.equal(result.traffic_sources[0].label, 'Social');
   assert.equal(result.coverage_complete, true);
+  assert.equal(result.edge_analytics.available, false, 'edge analytics should clearly report missing optional token');
 
   const invalid = await analyticsWorker.fetch(new Request('https://analytics.test/v1/site-pageview', {
     method: 'POST',
