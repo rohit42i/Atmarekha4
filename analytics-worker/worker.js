@@ -861,6 +861,53 @@ async function handleSitePageview(request, env) {
   return json(request, { recorded: true, eventId, createdAt: event.createdAt }, 202, { 'Cache-Control': 'no-store' });
 }
 
+
+async function buildCloudflareEdgeAnalytics(env, days) {
+  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ZONE_ID) {
+    return { available: false, reason: 'Cloudflare Zone Analytics is not connected. Add the CLOUDFLARE_API_TOKEN Worker secret with Zone Analytics Read permission.' };
+  }
+  const zoneId = String(env.CLOUDFLARE_ZONE_ID);
+  if (!/^[a-f0-9]{32}$/i.test(zoneId)) return { available: false, reason: 'The configured Cloudflare zone ID is invalid.' };
+  const now = new Date();
+  const endDay = dayKey(now);
+  const startDay = dayKey(new Date(dayStart(now).getTime() - (days - 1) * DAY_MS));
+  const query = `query {
+    viewer {
+      zones(filter: { zoneTag: "${zoneId}" }) {
+        httpRequests1dGroups(limit: 1000, filter: { date_geq: "${startDay}", date_leq: "${endDay}" }) {
+          dimensions { date }
+          sum { requests }
+          uniq { uniques }
+        }
+      }
+    }
+  }`;
+  const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ query }),
+  });
+  if (!response.ok) return { available: false, reason: 'Cloudflare GraphQL request failed (' + response.status + '). Check token permission and zone scope.' };
+  const payload = await response.json();
+  if (Array.isArray(payload?.errors) && payload.errors.length) return { available: false, reason: 'Cloudflare GraphQL rejected the analytics query: ' + String(payload.errors[0]?.message || 'unknown error').slice(0, 240) };
+  const zone = payload?.data?.viewer?.zones?.[0];
+  if (!zone) return { available: false, reason: 'Cloudflare returned no analytics zone for the configured zone ID.' };
+  const rows = (zone.httpRequests1dGroups || []).map(row => ({
+    day: row.dimensions?.date,
+    requests: Math.max(0, Number(row.sum?.requests) || 0),
+    unique_ips: Math.max(0, Number(row.uniq?.uniques) || 0),
+  })).filter(row => /^\d{4}-\d{2}-\d{2}$/.test(String(row.day || ''))).sort((a, b) => a.day.localeCompare(b.day));
+  return {
+    available: true,
+    requests: rows.reduce((sum, row) => sum + row.requests, 0),
+    daily_unique_ips_sum: rows.reduce((sum, row) => sum + row.unique_ips, 0),
+    days_returned: rows.length,
+    daily_trend: rows,
+    unique_ips_definition: 'Sum of Cloudflare daily unique IP estimates. The same IP may be counted again on different days; this is not a cross-period distinct-person count.',
+    updated_at: new Date().toISOString(),
+  };
+}
+
 async function buildSiteAnalytics(env, days) {
   const now = new Date();
   const start = new Date(now.getTime() - days * DAY_MS);
@@ -928,6 +975,7 @@ async function buildSiteAnalytics(env, days) {
   const rank = map => [...map.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
   return {
     period_days: days,
+    edge_analytics: await buildCloudflareEdgeAnalytics(env, days),
     pageviews: eventsScanned,
     unique_visitors: visitorSessions.size,
     sessions,
