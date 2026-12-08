@@ -1,3 +1,4 @@
+import './public-profile.css';
 import { useEffect, useState } from 'react';
 import { supabase, getPublicReaderTiers } from './supabase';
 import SubscriberBadge from './SubscriberBadge.jsx';
