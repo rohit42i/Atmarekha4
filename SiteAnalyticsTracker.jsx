@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { getViewerKey } from './engagement';
 
 const ANALYTICS_URL = 'https://atma-rekha-analytics.rohitbaswaraj.workers.dev/v1/site-pageview';
@@ -60,16 +61,18 @@ function trackPageView() {
 }
 
 export default function SiteAnalyticsTracker() {
-  React.useEffect(() => {
+  useEffect(() => {
     const routeEvent = 'atma-site-route-change';
     const originals = {};
+    const wrapped = {};
     ['pushState', 'replaceState'].forEach(method => {
       originals[method] = history[method];
-      history[method] = function (...args) {
+      wrapped[method] = function (...args) {
         const result = originals[method].apply(this, args);
         window.dispatchEvent(new Event(routeEvent));
         return result;
       };
+      history[method] = wrapped[method];
     });
     window.addEventListener(routeEvent, trackPageView);
     window.addEventListener('popstate', trackPageView);
@@ -78,7 +81,7 @@ export default function SiteAnalyticsTracker() {
       window.removeEventListener(routeEvent, trackPageView);
       window.removeEventListener('popstate', trackPageView);
       ['pushState', 'replaceState'].forEach(method => {
-        if (history[method] !== originals[method]) history[method] = originals[method];
+        if (history[method] === wrapped[method]) history[method] = originals[method];
       });
     };
   }, []);
