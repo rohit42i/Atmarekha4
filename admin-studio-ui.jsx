@@ -170,3 +170,4 @@ export function AdminSidebar({ groups, activeKey, mobileOpen, onClose, onSelect,
       </div>
     </aside>
   );
+}
