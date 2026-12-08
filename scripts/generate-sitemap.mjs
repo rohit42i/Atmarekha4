@@ -138,10 +138,10 @@ try {
   try {
     const previous = await readFile(OUT, 'utf8');
     const hasChapterUrls = /<loc>https:\/\/www\.atmarekha\.in\/chapter\//i.test(previous);
-    if (!previous.startsWith('<?xml version="1.0" encoding="UTF-8"?>') || !hasChapterUrls) {
-      throw new Error('The existing sitemap is not a valid chapter-aware sitemap.');
+    if (!previous.startsWith('<?xml version="1.0" encoding="UTF-8"?>') || hasChapterUrls || !previous.includes('<loc>' + SITE_URL + '/chapters</loc>')) {
+      throw new Error('The existing sitemap is not a valid static-route fallback.');
     }
-    console.warn('Retaining the last valid chapter-aware sitemap; refusing to replace it with an incomplete version.');
+    console.warn('Retaining the static-route sitemap fallback; published chapter URLs are generated only when the database is reachable.');
     process.exit(0);
   } catch (_) {
     throw new Error('Refusing to build with an incomplete sitemap. Restore Supabase access or provide a previous chapter-aware sitemap.', { cause: error });
