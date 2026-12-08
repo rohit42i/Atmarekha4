@@ -44,3 +44,7 @@ node scripts/test-site-analytics-worker.mjs
 ```
 
 The production build workflow runs this test before the existing static regression checks. The existing main-branch workflow deploys the analytics Worker after changes are merged to `main`.
+
+## Cloudflare edge analytics
+
+The optional edge comparison uses Cloudflare's Zone Analytics GraphQL API. Configure the Worker secret `CLOUDFLARE_API_TOKEN` with only Zone > Analytics > Read permission, scoped to the Atma Rekha zone. The zone ID is a non-secret Wrangler variable. The API returns daily request totals and daily unique-IP estimates. The sum of daily unique IPs is not a deduplicated 30/90-day visitor total: the same IP can appear on multiple days. Cloudflare's edge metrics are not verified people and should remain separate from first-party unique browsers.
