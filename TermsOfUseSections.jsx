@@ -2,20 +2,20 @@ const sections = [
   {
     heading: "1. Using Atma Rekha",
     paragraphs: [
-      "Atma Rekha is a fantasy adventure comic website created by Arkesh Kaalvantik. These Terms cover the website, comic reader, accounts, community features and memberships."
+      "Atma Rekha is a fantasy adventure comic website created by Arkesh Kaalvantik. These Terms cover the website, comic reader, accounts and community features."
     ]
   },
   {
     heading: "2. Age and accounts",
     paragraphs: [
-      "Atma Rekha is intended for readers aged 15 and above. Account registration asks you to confirm that you are at least 15 years old.",
+      "Atma Rekha is intended for readers aged 17 and above. Account registration asks you to confirm that you are at least 17 years old.",
       "Use an email address you control, enter accurate account details, and keep your password and verification codes private. Contact support if you suspect someone has accessed your account."
     ]
   },
   {
     heading: "3. Comic and community",
     paragraphs: [
-      "Atma Rekha stories, characters, writing, artwork, comic pages and covers belong to Arkesh Kaalvantik or their respective rights holders. A membership gives access to the included chapters; it does not transfer ownership."
+      "Atma Rekha stories, characters, writing, artwork, comic pages and covers belong to Arkesh Kaalvantik or their respective rights holders. Reading access does not transfer ownership of the comic or its content."
     ],
     bullets: [
       "Do not copy, repost, sell, distribute, translate or adapt comic pages or chapters without permission.",
@@ -25,27 +25,16 @@ const sections = [
     ]
   },
   {
-    heading: "4. Membership and payments",
+    heading: "4. Free reading access",
     paragraphs: [
-      "Chapters 1 to 8 of Atma Rekha are free. Membership is needed from Chapter 9 onward. The membership options are:"
-    ],
-    bullets: [
-      "Free: ₹0. Chapters 1 to 8, reading progress, bookmarks, ratings and comments.",
-      "Supporter: ₹19 per month. Atma Rekha Chapter 9 onward and every Atma Rekha chapter.",
-      "Premium Supporter: ₹29 per month. Atma Rekha Chapter 9 onward and every Pal Do Pal Ke Lamhe chapter when available.",
-      "Super Supporter: ₹299 per year. Both stories, the Super Supporter badge and priority comments."
-    ],
-    tail: [
-      "Pal Do Pal Ke Lamhe is planned to begin on 25 April 2027. The ₹19 Supporter plan does not include it.",
-      "Membership renews automatically through the Razorpay UPI AutoPay mandate approved at checkout. Supporter and Premium Supporter renew monthly; Super Supporter renews yearly at ₹299. Cancellation stops future renewals, while access continues until the current paid period ends.",
-      "Membership payments are not refundable. Cancelling stops future renewals and does not return a payment already made."
+      "All published Atma Rekha chapters are currently free to read. Atma Rekha does not currently offer paid memberships or require a payment to access chapters."
     ]
   },
   {
     heading: "5. Emails and reader updates",
     paragraphs: [
-      "Atma Rekha may send account and service emails such as verification, password reset, account recovery, security, membership and payment messages.",
-      "Chapter announcements and reader updates are enabled by default for new accounts. Turn them off in More & Settings → Notification preferences or use the unsubscribe link in an update email. Turning updates off does not stop essential account or payment messages.",
+      "Atma Rekha may send account and service emails such as verification, password reset, account recovery and security messages.",
+      "Chapter announcements and reader updates are enabled by default for new accounts. Turn them off in More & Settings → Notification preferences or use the unsubscribe link in an update email. Turning updates off does not stop essential account or security messages.",
       "Account emails are sent from no-reply@atmarekha.in. For help, contact atmarekhasupport@gmail.com."
     ]
   },
@@ -70,7 +59,7 @@ const sections = [
       { label: "atmarekhaoffical@gmail.com", href: "mailto:atmarekhaoffical@gmail.com" }
     ],
     paragraphs: [
-      "For account, membership, payment or privacy questions, contact support. For general questions, use the information address. For official correspondence, use the official Atma Rekha address.",
+      "For account or privacy questions, contact support. For general questions, use the information address. For official correspondence, use the official Atma Rekha address.",
       "Do not send passwords, OTPs, UPI PINs, CVVs or full payment card details by email."
     ]
   }

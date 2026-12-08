@@ -99,7 +99,7 @@ try {
   assert.ok(homeHtml.includes('property="og:title" content="Atma Rekha | Fantasy Adventure Comic"'), "Homepage Open Graph title is outdated.");
   assert.ok(homeHtml.includes('property="og:description" content="Explore Atma Rekha, a fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery."'), "Homepage Open Graph description is outdated.");
   assert.ok(homeHtml.includes('name="twitter:title" content="Atma Rekha | Fantasy Adventure Comic"'), "Homepage Twitter title is outdated.");
-  assert.ok(homeHtml.includes('property="og:image" content="https://www.atmarekha.in/og-atmarekha.jpg?v=20261124-share4"'), "Homepage share image URL is missing the optimized cache-busted JPEG.");
+  assert.ok(homeHtml.includes('property="og:image" content="https://www.atmarekha.in/og-atmarekha.jpg?v=20261130-share5"'), "Homepage share image URL is missing the optimized cache-busted JPEG.");
   assert.ok(homeHtml.includes('name="author" content="Arkesh Kaalvantik"'), "Homepage creator metadata is inconsistent.");
 
   assert.match(homeHtml, /<noscript><main class="seo-no-script-content">/);
@@ -131,8 +131,8 @@ try {
   assert.match(aboutHtml, /<title>Atma Rekha \| About the Creator<\/title>/);
   assert.ok(aboutHtml.includes("Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English."), "About description is missing or incorrect.");
   assert.match(aboutHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/info\/about"/);
-  assert.ok(aboutHtml.includes('property="og:image" content="https://www.atmarekha.in/og-atmarekha.jpg?v=20261124-share4"'), "About page does not use the optimized JPEG share image.");
-  assert.ok(aboutHtml.includes('property="og:image:secure_url" content="https://www.atmarekha.in/og-atmarekha.jpg?v=20261124-share4"'), "About page secure share image URL is incorrect.");
+  assert.ok(aboutHtml.includes('property="og:image" content="https://www.atmarekha.in/og-atmarekha.jpg?v=20261130-share5"'), "About page does not use the optimized JPEG share image.");
+  assert.ok(aboutHtml.includes('property="og:image:secure_url" content="https://www.atmarekha.in/og-atmarekha.jpg?v=20261130-share5"'), "About page secure share image URL is incorrect.");
   assert.match(aboutHtml, /property="og:image:type" content="image\/jpeg"/);
   assert.match(aboutHtml, /property="og:image:width" content="1200"/);
   assert.match(aboutHtml, /property="og:image:height" content="630"/);
@@ -147,13 +147,7 @@ try {
   assert.match(chaptersEnglishHtml, /hreflang="hi-Latn-IN"/);
   assert.match(chaptersEnglishHtml, /hreflang="en-IN"/);
 
-  const privatePage = await worker.fetch(new Request("https://www.atmarekha.in/membership"), env);
-  const privateHtml = await privatePage.text();
-  assert.match(privateHtml, /name="robots" content="noindex,nofollow,noarchive"/);
-  assert.equal(privatePage.headers.get("cache-control"), "private, no-store, max-age=0");
-  assert.equal(privatePage.headers.get("cdn-cache-control"), null);
-
-  for (const path of ["/admin", "/login", "/signup", "/profile", "/bookmarks", "/membership", "/community", "/group-chat", "/privacy-center"]) {
+  for (const path of ["/admin", "/admin/chapters", "/login", "/signup", "/profile", "/profile/edit", "/profile/history", "/profile/favourites", "/community", "/community/chat", "/more", "/settings/security", "/settings/notifications", "/reader/test-reader", "/read/test-chapter-id", "/pal-do-pal-ke-lamhe/read/test-chapter-id", "/pal-do-pal-ke-lamhe/rate/test-chapter-id", "/privacy-center"]) {
     const response = await worker.fetch(new Request("https://www.atmarekha.in" + path), env);
     assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow, noarchive", "Private route must be noindex: " + path);
     assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0", "Private route must not be publicly cached: " + path);
@@ -182,6 +176,18 @@ try {
   const chapterEnglish = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1?lang=en"), env);
   const chapterEnglishHtml = await chapterEnglish.text();
   assert.match(chapterEnglishHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/chapter\/1\?lang=en"/);
+
+  const chapterComments = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1/comments"), env);
+  const chapterCommentsHtml = await chapterComments.text();
+  assert.equal(chapterComments.status, 200, "Chapter comments URLs must resolve through the reader.");
+  assert.match(chapterCommentsHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/chapter\/1"/, "Comments URLs must canonicalize to the chapter itself.");
+  assert.match(chapterCommentsHtml, /<title>Atma Rekha \| The Forgotten Dream<\/title>/, "Comments URLs must retain chapter metadata.");
+  assert.doesNotMatch(chapterCommentsHtml, /name="robots" content="noindex,nofollow,noarchive"/, "Public chapter comments must not be accidentally noindexed.");
+
+  const chapterRating = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1/rate"), env);
+  const chapterRatingHtml = await chapterRating.text();
+  assert.equal(chapterRating.status, 200, "Chapter rating URLs must resolve through the reader.");
+  assert.match(chapterRatingHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/chapter\/1"/, "Rating URLs must canonicalize to the chapter itself.");
 
   const largeChapterRows = Array.from({ length: 501 }, (_, index) => ({
     id: "pagination-" + (index + 1),
@@ -230,6 +236,22 @@ try {
   const trailingSlashRedirect = await worker.fetch(new Request("https://www.atmarekha.in/chapters/?lang=en"), env);
   assert.equal(trailingSlashRedirect.status, 301);
   assert.equal(trailingSlashRedirect.headers.get("location"), "https://www.atmarekha.in/chapters?lang=en");
+
+  for (const [legacy, canonical] of [
+    ["/group-chat", "/community/chat"],
+    ["/membership", "/chapters"],
+    ["/security", "/settings/security"],
+    ["/bookmarks", "/profile/favourites"],
+    ["/account", "/profile"],
+    ["/account/profile", "/profile"],
+    ["/account/security", "/settings/security"],
+    ["/account/notifications", "/settings/notifications"],
+    ["/notifications", "/settings/notifications"],
+  ]) {
+    const response = await worker.fetch(new Request("https://www.atmarekha.in" + legacy), env);
+    assert.equal(response.status, 301, "Legacy route must permanently redirect: " + legacy);
+    assert.equal(response.headers.get("location"), "https://www.atmarekha.in" + canonical, "Legacy route destination is incorrect: " + legacy);
+  }
 
   const combinedAliasRedirect = await worker.fetch(new Request("http://atmarekha.in/chapters/?lang=en"), env);
   assert.equal(combinedAliasRedirect.status, 301);

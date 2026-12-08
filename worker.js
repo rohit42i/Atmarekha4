@@ -1,5 +1,5 @@
 const SITE_ORIGIN = "https://www.atmarekha.in";
-const DEFAULT_SHARE_IMAGE = SITE_ORIGIN + "/og-atmarekha.jpg?v=20261124-share4";
+const DEFAULT_SHARE_IMAGE = SITE_ORIGIN + "/og-atmarekha.jpg?v=20261130-share5";
 const SUPABASE_URL = "https://pbukwjokgkqacaphlqzm.supabase.co";
 const PUBLIC_SUPABASE_KEY = "sb_publishable_g0VUtYwOVwHcfRoY3zD9FA_seUEV61E";
 
@@ -18,14 +18,50 @@ const STATIC_SEO = {
   "/info/about": ["Atma Rekha | About the Creator", "Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English."],
   "/info/contact": ["Atma Rekha | Contact", "Contact the creator of Atma Rekha for reader support, publication enquiries, or website feedback."],
   "/info/report": ["Atma Rekha | Report a Problem", "Report a website issue, content concern, or accessibility problem to the Atma Rekha team."],
-  "/info/privacy": ["Atma Rekha | Privacy Policy", "Learn how Atma Rekha handles account, reading, community, membership, email, analytics, security, and payment information."],
-  "/info/terms": ["Atma Rekha | Terms of Use", "Read the terms for Atma Rekha accounts, comic access, community features, memberships, payments, and moderation."],
+  "/info/privacy": ["Atma Rekha | Privacy Policy", "Learn how Atma Rekha handles account, reading, community, email, analytics, and security information."],
+  "/info/terms": ["Atma Rekha | Terms of Use", "Read the terms for Atma Rekha accounts, comic access, community features, and moderation."],
   "/pal-do-pal-ke-lamhe": ["Pal Do Pal Ke Lamhe | Atma Rekha", "Read about Pal Do Pal Ke Lamhe, a separate school-life story from the creator of Atma Rekha."],
 };
 
+function createCspNonce() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function addNonceToScripts(html, nonce) {
+  return html.replace(/<script\b([^>]*)>/gi, (tag, attributes) => {
+    if (/\bnonce\s*=/i.test(attributes)) return tag;
+    return `<script nonce="${nonce}"${attributes}>`;
+  });
+}
+
+function htmlContentSecurityPolicy(nonce) {
+  return [
+    "default-src 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'self'",
+    "form-action 'self'",
+    `script-src 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https:`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https: wss:",
+    "frame-src 'self' https:",
+    "font-src 'self' data: https:",
+    "worker-src 'self' blob:",
+    "media-src 'self' blob:",
+    "manifest-src 'self'",
+  ].join("; ");
+}
+
 function withSecurityHeaders(response) {
   const headers = new Headers(response.headers);
-  for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    if (key !== "Content-Security-Policy" || !headers.has(key)) headers.set(key, value);
+  }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -59,14 +95,15 @@ function setAlternates(html, alternates) {
 }
 
 function privatePath(path) {
-  return /^\/(?:admin|profile|membership|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path) || path === "/privacy-center";
+  return /^\/(?:admin|profile|group-chat|community|login|signup|bookmarks|account|maintenance|403|430|503)(?:\/|$)/i.test(path)
+    || /^\/(?:reader\/[^/]+|read\/[^/]+|more|notifications|security|privacy-center|settings(?:\/[^/]+)?|pal-do-pal-ke-lamhe\/(?:read|rate)\/[^/]+)$/.test(path);
 }
 
 function knownPath(path) {
   if (path === "/" || path === "/chapters" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
   if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
   if (/^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path)) return true;
-  return false;
+  return privatePath(path);
 }
 
 function normalizeLanguage(value) {
@@ -237,9 +274,11 @@ function buildNoScriptFallback(path, url, chapters) {
 async function addServerSeo(request, response, env) {
   const url = new URL(request.url);
   const path = url.pathname === "/" ? "/" : "/" + url.pathname.replace(/^\/+|\/+$/g, "");
+  const chapterActionMatch = path.match(/^(\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+))\/(?:comments|rate)$/);
+  const seoPath = chapterActionMatch ? chapterActionMatch[1] : path;
   const headers = new Headers(response.headers);
   const isPrivate = privatePath(path);
-  const isKnown = knownPath(path);
+  const isKnown = knownPath(seoPath);
   let chapterResolved = null;
 
   if (!isKnown && response.status === 200 && (headers.get("Content-Type") || "").toLowerCase().includes("text/html")) {
@@ -313,10 +352,10 @@ async function addServerSeo(request, response, env) {
     }
   }
 
-  if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
+  if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(seoPath)) {
     try {
       const chapters = await loadPublishedChapters(env);
-      const chapter = findChapter(path, url, chapters);
+      const chapter = findChapter(seoPath, url, chapters);
       chapterResolved = Boolean(chapter);
       if (!chapter) {
         html = setMeta(html, "name", "robots", "noindex,nofollow,noarchive");
@@ -392,14 +431,14 @@ async function addServerSeo(request, response, env) {
     }
   }
 
-  if (path === "/" || path === "/chapters" || path === "/info/about" || /^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
+  if (seoPath === "/" || seoPath === "/chapters" || seoPath === "/info/about" || /^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(seoPath)) {
     try {
       const fallbackChapters = await loadPublishedChapters(env);
-      const fallbackContent = buildNoScriptFallback(path, url, fallbackChapters);
+      const fallbackContent = buildNoScriptFallback(seoPath, url, fallbackChapters);
       if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
       if (chapterResolved === false) headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     } catch (_) {
-      const fallbackContent = buildNoScriptFallback(path, url, []);
+      const fallbackContent = buildNoScriptFallback(seoPath, url, []);
       if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
     }
   }
@@ -408,14 +447,29 @@ async function addServerSeo(request, response, env) {
   headers.delete("content-length");
   headers.delete("Content-Encoding");
   headers.delete("content-encoding");
-  if (isPrivate || !isKnown) {
+  const isNonPublicDocument = isPrivate || !isKnown;
+  if (isNonPublicDocument) {
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
+
+  // A per-response CSP nonce must never be reused from a shared HTML cache.
+  // Keep private routes non-cacheable and omit CDN-Cache-Control for them;
+  // public HTML is also non-cacheable, while static Vite assets remain cacheable.
+  const nonce = createCspNonce();
+  html = addNonceToScripts(html, nonce);
+  headers.set("Content-Security-Policy", htmlContentSecurityPolicy(nonce));
+  if (isNonPublicDocument) {
     headers.set("Cache-Control", "private, no-store, max-age=0");
     headers.delete("CDN-Cache-Control");
   } else {
-    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-    headers.set("CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+    headers.set("Cache-Control", "no-store");
+    headers.set("CDN-Cache-Control", "no-store");
   }
+  headers.delete("ETag");
+  headers.delete("Last-Modified");
+  headers.delete("Content-Length");
+  headers.delete("Content-Encoding");
+
   return new Response(html, { status: chapterResolved === false ? 404 : response.status, statusText: chapterResolved === false ? "Not Found" : response.statusText, headers });
 }
 
@@ -588,10 +642,36 @@ export default {
       if (hasTrailingSlash) url.pathname = canonicalPath;
       return Response.redirect(url.toString(), 301);
     }
+    if (canNormalizePath) {
+      const legacyPathRedirects = {
+        "/group-chat": "/community/chat",
+        "/membership": "/chapters",
+        "/security": "/settings/security",
+        "/bookmarks": "/profile/favourites",
+        "/account": "/profile",
+        "/account/profile": "/profile",
+        "/account/security": "/settings/security",
+        "/account/notifications": "/settings/notifications",
+        "/notifications": "/settings/notifications",
+      };
+      const targetPath = legacyPathRedirects[canonicalPath];
+      if (targetPath) {
+        url.pathname = targetPath;
+        return Response.redirect(url.toString(), 301);
+      }
+    }
     if (request.method === "GET" && url.pathname === "/sitemap.xml") {
       return withSecurityHeaders(await serveSitemap(request, env));
     }
-    const response = await env.ASSETS.fetch(request);
+    const isDocumentRequest = request.method === "GET" && !/\.[a-z0-9]{1,12}$/i.test(url.pathname);
+    let assetRequest = request;
+    if (isDocumentRequest) {
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.delete("If-None-Match");
+      requestHeaders.delete("If-Modified-Since");
+      assetRequest = new Request(request, { headers: requestHeaders });
+    }
+    const response = await env.ASSETS.fetch(assetRequest);
     if (request.method === "GET" && (response.headers.get("Content-Type") || "").toLowerCase().includes("text/html")) {
       return withSecurityHeaders(await addServerSeo(request, response, env));
     }
