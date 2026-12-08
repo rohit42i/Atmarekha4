@@ -279,7 +279,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const fontLinks = [
-      ['ar-admin-inter-font', 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap'],
+      ['ar-admin-poppins-font', 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap'],
       ['ar-admin-material-icons-sharp', 'https://fonts.googleapis.com/icon?family=Material+Icons+Sharp'],
     ];
     const created = [];
