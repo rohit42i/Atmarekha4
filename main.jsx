@@ -15,7 +15,6 @@ const PublicProfile = lazy(() => import('./PublicProfile.jsx'));
 import FeatureUnlocks from './FeatureUnlocks.jsx';
 import AtmaLoader from './AtmaLoader.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
-import ExperienceEnhancements from './ExperienceEnhancements.jsx';
 import './index.css';
 import './ui-polish.css';
 import './interaction-polish.css';
@@ -79,7 +78,6 @@ createRoot(document.getElementById('root')).render(
     <ChapterCompletionPrompt/>
     <FeatureUnlocks/>
     <ThemeToggle/>
-    <ExperienceEnhancements/>
       <Suspense fallback={null}>
       <CommunityPage/>
       <EnhancedComments/>
