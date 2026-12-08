@@ -7,6 +7,7 @@ import UserAuth from './UserAuth.jsx';
 import MfaGate from './MfaGate.jsx';
 import SecuritySettings from './SecuritySettings.jsx';
 import ReadingHistoryTracker from './ReadingHistoryTracker.jsx';
+import SiteAnalyticsTracker from './SiteAnalyticsTracker.jsx';
 import AuthGate from './AuthGate.jsx';
 import ChapterCompletionPrompt from './ChapterCompletionPrompt.jsx';
 const CommunityPage = lazy(() => import('./CommunityPage.jsx'));
@@ -76,6 +77,7 @@ createRoot(document.getElementById('root')).render(
     <MfaGate/>
     <SecuritySettings/>
     <ReadingHistoryTracker/>
+    <SiteAnalyticsTracker/>
     <AuthGate/>
     <ChapterCompletionPrompt/>
     <FeatureUnlocks/>
