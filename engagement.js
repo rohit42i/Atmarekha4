@@ -459,3 +459,16 @@ export async function submitRating(chapterId, rating) {
   if (error) throw error;
   return { ...data, previousRating: existing?.rating ?? null, alreadyRated: Boolean(existing) };
 }
+
+
+export async function fetchCloudflareSiteAnalytics(days = 30) {
+  const value = Number(days);
+  if (![1, 7, 30, 90].includes(value)) throw new Error('Analytics period must be 1, 7, 30 or 90 days.');
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  const token = sessionData?.session?.access_token;
+  if (!token) throw new Error('Admin session required.');
+  return analyticsRequest('/v1/admin/site-analytics?days=' + value, {
+    headers: { Authorization: 'Bearer ' + token },
+  });
+}
