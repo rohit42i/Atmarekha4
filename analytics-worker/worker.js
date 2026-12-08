@@ -1586,6 +1586,7 @@ export default {
     try {
       const url = new URL(request.url);
       if (request.method === 'POST' && url.pathname === '/v1/view') return await handleView(request, env);
+      if (request.method === 'POST' && url.pathname === '/v1/site-pageview') return await handleSitePageview(request, env);
       if (request.method === 'POST' && url.pathname === '/v1/reader-event') return await handleReaderJourneyEvent(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/views') return await handlePublicViews(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/admin/analytics') return await handleAdminAnalytics(request, env);
