@@ -92,7 +92,7 @@ export default function AdminWebsiteAnalytics() {
     {!loading && data && <>
       {!data.coverage_complete && <div className="ar-site-notice" role="status">{data.coverage_note}</div>}
       <div className="ar-site-edge-panel">
-        <div><span className="ar-kicker">CLOUDFLARE EDGE ANALYTICS</span><strong>HTTP traffic and IP-based reach</strong><p>Separate from browser pageviews and chapter readers.</p></div>
+        <div><span className="ar-kicker">CLOUDFLARE EDGE ANALYTICS</span><strong>HTTP traffic and IP-based reach</strong><p>Separate from browser pageviews and chapter readers. Cloudflare uses UTC calendar-day buckets.</p></div>
         {data.edge_analytics?.available ? <div className="ar-site-edge-values"><Metric label="Edge requests" value={format(data.edge_analytics.requests)} note="Cloudflare HTTP requests" icon="globe"/><Metric label="Daily unique IPs · summed" value={format(data.edge_analytics.daily_unique_ips_sum)} note="Same IP can recur on different days" icon="network"/></div> : <p className="ar-site-edge-missing">{data.edge_analytics?.reason || 'Cloudflare edge analytics are not connected.'}</p>}
       </div>
       <div className="ar-site-metrics">
@@ -118,7 +118,7 @@ export default function AdminWebsiteAnalytics() {
       </div>
       <div className="ar-site-footnote">
         <strong>How to read these numbers</strong>
-        <p>These are browser pageviews recorded after this tracker was deployed. Unique browsers are not verified people: one person can use multiple devices, and several people can share one browser. Automated user agents are filtered, but sophisticated bots may still execute JavaScript. Cloudflare edge analytics counts HTTP traffic and IP-based visitors, including requests that never run this tracker. Historical pageviews from before deployment cannot be reconstructed from this source.</p>
+        <p>These are browser pageviews recorded after this tracker was deployed. Unique browsers are not verified people: one person can use multiple devices, and several people can share one browser. Automated user agents are filtered, but sophisticated bots may still execute JavaScript. Cloudflare edge analytics counts HTTP traffic and IP-based visitors, including requests that never run this tracker. Its daily unique-IP values are summed across days, so one IP can recur; the 24-hour edge figure is the current UTC calendar day, not a rolling 24 hours. Historical pageviews from before deployment cannot be reconstructed from this source.</p>
         <p>{data.tracking_started_at ? 'Oldest event in this selected period: ' + new Date(data.tracking_started_at).toLocaleString('en-IN') + '. ' : ''}{data.events_scanned ? format(data.events_scanned) + ' events scanned. ' : ''}Last updated: {data.updated_at ? new Date(data.updated_at).toLocaleString('en-IN') : '—'}.</p>
       </div>
     </>}
