@@ -1,0 +1,126 @@
+/* Final public UI refinements: readable chapter cards and a consistent native font stack. */
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: Roboto, Arial, Helvetica, sans-serif;
+}
+
+.chapter-row-title > span {
+  font-size: 10px !important;
+  letter-spacing: .08em !important;
+}
+
+.chapter-row-meta {
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+
+.chapter-row-details {
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+
+@media (max-width: 850px) {
+  .chapter-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .chapter-row {
+    height: auto !important;
+    min-height: 116px !important;
+    padding: 12px !important;
+  }
+
+  .chapter-row-title > span {
+    font-size: 10px !important;
+  }
+
+  .chapter-row-title h2 {
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+  }
+
+  .chapter-row-meta,
+  .chapter-row-details {
+    font-size: 10px !important;
+  }
+
+  .engagement-icon {
+    min-height: 30px !important;
+    height: 30px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .chapter-list-section {
+    width: calc(100% - 24px) !important;
+  }
+
+  .chapter-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+
+  .chapter-row {
+    min-height: 126px !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .chapter-row-title > span {
+    font-size: 10px !important;
+    margin-bottom: 5px !important;
+  }
+
+  .chapter-row-title h2 {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    -webkit-line-clamp: 2;
+  }
+
+  .chapter-row-meta {
+    gap: 5px !important;
+    margin-top: 8px !important;
+    font-size: 10px !important;
+  }
+
+  .chapter-row-details {
+    padding-top: 6px !important;
+    font-size: 10px !important;
+  }
+
+  .chapter-row-actions {
+    gap: 6px !important;
+    margin-top: 8px !important;
+    padding-top: 7px !important;
+  }
+
+  .engagement-icon {
+    min-height: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+  }
+
+  .engagement-icon span {
+    font-size: 11px !important;
+  }
+
+  .engagement-icon small {
+    font-size: 9px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-row,
+  .chapter-row *,
+  .hero-card,
+  .hero-card * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}
