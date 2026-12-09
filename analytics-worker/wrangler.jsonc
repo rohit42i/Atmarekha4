@@ -12,7 +12,7 @@
   "vars": {
     "SUPABASE_URL": "https://pbukwjokgkqacaphlqzm.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_g0VUtYwOVwHcfRoY3zD9FA_seUEV61E",
-    "CLOUDFLARE_ZONE_ID": "8dbd4ce15e5916a6c1d95dbb5f1581d0"
+    "CLOUDFLARE_ZONE_ID": "8dbd4ce15e5916a6c1d95dbb5f1581d0",\n    "CLOUDFLARE_ACCOUNT_ID": "4874ee947b672d1bfc0a978809ad22cc"
   },
   "triggers": {
     "crons": [
