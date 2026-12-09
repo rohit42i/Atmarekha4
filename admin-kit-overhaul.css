@@ -528,7 +528,6 @@ main.admin-page.ar-admin-v3 .ar-admin-drawer-backdrop { display: none !important
   main.admin-page.ar-admin-v3 .ar-admin-page-context > span { display: none !important; }
   main.admin-page.ar-admin-v3 .ar-admin-page-context > strong { font-size: 14px !important; }
   main.admin-page.ar-admin-v3 .ar-admin-top-actions { gap: 4px !important; }
-  main.admin-page.ar-admin-v3 .ar-admin-theme-toggle { display: none !important; }
   main.admin-page.ar-admin-v3 .ar-admin-content .admin-form-grid { grid-template-columns: minmax(0,1fr) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
