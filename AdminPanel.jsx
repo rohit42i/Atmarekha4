@@ -200,7 +200,7 @@ const ADMIN_NAV_GROUPS = [
 ];
 
 export default function AdminPanel({ onLogout, adminUser }) {
-  const [tab, setTab] = useState('Control Room');
+  const [tab, setTab] = useState('Overview');
   const [chapters, setChapters] = useState([]);
   const [pdpklChapters, setPdpklChapters] = useState([]);
   const [pageCounts, setPageCounts] = useState({});
@@ -226,6 +226,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
   const [mediaForm, setMediaForm] = useState({ title: '', file: null, category: '' });
   const [chapterPublishProject, setChapterPublishProject] = useState('atma');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [lastRefreshedAt, setLastRefreshedAt] = useState(null);
@@ -1322,17 +1323,22 @@ export default function AdminPanel({ onLogout, adminUser }) {
     window.addEventListener('atma-admin-focus-comment', handler);
     return () => window.removeEventListener('atma-admin-focus-comment', handler);
   }, []);
+  const toggleAdminSidebar = () => {
+    if (window.matchMedia('(max-width: 991.98px)').matches) setMobileSidebarOpen(value => !value);
+    else setSidebarCollapsed(value => !value);
+  };
   const openAdminTool = (action, detail) => {
     setMobileSidebarOpen(false);
     setProfileOpen(false);
     window.dispatchEvent(new CustomEvent(action, { detail }));
   };
   return <main className="admin-page ar-admin-v3" data-admin-root="true" data-admin-theme={adminTheme}>
-    <div className="wrapper ar-admin-app">
+    <div className={"wrapper ar-admin-app" + (sidebarCollapsed ? " is-sidebar-collapsed" : "")}>
       <AdminSidebar
         groups={ADMIN_NAV_GROUPS}
         activeKey={tab}
         mobileOpen={mobileSidebarOpen}
+        collapsed={sidebarCollapsed}
         onClose={() => setMobileSidebarOpen(false)}
         onSelect={item => {
           setMobileSidebarOpen(false);
@@ -1348,7 +1354,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
       <div className="main ar-admin-main">
         <header className="ar-admin-topbar navbar navbar-expand navbar-light navbar-bg">
           <div className="ar-admin-topbar-left">
-            <button type="button" className="ar-admin-menu-button sidebar-toggle js-sidebar-toggle" onClick={() => setMobileSidebarOpen(value => !value)} aria-label={mobileSidebarOpen ? 'Close navigation' : 'Open navigation'} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen}>
+            <button type="button" className="ar-admin-menu-button sidebar-toggle js-sidebar-toggle" onClick={toggleAdminSidebar} aria-label={mobileSidebarOpen || sidebarCollapsed ? 'Expand navigation' : 'Open navigation'} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen}>
               <AdminIcon name="menu" size={19}/>
             </button>
             <div className="ar-admin-page-context"><span>ATMA REKHA</span><strong>{navLabel(tab)}</strong></div>
@@ -1438,7 +1444,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
           <button type="button" className={tab === 'Control Room' ? 'active' : ''} onClick={() => activateTab('Control Room')}><AdminIcon name="chart" size={16}/><span>Control Room</span></button>
           <button type="button" className={tab === 'Chapters' ? 'active' : ''} onClick={() => activateTab('Chapters')}><AdminIcon name="book" size={16}/><span>Chapters</span></button>
           <button type="button" className={tab === 'Reports' ? 'active' : ''} onClick={() => activateTab('Reports')}><AdminIcon name="flag" size={16}/><span>Reports</span>{reportCount > 0 ? <b>{reportCount}</b> : null}</button>
-          <button type="button" onClick={() => setMobileSidebarOpen(value => !value)} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen}><AdminIcon name="menu" size={16}/><span>Menu</span></button>
+          <button type="button" onClick={toggleAdminSidebar} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen || !sidebarCollapsed}><AdminIcon name="menu" size={16}/><span>Menu</span></button>
         </nav>
         <AdminCommandPalette
           open={commandOpen}
