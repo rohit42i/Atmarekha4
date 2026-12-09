@@ -1645,7 +1645,7 @@ async function handleCloudflareAdmin(request, env) {
   query.delete('view');
   const allowed = {
     account: { method: 'GET', path: `/accounts/${account}` },
-    analytics: { method: 'POST', path: `/accounts/${account}/analytics/sql/query` },
+    analytics: { method: 'POST', path: '/analytics/sql' },
     'audit-logs': { method: 'GET', path: `/accounts/${account}/audit_logs` },
     workers: { method: 'GET', path: `/accounts/${account}/workers/scripts` },
     logs: { method: 'GET', path: `/accounts/${account}/logs/list` },
@@ -1669,7 +1669,7 @@ async function handleCloudflareAdmin(request, env) {
       return text(request, 'Only a single read-only SELECT query is allowed.', 400);
     }
     headers['Content-Type'] = 'application/json';
-    body = JSON.stringify({ query: sql });
+    body = JSON.stringify({ query: sql, scope: { accountTag: account }, time_range: { start: new Date(Date.now() - DAY_MS).toISOString() } });
   }
   let response;
   try {
