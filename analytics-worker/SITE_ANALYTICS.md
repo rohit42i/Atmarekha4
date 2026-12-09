@@ -52,7 +52,7 @@ The optional edge comparison uses Cloudflare's Zone Analytics GraphQL API. Confi
 
 ## Admin Cloudflare account workspace
 
-The admin workspace exposes account overview, Account Analytics SQL, Audit Logs, Worker inventory, Logs Explorer file listing, Observability issue summaries, Intel domain lookups, Radar annotations, and saved custom Analytics Engine queries. These requests go through the existing analytics Worker at `/v1/admin/cloudflare`, which verifies the caller's Supabase admin session before forwarding requests. The Cloudflare API token is never sent to the browser.
+The admin workspace exposes account overview, Account Analytics SQL, Audit Logs, Worker inventory, Logs Explorer dataset inventory, Observability issue summaries, Intel domain lookups, Radar annotations, and saved custom Analytics Engine queries. These requests go through the existing analytics Worker at `/v1/admin/cloudflare`, which verifies the caller's Supabase admin session before forwarding requests. The Cloudflare API token is never sent to the browser.
 
 Configure the Worker secret `CLOUDFLARE_API_TOKEN` with the minimum read permissions required by the views you enable, scoped to the Atma Rekha account where possible:
 - Account settings / account details read for Account Overview.
