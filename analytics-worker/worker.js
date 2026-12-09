@@ -1662,7 +1662,7 @@ async function handleCloudflareAdmin(request, env) {
     await writeJson(env, CLOUDFLARE_DASHBOARDS_KEY, { version: 1, dashboards: clean });
     return json(request, { available: true, dashboards: clean }, 200, { 'Cache-Control': 'private, no-store' });
   }
-  const account = String(env.CLOUDFLARE_ACCOUNT_ID);
+  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) {\n    return json(request, { available: false, error: 'Cloudflare account integration is not configured. Add CLOUDFLARE_API_TOKEN as a Worker secret with the requested account-level read permissions and set CLOUDFLARE_ACCOUNT_ID.' }, 503);\n  }\n  const account = String(env.CLOUDFLARE_ACCOUNT_ID);
   const query = new URLSearchParams(url.searchParams);
   query.delete('view');
   const allowed = {
