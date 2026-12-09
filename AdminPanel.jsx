@@ -1380,7 +1380,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
             </div>
           </div>
         </header>
-        <main className="content ar-admin-content"><div className="container-fluid p-0">
+        <div className="content ar-admin-content"><div className="container-fluid p-0">
           {notice.text && <div className={`ar-admin-notice ${notice.type === 'error' ? 'error' : 'success'}`} role="status">{notice.type === 'error' ? <AdminIcon name="flag" size={16}/> : <AdminIcon name="sparkle" size={16}/>}<span>{notice.text}</span></div>}
     {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Website Analytics' ? <AdminWebsiteAnalytics /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
       chapters={sorted}
@@ -1432,7 +1432,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
       </div>
     </section> : <section className="admin-stack"><form onSubmit={saveMedia} className="admin-card admin-form"><div className="admin-card-title"><div><span>CONTENT</span><h2>Media library</h2></div></div><div className="admin-form-grid"><input value={mediaForm.title} onChange={e => setMediaForm({ ...mediaForm, title: e.target.value })} placeholder="Title" required/><input value={mediaForm.category} onChange={e => setMediaForm({ ...mediaForm, category: e.target.value })} placeholder="Category" required/><label className="admin-file-field wide"><span>Image file</span><input type="file" accept={SUPPORTED_IMAGE_ACCEPT} required onChange={e => { const file = e.target.files?.[0] || null; e.target.value = ''; setMediaForm({ ...mediaForm, file }); }}/>{mediaForm.file && <em>{mediaForm.file.name}</em>}</label></div><button type="submit" className="admin-submit" disabled={busy}>Add media</button></form><div className="admin-media-grid">{media.map(item => <article key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy"/>}<div><strong>{item.title}</strong><span>{item.category}</span><button type="button" className="danger-text" onClick={() => deleteMedia(item)}>Delete</button></div></article>)}</div></section>}
 
-        </div></main>
+        </div></div>
 
         <nav className="admin-bottom-nav" aria-label="Admin quick navigation">
           <button type="button" className={tab === 'Control Room' ? 'active' : ''} onClick={() => activateTab('Control Room')}><AdminIcon name="chart" size={16}/><span>Control Room</span></button>
