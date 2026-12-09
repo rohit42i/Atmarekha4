@@ -64,6 +64,6 @@ Configure the Worker secret `CLOUDFLARE_API_TOKEN` with the minimum read permiss
 - Intel read for domain intelligence.
 - User Details read for Radar endpoints.
 
-The current custom dashboard feature stores up to 20 named, read-only SQL queries in the existing private R2 analytics bucket. It does not create Cloudflare Dashboard product objects. Logs and Observability are read-only in this implementation; the API does not expose mutation controls for those views. Account-level pages return the Cloudflare API's permission error instead of showing fabricated data when a scope is missing.
+The current custom dashboard feature stores named, read-only SQL queries in a dedicated Supabase table protected by admin-only row-level security. It does not create Cloudflare Dashboard product objects. Logs and Observability are read-only in this implementation; the API does not expose mutation controls for those views. Account-level pages return the Cloudflare API's permission error instead of showing fabricated data when a scope is missing.
 
 Set `CLOUDFLARE_ACCOUNT_ID` in `analytics-worker/wrangler.jsonc` (non-secret). Keep `CLOUDFLARE_API_TOKEN` as a Worker secret only. Never add the token to Vite environment variables, source code, or client-side storage.
