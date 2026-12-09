@@ -14,8 +14,19 @@ function pretty(value) {
   return JSON.stringify(value, null, 2);
 }
 
-export default function CloudflareAdmin() {
-  const [view, setView] = useState('account');
+const SECTION_VIEW = {
+  'Cloudflare Account': 'account',
+  'Cloudflare Account Analytics': 'analytics',
+  'Cloudflare Custom Dashboards': 'custom-dashboards',
+  'Cloudflare Audit Logs': 'audit-logs',
+  'Cloudflare Intel': 'intel',
+  'Cloudflare Logs': 'logs',
+  'Cloudflare Observability': 'observability',
+  'Cloudflare Radar': 'radar',
+};
+
+export default function CloudflareAdmin({ section = 'Cloudflare Account' }) {
+  const [view, setView] = useState(SECTION_VIEW[section] || 'account');
   const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -32,7 +43,7 @@ export default function CloudflareAdmin() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) throw new Error('Your admin session has expired. Sign in again.');
       const params = new URLSearchParams({ view: nextView });
-      if (nextView === 'intel' && domain.trim()) params.set('domain', domain.trim());
+      if (nextView === 'intel' && options.domain) params.set('domain', options.domain);
       const response = await fetch(API + '?' + params.toString(), {
         method: options.method || 'GET',
         headers: { Authorization: 'Bearer ' + session.access_token, ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
@@ -48,9 +59,10 @@ export default function CloudflareAdmin() {
     } finally {
       setLoading(false);
     }
-  }, [domain]);
+  }, []);
 
-  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { request(view); }, [view, request]);
+  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);
+  useEffect(() => { request(view); }, [view, request]);
 
   const saveDashboards = async next => {
     setSaving(true);
@@ -77,7 +89,7 @@ export default function CloudflareAdmin() {
       <div className="admin-card-title"><div><span>CLOUDFLARE ACCOUNT</span><h2>Infrastructure & security</h2><p>Live account data through the authenticated analytics Worker. Access follows the Cloudflare API token scopes.</p></div><button type="button" onClick={() => request(view)} disabled={loading}>Refresh</button></div>
       <div className="ar-cf-nav">{VIEWS.map(([key, label]) => <button key={key} type="button" className={view === key ? 'active' : ''} onClick={() => setView(key)}>{label}</button>)}</div>
     </section>
-    {view === 'intel' && <section className="admin-card"><label>Domain lookup<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="example.com"/></label><button type="button" onClick={() => request('intel')} disabled={loading || !domain.trim()}>Look up domain</button></section>}
+    {view === 'intel' && <section className="admin-card"><label>Domain lookup<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="example.com"/></label><button type="button" onClick={() => request('intel', { domain: domain.trim() })} disabled={loading || !domain.trim()}>Look up domain</button></section>}
     {view === 'analytics' && <section className="admin-card"><div className="admin-card-title"><div><span>READ-ONLY SQL</span><h2>Account Analytics</h2></div></div><textarea value={sql} onChange={e => setSql(e.target.value)} rows={5} spellCheck="false"/><button type="button" onClick={runSql} disabled={loading || !/^\s*SELECT\b/i.test(sql)}>Run query</button></section>}
     {view === 'custom-dashboards' && <section className="admin-card"><div className="admin-card-title"><div><span>SAVED QUERIES</span><h2>Custom Dashboards</h2><p>Save named read-only Analytics Engine SQL queries in the private R2-backed admin store.</p></div></div><form onSubmit={e => { e.preventDefault(); if (!dashboardName.trim() || !sql.trim()) return; saveDashboards([...dashboards, { id: crypto.randomUUID(), name: dashboardName.trim(), query: sql }]); setDashboardName(''); }}><input value={dashboardName} onChange={e => setDashboardName(e.target.value)} placeholder="Dashboard name"/><textarea value={sql} onChange={e => setSql(e.target.value)} rows={4}/><button type="submit" disabled={saving || !dashboardName.trim() || !/^\s*SELECT\b/i.test(sql)}>Save dashboard</button></form><div className="admin-mini-list">{dashboards.map(item => <article key={item.id}><strong>{item.name}</strong><pre>{item.query}</pre><div className="admin-row-actions"><button type="button" onClick={() => { setSql(item.query); setView('analytics'); }}>Open query</button><button type="button" className="danger-text" disabled={saving} onClick={() => saveDashboards(dashboards.filter(row => row.id !== item.id))}>Delete</button></div></article>)}</div></section>}
     {loading && <section className="admin-card"><p>Loading live Cloudflare data…</p></section>}
