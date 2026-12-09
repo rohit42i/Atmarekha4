@@ -4,7 +4,7 @@ import { buildChapters, normalizeChapterLanguage, chapterLanguageLabel } from '.
 import AdminOverview from './AdminOverview';
 import AdminControlRoom from './AdminControlRoom.jsx';
 import AdminReaderAnalytics from './AdminReaderAnalytics.jsx';
-import AdminWebsiteAnalytics from './AdminWebsiteAnalytics.jsx';
+import AdminWebsiteAnalytics from './AdminWebsiteAnalytics.jsx';\nimport CloudflareAdmin from './CloudflareAdmin.jsx';
 import AdminMembership from './AdminMembership.jsx';
 import AdminChapterPages from './AdminChapterPages';
 import PalDoPalAdmin from './PalDoPalAdmin';
@@ -168,7 +168,7 @@ const ADMIN_NAV_GROUPS = [
     { key: 'Website Analytics', icon: 'chart', label: 'Website Analytics' },
     { key: 'Reader Analytics', icon: 'chart', label: 'Reader Analytics' },
   ]},
-  { label: 'Publishing', items: [
+  { label: 'Cloudflare Account', items: [\n    { key: 'Cloudflare Account', icon: 'cloud', label: 'Account Overview' },\n    { key: 'Cloudflare Account Analytics', icon: 'chart', label: 'Account Analytics' },\n    { key: 'Cloudflare Custom Dashboards', icon: 'grid', label: 'Custom Dashboards' },\n    { key: 'Cloudflare Audit Logs', icon: 'calendar', label: 'Audit Logs' },\n    { key: 'Cloudflare Intel', icon: 'shield', label: 'Intel' },\n    { key: 'Cloudflare Logs', icon: 'file-text', label: 'Logs' },\n    { key: 'Cloudflare Observability', icon: 'activity', label: 'Observability' },\n    { key: 'Cloudflare Radar', icon: 'globe', label: 'Radar' },\n  ]},\n  { label: 'Publishing', items: [
     { key: 'Chapters', icon: 'book', label: 'Chapter Manager' },
     { key: 'Pages', icon: 'layers', label: 'Page Editor' },
     { key: 'Card Thumbnails', icon: 'image', label: 'Card Thumbnails' },
@@ -1388,7 +1388,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
         </header>
         <div className="content ar-admin-content"><div className="container-fluid p-0">
           {notice.text && <div className={`ar-admin-notice ${notice.type === 'error' ? 'error' : 'success'}`} role="status">{notice.type === 'error' ? <AdminIcon name="flag" size={16}/> : <AdminIcon name="sparkle" size={16}/>}<span>{notice.text}</span></div>}
-    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Website Analytics' ? <AdminWebsiteAnalytics /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
+    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab.startsWith('Cloudflare') ? <CloudflareAdmin /> : tab === 'Website Analytics' ? <AdminWebsiteAnalytics /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
       chapters={sorted}
       pageCounts={pageCounts}
       form={form}
