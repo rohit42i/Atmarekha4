@@ -4,7 +4,8 @@ import { buildChapters, normalizeChapterLanguage, chapterLanguageLabel } from '.
 import AdminOverview from './AdminOverview';
 import AdminControlRoom from './AdminControlRoom.jsx';
 import AdminReaderAnalytics from './AdminReaderAnalytics.jsx';
-import AdminWebsiteAnalytics from './AdminWebsiteAnalytics.jsx';\nimport CloudflareAdmin from './CloudflareAdmin.jsx';
+import AdminWebsiteAnalytics from './AdminWebsiteAnalytics.jsx';
+import CloudflareAdmin from './CloudflareAdmin.jsx';
 import AdminMembership from './AdminMembership.jsx';
 import AdminChapterPages from './AdminChapterPages';
 import PalDoPalAdmin from './PalDoPalAdmin';
@@ -168,7 +169,17 @@ const ADMIN_NAV_GROUPS = [
     { key: 'Website Analytics', icon: 'chart', label: 'Website Analytics' },
     { key: 'Reader Analytics', icon: 'chart', label: 'Reader Analytics' },
   ]},
-  { label: 'Cloudflare Account', items: [\n    { key: 'Cloudflare Account', icon: 'settings', label: 'Account Overview' },\n    { key: 'Cloudflare Account Analytics', icon: 'chart', label: 'Account Analytics' },\n    { key: 'Cloudflare Custom Dashboards', icon: 'grid', label: 'Custom Dashboards' },\n    { key: 'Cloudflare Audit Logs', icon: 'calendar', label: 'Audit Logs' },\n    { key: 'Cloudflare Intel', icon: 'flag', label: 'Intel' },\n    { key: 'Cloudflare Logs', icon: 'calendar', label: 'Logs' },\n    { key: 'Cloudflare Observability', icon: 'pulse', label: 'Observability' },\n    { key: 'Cloudflare Radar', icon: 'chart', label: 'Radar' },\n  ]},\n  { label: 'Publishing', items: [
+  { label: 'Cloudflare Account', items: [
+    { key: 'Cloudflare Account', icon: 'settings', label: 'Account Overview' },
+    { key: 'Cloudflare Account Analytics', icon: 'chart', label: 'Account Analytics' },
+    { key: 'Cloudflare Custom Dashboards', icon: 'grid', label: 'Custom Dashboards' },
+    { key: 'Cloudflare Audit Logs', icon: 'calendar', label: 'Audit Logs' },
+    { key: 'Cloudflare Intel', icon: 'flag', label: 'Intel' },
+    { key: 'Cloudflare Logs', icon: 'calendar', label: 'Logs' },
+    { key: 'Cloudflare Observability', icon: 'pulse', label: 'Observability' },
+    { key: 'Cloudflare Radar', icon: 'chart', label: 'Radar' },
+  ]},
+  { label: 'Publishing', items: [
     { key: 'Chapters', icon: 'book', label: 'Chapter Manager' },
     { key: 'Pages', icon: 'layers', label: 'Page Editor' },
     { key: 'Card Thumbnails', icon: 'image', label: 'Card Thumbnails' },
