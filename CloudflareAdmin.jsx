@@ -73,7 +73,7 @@ export default function CloudflareAdmin({ section = 'Cloudflare Account' }) {
   }, []);
 
   useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);
-  useEffect(() => { request(view); }, [view, request]);
+  useEffect(() => { if (view !== 'analytics') request(view); }, [view, request]);
 
   const saveDashboard = async event => {
     event.preventDefault();
