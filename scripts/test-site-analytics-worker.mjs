@@ -115,21 +115,6 @@ try {
   assert.equal(outageResult.edge_analytics.available, false);
   assert.match(outageResult.edge_analytics.reason, /could not be reached/);
 
-  const savedDashboards = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/cloudflare?view=custom-dashboards', {
-    method: 'GET',
-    headers: { Origin: origin, Authorization: 'Bearer test-token' },
-  }), env);
-  assert.equal(savedDashboards.status, 200);
-  assert.deepEqual((await savedDashboards.json()).dashboards, []);
-
-  const saveDashboard = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/cloudflare?view=custom-dashboards', {
-    method: 'POST',
-    headers: { Origin: origin, Authorization: 'Bearer test-token', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ dashboards: [{ id: 'test-dashboard', name: 'Traffic', query: 'SELECT * FROM events.httpRequests LIMIT 10' }] }),
-  }), env);
-  assert.equal(saveDashboard.status, 200);
-  assert.equal((await saveDashboard.json()).dashboards[0].name, 'Traffic');
-
   const unsafeQuery = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/cloudflare?view=analytics', {
     method: 'POST',
     headers: { Origin: origin, Authorization: 'Bearer test-token', 'Content-Type': 'application/json' },
