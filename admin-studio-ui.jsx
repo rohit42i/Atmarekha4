@@ -147,7 +147,7 @@ export function AdminModal({ open, onClose, title, description, children, footer
 
 export function AdminSidebar({ groups, activeKey, mobileOpen, collapsed = false, onClose, onSelect, email, reportCount = 0, connectionState = 'Operational', connectionError = false }) {
   return (
-    <aside id="ar-admin-sidebar" className={'ar-admin-sidebar' + (mobileOpen ? ' is-open' : '') + (collapsed ? ' is-collapsed' : '')} aria-label="Admin navigation" tabIndex={-1}>
+    <aside id="ar-admin-sidebar" className={'ar-admin-sidebar sidebar' + (mobileOpen ? ' is-open' : '') + (collapsed ? ' is-collapsed' : '')} aria-label="Admin navigation" tabIndex={-1}>
       <div className="ar-admin-sidebar-content sidebar-content js-simplebar">
         <a className="ar-admin-brand sidebar-brand" href="#admin-dashboard" onClick={event => { event.preventDefault(); onSelect({ key: 'Overview' }); }}>
           <div className="ar-admin-brand-mark">AR</div><div><strong>Atma Rekha</strong><span>Admin workspace</span></div>
