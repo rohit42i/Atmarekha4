@@ -48,3 +48,22 @@ The production build workflow runs this test before the existing static regressi
 ## Cloudflare edge analytics
 
 The optional edge comparison uses Cloudflare's Zone Analytics GraphQL API. Configure the Worker secret `CLOUDFLARE_API_TOKEN` with only Zone > Analytics > Read permission, scoped to the Atma Rekha zone. The zone ID is a non-secret Wrangler variable. The API returns daily request totals and daily unique-IP estimates. The sum of daily unique IPs is not a deduplicated 30/90-day visitor total: the same IP can appear on multiple days. Cloudflare's edge metrics are not verified people and should remain separate from first-party unique browsers.
+
+
+## Admin Cloudflare account workspace
+
+The admin workspace exposes account overview, Account Analytics SQL, Audit Logs, Worker inventory, Logs Explorer dataset inventory, Observability issue summaries, Intel domain lookups, Radar annotations, and saved custom Analytics Engine queries. These requests go through the existing analytics Worker at `/v1/admin/cloudflare`, which verifies the caller's Supabase admin session before forwarding requests. The Cloudflare API token is never sent to the browser.
+
+Configure the Worker secret `CLOUDFLARE_API_TOKEN` with the minimum read permissions required by the views you enable, scoped to the Atma Rekha account where possible:
+- Account settings / account details read for Account Overview.
+- Account Analytics read for Analytics Engine SQL.
+- Audit Logs read for Audit Logs.
+- Workers Scripts read for Worker inventory.
+- Logs read for Logs Explorer.
+- Observability read for issue summaries.
+- Intel read for domain intelligence.
+- User Details read for Radar endpoints.
+
+The current custom dashboard feature stores named, read-only SQL queries in a dedicated Supabase table protected by admin-only row-level security. It does not create Cloudflare Dashboard product objects. Logs and Observability are read-only in this implementation; the API does not expose mutation controls for those views. Account-level pages return the Cloudflare API's permission error instead of showing fabricated data when a scope is missing.
+
+Set `CLOUDFLARE_ACCOUNT_ID` in `analytics-worker/wrangler.jsonc` (non-secret). Keep `CLOUDFLARE_API_TOKEN` as a Worker secret only. Never add the token to Vite environment variables, source code, or client-side storage.
