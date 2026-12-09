@@ -1636,9 +1636,6 @@ const CLOUDFLARE_DASHBOARDS_KEY = 'admin/cloudflare-dashboards.json';
 
 async function handleCloudflareAdmin(request, env) {
   if (!(await verifyAdmin(request, env))) return text(request, 'Admin authorization required.', 403);
-  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) {
-    return json(request, { available: false, error: 'Cloudflare account integration is not configured. Add CLOUDFLARE_API_TOKEN as a Worker secret with the requested account-level read permissions and set CLOUDFLARE_ACCOUNT_ID.' }, 503);
-  }
   const url = new URL(request.url);
   const view = String(url.searchParams.get('view') || 'account');
   if (!CLOUDFLARE_ADMIN_VIEWS.has(view) && view !== 'custom-dashboards') return text(request, 'Unknown Cloudflare admin view.', 400);
@@ -1662,7 +1659,10 @@ async function handleCloudflareAdmin(request, env) {
     await writeJson(env, CLOUDFLARE_DASHBOARDS_KEY, { version: 1, dashboards: clean });
     return json(request, { available: true, dashboards: clean }, 200, { 'Cache-Control': 'private, no-store' });
   }
-  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) {\n    return json(request, { available: false, error: 'Cloudflare account integration is not configured. Add CLOUDFLARE_API_TOKEN as a Worker secret with the requested account-level read permissions and set CLOUDFLARE_ACCOUNT_ID.' }, 503);\n  }\n  const account = String(env.CLOUDFLARE_ACCOUNT_ID);
+  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) {
+    return json(request, { available: false, error: 'Cloudflare account integration is not configured. Add CLOUDFLARE_API_TOKEN as a Worker secret with the requested account-level read permissions and set CLOUDFLARE_ACCOUNT_ID.' }, 503);
+  }
+  const account = String(env.CLOUDFLARE_ACCOUNT_ID);
   const query = new URLSearchParams(url.searchParams);
   query.delete('view');
   const allowed = {
@@ -1727,7 +1727,8 @@ export default {
       if (request.method === 'GET' && url.pathname === '/v1/views') return await handlePublicViews(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/admin/analytics') return await handleAdminAnalytics(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/admin/site-analytics') return await handleAdminSiteAnalytics(request, env);
-      if (request.method === 'GET' && url.pathname === '/v1/admin/reader-analytics') return await handleAdminReaderAnalytics(request, env);\n      if (url.pathname === '/v1/admin/cloudflare') return await handleCloudflareAdmin(request, env);
+      if (request.method === 'GET' && url.pathname === '/v1/admin/reader-analytics') return await handleAdminReaderAnalytics(request, env);
+      if (url.pathname === '/v1/admin/cloudflare') return await handleCloudflareAdmin(request, env);
       return text(request, 'Not found.', 404);
     } catch (error) {
       return text(request, `Analytics worker error: ${error?.message || 'unknown error'}`, 500);
