@@ -61,7 +61,9 @@ export default function CloudflareAdmin({ section = 'Cloudflare Account' }) {
     }
   }, []);
 
-  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);
+  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);
+  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);
+  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);
   useEffect(() => { request(view); }, [view, request]);
 
   const saveDashboards = async next => {
