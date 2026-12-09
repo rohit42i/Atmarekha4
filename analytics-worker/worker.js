@@ -1648,7 +1648,7 @@ async function handleCloudflareAdmin(request, env) {
     analytics: { method: 'POST', path: '/analytics/sql' },
     'audit-logs': { method: 'GET', path: `/accounts/${account}/audit_logs` },
     workers: { method: 'GET', path: `/accounts/${account}/workers/scripts` },
-    logs: { method: 'GET', path: `/accounts/${account}/logs/list` },
+    logs: { method: 'GET', path: `/accounts/${account}/logs/explorer/datasets/available` },
     observability: { method: 'GET', path: `/accounts/${account}/workers/observability/issues/summary` },
     intel: { method: 'GET', path: `/accounts/${account}/intel/domain` },
     radar: { method: 'GET', path: '/radar/annotations' },
