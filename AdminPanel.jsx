@@ -1354,7 +1354,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
       <div className="main ar-admin-main">
         <header className="ar-admin-topbar navbar navbar-expand navbar-light navbar-bg">
           <div className="ar-admin-topbar-left">
-            <button type="button" className="ar-admin-menu-button" onClick={toggleAdminSidebar} aria-label={mobileSidebarOpen || sidebarCollapsed ? 'Expand navigation' : 'Open navigation'} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen}>
+            <button type="button" className="ar-admin-menu-button" onClick={toggleAdminSidebar} aria-label={mobileSidebarOpen ? 'Close navigation' : 'Open navigation'} aria-controls="ar-admin-sidebar" aria-expanded={mobileSidebarOpen || sidebarCollapsed}>
               <AdminIcon name="menu" size={19}/>
             </button>
             <div className="ar-admin-page-context"><span>ATMA REKHA</span><strong>{navLabel(tab)}</strong></div>
