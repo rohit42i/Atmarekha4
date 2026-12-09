@@ -31,6 +31,14 @@ globalThis.fetch = async (url, options = {}) => {
   const value = String(url);
   if (value.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'admin-user-id' }), { status: 200 });
   if (value.includes('/rest/v1/admins?')) return new Response(JSON.stringify([{ user_id: 'admin-user-id' }]), { status: 200 });
+  if (value.includes('/analytics/sql')) {
+    assert.equal(options.headers?.Authorization, 'Bearer test-cloudflare-token');
+    const request = JSON.parse(options.body);
+    assert.equal(request.scope.accountTag, 'test-account');
+    assert.ok(request.time_range.start);
+    assert.match(request.query, /^SELECT\\b/i);
+    return new Response(JSON.stringify({ data: [{ requests: 100 }], rows: 1 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   if (value.includes('/graphql')) {
     assert.equal(options.headers?.Authorization, 'Bearer test-cloudflare-token');
     const request = JSON.parse(options.body);
@@ -121,6 +129,14 @@ try {
     body: JSON.stringify({ sql: 'DELETE FROM events.httpRequests' }),
   }), { ...env, CLOUDFLARE_API_TOKEN: 'test-cloudflare-token', CLOUDFLARE_ACCOUNT_ID: 'test-account' });
   assert.equal(unsafeQuery.status, 400);
+
+  const accountAnalytics = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/cloudflare?view=analytics', {
+    method: 'POST',
+    headers: { Origin: origin, Authorization: 'Bearer test-token', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: 'SELECT * FROM events.httpRequests LIMIT 10' }),
+  }), { ...env, CLOUDFLARE_API_TOKEN: 'test-cloudflare-token', CLOUDFLARE_ACCOUNT_ID: 'test-account' });
+  assert.equal(accountAnalytics.status, 200);
+  assert.equal((await accountAnalytics.json()).result.rows, 1);
 
   const invalid = await analyticsWorker.fetch(new Request('https://analytics.test/v1/site-pageview', {
     method: 'POST',
