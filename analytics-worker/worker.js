@@ -1632,33 +1632,11 @@ async function buildReaderJourneyAnalytics(env, days) {
 
 
 const CLOUDFLARE_ADMIN_VIEWS = new Set(['account', 'analytics', 'audit-logs', 'workers', 'logs', 'observability', 'intel', 'radar']);
-const CLOUDFLARE_DASHBOARDS_KEY = 'admin/cloudflare-dashboards.json';
-
 async function handleCloudflareAdmin(request, env) {
   if (!(await verifyAdmin(request, env))) return text(request, 'Admin authorization required.', 403);
   const url = new URL(request.url);
   const view = String(url.searchParams.get('view') || 'account');
-  if (!CLOUDFLARE_ADMIN_VIEWS.has(view) && view !== 'custom-dashboards') return text(request, 'Unknown Cloudflare admin view.', 400);
-  if (view === 'custom-dashboards') {
-    if (request.method === 'GET') {
-      const saved = await readJson(env, CLOUDFLARE_DASHBOARDS_KEY, { version: 1, dashboards: [] });
-      return json(request, { available: true, ...saved }, 200, { 'Cache-Control': 'private, no-store' });
-    }
-    if (request.method !== 'POST') return text(request, 'Method not allowed.', 405);
-    let body;
-    try { body = await request.json(); } catch { return text(request, 'Invalid JSON body.', 400); }
-    const dashboards = Array.isArray(body?.dashboards) ? body.dashboards : null;
-    if (!dashboards || dashboards.length > 20) return text(request, 'Provide up to 20 dashboards.', 400);
-    const clean = dashboards.map(item => ({
-      id: String(item?.id || crypto.randomUUID()).slice(0, 80),
-      name: String(item?.name || '').trim().slice(0, 80),
-      query: String(item?.query || '').trim().slice(0, 4000),
-      updated_at: new Date().toISOString(),
-    }));
-    if (clean.some(item => !item.name || !item.query)) return text(request, 'Every dashboard needs a name and SQL query.', 400);
-    await writeJson(env, CLOUDFLARE_DASHBOARDS_KEY, { version: 1, dashboards: clean });
-    return json(request, { available: true, dashboards: clean }, 200, { 'Cache-Control': 'private, no-store' });
-  }
+  if (!CLOUDFLARE_ADMIN_VIEWS.has(view)) return text(request, 'Unknown Cloudflare admin view.', 400);
   if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) {
     return json(request, { available: false, error: 'Cloudflare account integration is not configured. Add CLOUDFLARE_API_TOKEN as a Worker secret with the requested account-level read permissions and set CLOUDFLARE_ACCOUNT_ID.' }, 503);
   }
