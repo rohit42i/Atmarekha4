@@ -50,7 +50,7 @@ export default function CloudflareAdmin() {
     }
   }, [domain]);
 
-  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { request(view); }, [view, request]);
+  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { setView(SECTION_VIEW[section] || 'account'); }, [section]);\n  useEffect(() => { request(view); }, [view, request]);
 
   const saveDashboards = async next => {
     setSaving(true);
