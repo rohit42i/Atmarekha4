@@ -1630,6 +1630,84 @@ async function buildReaderJourneyAnalytics(env, days) {
   };
 }
 
+
+const CLOUDFLARE_ADMIN_VIEWS = new Set(['account', 'analytics', 'audit-logs', 'workers', 'logs', 'observability', 'intel', 'radar']);
+const CLOUDFLARE_DASHBOARDS_KEY = 'admin/cloudflare-dashboards.json';
+
+async function handleCloudflareAdmin(request, env) {
+  if (!(await verifyAdmin(request, env))) return text(request, 'Admin authorization required.', 403);
+  if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) {
+    return json(request, { available: false, error: 'Cloudflare account integration is not configured. Add CLOUDFLARE_API_TOKEN as a Worker secret with the requested account-level read permissions and set CLOUDFLARE_ACCOUNT_ID.' }, 503);
+  }
+  const url = new URL(request.url);
+  const view = String(url.searchParams.get('view') || 'account');
+  if (!CLOUDFLARE_ADMIN_VIEWS.has(view) && view !== 'custom-dashboards') return text(request, 'Unknown Cloudflare admin view.', 400);
+  if (view === 'custom-dashboards') {
+    if (request.method === 'GET') {
+      const saved = await readJson(env, CLOUDFLARE_DASHBOARDS_KEY, { version: 1, dashboards: [] });
+      return json(request, { available: true, ...saved }, 200, { 'Cache-Control': 'private, no-store' });
+    }
+    if (request.method !== 'POST') return text(request, 'Method not allowed.', 405);
+    let body;
+    try { body = await request.json(); } catch { return text(request, 'Invalid JSON body.', 400); }
+    const dashboards = Array.isArray(body?.dashboards) ? body.dashboards : null;
+    if (!dashboards || dashboards.length > 20) return text(request, 'Provide up to 20 dashboards.', 400);
+    const clean = dashboards.map(item => ({
+      id: String(item?.id || crypto.randomUUID()).slice(0, 80),
+      name: String(item?.name || '').trim().slice(0, 80),
+      query: String(item?.query || '').trim().slice(0, 4000),
+      updated_at: new Date().toISOString(),
+    }));
+    if (clean.some(item => !item.name || !item.query)) return text(request, 'Every dashboard needs a name and SQL query.', 400);
+    await writeJson(env, CLOUDFLARE_DASHBOARDS_KEY, { version: 1, dashboards: clean });
+    return json(request, { available: true, dashboards: clean }, 200, { 'Cache-Control': 'private, no-store' });
+  }
+  const account = String(env.CLOUDFLARE_ACCOUNT_ID);
+  const query = new URLSearchParams(url.searchParams);
+  query.delete('view');
+  const allowed = {
+    account: { method: 'GET', path: `/accounts/${account}` },
+    analytics: { method: 'POST', path: `/accounts/${account}/analytics/sql/query` },
+    'audit-logs': { method: 'GET', path: `/accounts/${account}/audit_logs` },
+    workers: { method: 'GET', path: `/accounts/${account}/workers/scripts` },
+    logs: { method: 'GET', path: `/accounts/${account}/logs/list` },
+    observability: { method: 'GET', path: `/accounts/${account}/workers/observability/issues/summary` },
+    intel: { method: 'GET', path: `/accounts/${account}/intel/domain` },
+    radar: { method: 'GET', path: '/radar/annotations' },
+  }[view];
+  if (!allowed) return text(request, 'Unsupported Cloudflare view.', 400);
+  if (view === 'analytics' && request.method !== 'POST') return text(request, 'Analytics queries require POST.', 405);
+  if (view !== 'analytics' && request.method !== 'GET') return text(request, 'Method not allowed.', 405);
+  if (view === 'intel' && !query.has('domain')) return json(request, { available: false, error: 'Enter a domain to look up.' }, 400);
+  const apiUrl = new URL('https://api.cloudflare.com/client/v4' + allowed.path);
+  for (const [key, value] of query.entries()) apiUrl.searchParams.set(key, value);
+  const headers = { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, Accept: 'application/json' };
+  let body;
+  if (view === 'analytics') {
+    let payload;
+    try { payload = await request.json(); } catch { return text(request, 'Invalid analytics query JSON.', 400); }
+    const sql = String(payload?.sql || '').trim();
+    if (!sql || sql.length > 4000 || !/^SELECT\\b/i.test(sql) || /;|\\b(insert|update|delete|drop|alter|create|attach|detach)\\b/i.test(sql)) {
+      return text(request, 'Only a single read-only SELECT query is allowed.', 400);
+    }
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify({ query: sql });
+  }
+  let response;
+  try {
+    response = await fetch(apiUrl, { method: allowed.method, headers, ...(body ? { body } : {}) });
+  } catch {
+    return json(request, { available: false, error: 'Cloudflare API could not be reached.' }, 502);
+  }
+  let payload;
+  try { payload = await response.json(); } catch { return json(request, { available: false, error: 'Cloudflare returned an unreadable response.' }, 502); }
+  if (!response.ok || payload?.success === false) {
+    const message = Array.isArray(payload?.errors) ? payload.errors.map(item => item.message).filter(Boolean).join('; ') : '';
+    return json(request, { available: false, status: response.status, error: (message || 'Cloudflare rejected this request. Check token scopes and account access.').slice(0, 500) }, response.status === 403 ? 403 : 502);
+  }
+  return json(request, { available: true, result: payload.result ?? payload, result_info: payload.result_info ?? null, updated_at: new Date().toISOString() }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
 async function handleAdminReaderAnalytics(request, env) {
   if (!(await verifyAdmin(request, env))) return text(request, 'Admin authorization required.', 403);
   const days = Number(new URL(request.url).searchParams.get('days') || 30);
@@ -1649,7 +1727,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/v1/views') return await handlePublicViews(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/admin/analytics') return await handleAdminAnalytics(request, env);
       if (request.method === 'GET' && url.pathname === '/v1/admin/site-analytics') return await handleAdminSiteAnalytics(request, env);
-      if (request.method === 'GET' && url.pathname === '/v1/admin/reader-analytics') return await handleAdminReaderAnalytics(request, env);
+      if (request.method === 'GET' && url.pathname === '/v1/admin/reader-analytics') return await handleAdminReaderAnalytics(request, env);\n      if (url.pathname === '/v1/admin/cloudflare') return await handleCloudflareAdmin(request, env);
       return text(request, 'Not found.', 404);
     } catch (error) {
       return text(request, `Analytics worker error: ${error?.message || 'unknown error'}`, 500);
