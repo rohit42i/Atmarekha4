@@ -539,3 +539,40 @@ main.admin-page.ar-admin-v3 .ar-admin-drawer-backdrop { display: none !important
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Functional sidebar controls: desktop collapse and mobile off-canvas drawer. */
+main.admin-page.ar-admin-v3 .ar-admin-menu-button {
+  display: inline-flex !important;
+  flex: 0 0 36px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 1060 !important;
+}
+main.admin-page.ar-admin-v3 .ar-admin-mobile-close { display: none !important; }
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-sidebar.sidebar {
+  flex-basis: 76px !important; width: 76px !important; min-width: 76px !important; max-width: 76px !important;
+}
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-brand.sidebar-brand {
+  justify-content: center !important; padding-inline: 8px !important;
+}
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-brand > div:not(.ar-admin-brand-mark),
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-nav-label,
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-nav-text,
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-status-card > div { display: none !important; }
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-nav .sidebar-link {
+  justify-content: center !important; padding-inline: 8px !important;
+}
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-nav-icon { flex-basis: 24px !important; }
+main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-status-card {
+  justify-content: center !important; margin-inline: 8px !important;
+}
+@media (max-width: 991.98px) {
+  main.admin-page.ar-admin-v3 .ar-admin-menu-button { display: inline-flex !important; }
+  main.admin-page.ar-admin-v3 .ar-admin-mobile-close { display: inline-flex !important; }
+  main.admin-page.ar-admin-v3 .wrapper.ar-admin-app.is-sidebar-collapsed .ar-admin-sidebar.sidebar {
+    flex-basis: 0 !important; width: min(280px, 88vw) !important; min-width: 0 !important; max-width: min(280px, 88vw) !important;
+  }
+  main.admin-page.ar-admin-v3 .ar-admin-drawer-backdrop { display: block !important; }
+}
