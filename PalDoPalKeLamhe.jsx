@@ -424,7 +424,11 @@ export default function PalDoPalKeLamhe() {
   const [stats, setStats] = useState({});
   const [ratingChapter, setRatingChapter] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [language, setLanguage] = useState(() => window.localStorage.getItem('pdlpl-language') === 'en' ? 'en' : 'hi');
+  const [language, setLanguage] = useState(() => {
+    const urlLanguage = new URLSearchParams(window.location.search).get('lang');
+    if (urlLanguage === 'en') return 'en';
+    return window.localStorage.getItem('pdlpl-language') === 'en' ? 'en' : 'hi';
+  });
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('chapter');
   const [route, setRoute] = useState(() => window.location.hash.replace(/^#/, ''));
