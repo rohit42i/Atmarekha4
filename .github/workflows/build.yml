@@ -73,7 +73,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://pbukwjokgkqacaphlqzm.supabase.co
           # Supabase publishable key is safe for public frontend use.
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_g0VUtYwOVwHcfRoY3zD9FA_seUEV61E
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Ensure optimized social preview is included in deployment assets
@@ -219,6 +219,9 @@ jobs:
       - name: Verify live site routes, assets, and security headers
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: node scripts/smoke-test-live-site.mjs
+        env:
+          SUPABASE_URL: https://pbukwjokgkqacaphlqzm.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_g0VUtYwOVwHcfRoY3zD9FA_seUEV61E
 
   deploy-atma-media-worker:
     name: Deploy Atma media Worker (independent hotfix path)
