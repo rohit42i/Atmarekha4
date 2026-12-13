@@ -9,6 +9,7 @@ cae2905c62a63f9fff0a7a85af362e0468515ec4:public/admin-push-test.html:generic-api
 # Public Supabase publishable key in Wrangler config; this is intentionally client-visible, not a secret.
 b3d64f767467009805ffe0638458705e8804443e:analytics-worker/wrangler.jsonc:generic-api-key:14
 7d93effa7e4cb9abd75a23cf4b8060b73153cbe3:analytics-worker/wrangler.jsonc:generic-api-key:14
-
-# Supabase publishable/anon frontend key duplicated in the temporary smoke-test commit; public client key, not a secret.
 b2d29be2b6e881b442e6c0a53093384b47ad6a8b:.github/workflows/build.yml:generic-api-key:224
+
+# Historical false positive: public Supabase publishable key from the temporary live-smoke workflow commit.
+d799c2bc0b8c342b688d22e557aa47848c984237:.github/workflows/build.yml:generic-api-key:224
