@@ -8,3 +8,4 @@ caa135cd54d22309afe3e406092a83ebc0cd7d58:.github/workflows/build.yml:generic-api
 cae2905c62a63f9fff0a7a85af362e0468515ec4:public/admin-push-test.html:generic-api-key:37
 # Public Supabase publishable key in Wrangler config; this is intentionally client-visible, not a secret.
 b3d64f767467009805ffe0638458705e8804443e:analytics-worker/wrangler.jsonc:generic-api-key:14
+7d93effa7e4cb9abd75a23cf4b8060b73153cbe3:analytics-worker/wrangler.jsonc:generic-api-key:14
