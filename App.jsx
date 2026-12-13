@@ -281,6 +281,9 @@ function getReaderAnalyticsContext() {
   const deviceType = width > 0 && width <= 767
     ? 'mobile'
     : (width <= 1024 || coarsePointer ? 'tablet' : 'desktop');
+  const trackingAllowed = typeof navigator === 'undefined' ||
+    (navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true);
+  if (!trackingAllowed) return { deviceType, entrySource: 'unknown', trackingAllowed: false };
 
   let entrySource = 'unknown';
   try {
@@ -312,7 +315,7 @@ function getReaderAnalyticsContext() {
     entrySource = 'unknown';
   }
 
-  return { deviceType, entrySource };
+  return { deviceType, entrySource, trackingAllowed: true };
 }
 
 function Reader({ chapterId, onBack, chapters }) {
@@ -331,6 +334,7 @@ function Reader({ chapterId, onBack, chapters }) {
     if (!sessionId) return undefined;
     readerVisitIdRef.current = sessionId;
     const readerContext = getReaderAnalyticsContext();
+    if (!readerContext.trackingAllowed) return undefined;
     const meta = {
       sessionId,
       ...readerContext,

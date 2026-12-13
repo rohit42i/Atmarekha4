@@ -48,3 +48,8 @@ The production build workflow runs this test before the existing static regressi
 ## Cloudflare edge analytics
 
 The optional edge comparison uses Cloudflare's Zone Analytics GraphQL API. Configure the Worker secret `CLOUDFLARE_API_TOKEN` with only Zone > Analytics > Read permission, scoped to the Atma Rekha zone. The zone ID is a non-secret Wrangler variable. The API returns daily request totals and daily unique-IP estimates. The sum of daily unique IPs is not a deduplicated 30/90-day visitor total: the same IP can appear on multiple days. Cloudflare's edge metrics are not verified people and should remain separate from first-party unique browsers.
+
+
+## Privacy signals
+
+The browser tracker skips site analytics when Do Not Track or Global Privacy Control is enabled. The client reader-analytics helpers also skip chapter views, reader-journey events and share-count writes for those browsers. The Worker independently skips `/v1/view`, `/v1/reader-event` and `/v1/site-pageview` requests carrying `DNT: 1` or `Sec-GPC: 1`. These signals are a general privacy opt-out and do not replace the separate under-18 compliance work required before Section 9 of the DPDP Act commences.
