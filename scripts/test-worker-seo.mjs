@@ -5,6 +5,10 @@ const previousFetch = globalThis.fetch;
 const previousCaches = globalThis.caches;
 const chapterLookupRequests = [];
 const cacheStore = new Map();
+const pdlplRows = [
+  { id: "11111111-1111-4111-8111-111111111111", chapter_number: 1, title: "The First Day", description: "A school-life story begins.", cover_path: "covers/chapters/first-day.webp", language: "hi", status: "Published", release_date: "2026-12-01T00:00:00Z" },
+  { id: "22222222-2222-4222-8222-222222222222", chapter_number: 2, title: "Unreleased PDPKL chapter", language: "hi", status: "draft" },
+];
 const chapterRows = [
   { id: "chapter-hi-1", chapter_number: 1, title: "The Forgotten Dream", language: "hi", status: "Published", cover_url: "https://www.atmarekha.in/ishani.png", release_date: "2026-09-14T00:00:00Z" },
   { id: "chapter-en-1", chapter_number: 1, title: "The Forgotten Dream", language: "en", status: "Published", cover_url: "https://tiny-pond-c959.rohitbaswaraj.workers.dev/storage/v1/object/public/covers/chapters/private-cover.png", release_date: "2026-09-14T00:00:00Z" },
@@ -26,8 +30,10 @@ globalThis.caches = {
   },
 };
 globalThis.fetch = async request => {
-  chapterLookupRequests.push(new URL(request.url || request));
-  return new Response(JSON.stringify(chapterRows), {
+  const endpoint = new URL(request.url || request);
+  chapterLookupRequests.push(endpoint);
+  const rows = endpoint.pathname.endsWith('/pal_do_pal_ke_lamhe_chapters') ? pdlplRows : chapterRows;
+  return new Response(JSON.stringify(rows), {
     status: 200,
     headers: { "Content-Type": "application/json" },
   });
@@ -182,6 +188,18 @@ try {
   const chapterEnglish = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1?lang=en"), env);
   const chapterEnglishHtml = await chapterEnglish.text();
   assert.match(chapterEnglishHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/chapter\/1\?lang=en"/);
+
+  const pdlplPath = '/pal-do-pal-ke-lamhe/chapter/the-first-day-11111111-1111-4111-8111-111111111111';
+  const pdlplResponse = await worker.fetch(new Request('https://www.atmarekha.in' + pdlplPath), env);
+  const pdlplHtml = await pdlplResponse.text();
+  assert.equal(pdlplResponse.status, 200);
+  assert.match(pdlplHtml, /<title>Pal Do Pal Ke Lamhe \\| The First Day<\\/title>/);
+  assert.ok(pdlplHtml.includes('rel="canonical" href="https://www.atmarekha.in' + pdlplPath + '"'));
+  assert.ok(pdlplHtml.includes('content="A school-life story begins."'));
+  assert.ok(pdlplHtml.includes('"@type":"ComicIssue"'));
+  assert.ok(pdlplHtml.includes('"isAccessibleForFree":true'));
+  assert.ok(sitemapXml.includes('<loc>https://www.atmarekha.in' + pdlplPath + '</loc>'), 'Sitemap must include published PDPKL chapter URLs.');
+  assert.ok(!sitemapXml.includes('Unreleased PDPKL chapter'), 'Draft PDPKL chapters must not be included in the sitemap.');
 
   const largeChapterRows = Array.from({ length: 501 }, (_, index) => ({
     id: "pagination-" + (index + 1),
