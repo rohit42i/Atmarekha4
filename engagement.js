@@ -2,6 +2,11 @@ import { supabase } from './supabase';
 
 const VIEWER_KEY_STORAGE = 'atma-rekha-viewer-key-v1';
 const ANALYTICS_WORKER_URL = 'https://atma-rekha-analytics.rohitbaswaraj.workers.dev';
+function shouldTrackAnalytics() {
+  if (typeof navigator === 'undefined') return true;
+  return navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true;
+}
+
 
 async function analyticsRequest(path, options = {}) {
   const controller = new AbortController();
@@ -75,6 +80,7 @@ export function createReaderJourneySessionId() {
 }
 
 export async function recordReaderJourneyEvent(event) {
+  if (!shouldTrackAnalytics()) return { recorded: false, skipped: true, reason: 'privacy_signal' };
   if (!event?.chapterId || !event?.sessionId || !event?.eventType) {
     throw new Error('Reader journey event is missing its session details.');
   }
@@ -85,6 +91,7 @@ export async function recordReaderJourneyEvent(event) {
 }
 
 export function sendReaderJourneyExitBeacon(event) {
+  if (!shouldTrackAnalytics()) return false;
   if (!event?.chapterId || !event?.sessionId) return false;
   const body = JSON.stringify({
     ...event,
@@ -361,6 +368,7 @@ export async function deleteComment(commentId) {
 }
 
 export async function recordChapterShare(chapterId) {
+  if (!shouldTrackAnalytics()) return { recorded: false, skipped: true, reason: 'privacy_signal' };
   if (!chapterId) throw new Error('Chapter ID is required.');
   const { error } = await supabase.from('chapter_shares').insert({
     chapter_id: chapterId,
@@ -371,6 +379,7 @@ export async function recordChapterShare(chapterId) {
 }
 
 export async function recordChapterView(chapterId, visitId = createReaderJourneySessionId()) {
+  if (!shouldTrackAnalytics()) return { recorded: false, pageview: false, readerDay: false, skipped: true, reason: 'privacy_signal' };
   if (!chapterId) throw new Error('Chapter ID is required.');
   const viewerKey = getViewerKey();
   try {
