@@ -5,6 +5,21 @@ import { getPdlplMediaUrl } from './pdlplR2';
 export const PDLPL_CHAPTERS = 'pal_do_pal_ke_lamhe_chapters';
 export const PDLPL_PAGES = 'pal_do_pal_ke_lamhe_chapter_pages';
 export const PDLPL_ROUTE = 'pal-do-pal-ke-lamhe';
+const slugifyPdlpl = value => String(value || '').toLowerCase().trim()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+
+export function pdlplChapterPath(chapter) {
+  if (!chapter?.id) return '/' + PDLPL_ROUTE;
+  const slug = slugifyPdlpl(chapter.title) || 'chapter';
+  const path = '/' + PDLPL_ROUTE + '/chapter/' + slug + '-' + encodeURIComponent(String(chapter.id));
+  return String(chapter.language || 'hi').toLowerCase() === 'en' ? path + '?lang=en' : path;
+}
+
+export function pdlplChapterIdFromPath(pathname = '') {
+  const match = String(pathname).match(/^\\/pal-do-pal-ke-lamhe\\/chapter\\/[^/]+-([0-9a-f-]{36})$/i);
+  return match ? match[1] : null;
+}
+
 
 export function published(chapter) {
   return String(chapter?.status || '').trim().toLowerCase() === 'published';
