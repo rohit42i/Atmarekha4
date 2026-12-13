@@ -89,6 +89,9 @@ const required = [
   ['UserAuth.jsx', "dpdp_privacy_consent_version:'2026-12-13'"],
   ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published chapter pages'],
   ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published PDPKL chapter pages'],
+  ['PalDoPalKeLamhe.jsx', 'const openChapter = useCallback(chapter => {'],
+  ['PalDoPalKeLamhe.jsx', 'window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;'],
+  ['TermsOfUseSections.jsx', 'All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read.'],
   ['supabase/functions/create-razorpay-subscription/index.ts', 'Paid memberships are no longer offered. All published chapters are free to read.'],
   ['supabase/functions/dpdp-data-rights/index.ts', 'Use the password and email verification flow in Privacy Center to request account deletion.'],
   ['ProfileV2.jsx', 'Your profile details were saved, but the email change failed:'],
@@ -222,6 +225,16 @@ const forbidden = [
   ['public/robots.txt', 'Disallow: /group-chat'],
   ['public/robots.txt', 'Disallow: /community'],
   ['InfoPage.jsx', 'Website & Print (Working)'],
+  ['App.jsx', 'canReadAtmaChapter(found)'],
+  ['App.jsx', 'atma:open-chapter-access'],
+  ['PalDoPalKeLamhe.jsx', 'getPdlplMemberAccess'],
+  ['PalDoPalKeLamhe.jsx', 'members-only from Chapter 1 onward'],
+  ['PalDoPalKeLamhe.jsx', 'PDPKL_FREE_CHAPTER_LIMIT'],
+  ['ChapterAccessGuard.jsx', 'MEMBERS ONLY'],
+  ['public/llms.txt', 'Audience guidance: 15+'],
+  ['public/llms.txt', 'later chapter access may require membership'],
+  ['public/llms-full.txt', 'Audience guidance: 15+'],
+  ['public/llms-full.txt', 'later chapters may require a membership'],
 ];
 
 let failed = false;
