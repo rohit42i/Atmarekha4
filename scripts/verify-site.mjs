@@ -103,6 +103,8 @@ const required = [
   ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published PDPKL chapter pages'],
   ['PalDoPalKeLamhe.jsx', 'const openChapter = useCallback(chapter => {'],
   ['PalDoPalKeLamhe.jsx', 'pdlplChapterPath(chapter)'],
+  ['PalDoPalKeLamhe.jsx', 'href={pdlplChapterPath(chapter)}'],
+
   ['PalDoPalKeLamhe.jsx', "window.history.pushState({}, '', pdlplChapterPath(chapter))"],
   ['routes.js', "export function isPdlplChapterPath(pathname = '')"],
   ['worker.js', 'async function loadPublishedPdlplChapters(env)'],
