@@ -4,7 +4,6 @@ import {
   buildPdlplChapterPages,
   buildPdlplChapters,
   buildPdlplPageCounts,
-  getPdlplMemberAccess,
   PDLPL_ROUTE,
   published,
 } from './palDoPalKeLamhe';
@@ -25,83 +24,21 @@ function formatLabel(chapter) {
   return chapter?.chapterNumber ? `Chapter ${chapter.chapterNumber}` : 'Special';
 }
 
-const PDPKL_MEMBERSHIP_CONTEXT_KEY = 'pdlpl-membership-context';
-
-function openPdlplMembership(chapter) {
-  try {
-    window.sessionStorage.setItem(PDPKL_MEMBERSHIP_CONTEXT_KEY, JSON.stringify({
-      source: 'pdpkl',
-      chapterNumber: chapter?.chapterNumber ?? null,
-      title: chapter?.title || '',
-    }));
-  } catch {}
-  window.location.hash = 'membership';
-}
-
-function LockedModal({ chapter, onClose, user, planId }) {
-  const hasUser = Boolean(user);
-  const isAtmaOnlyPlan = String(planId || '').trim().toLowerCase() === 'mini_member';
-  const title = isAtmaOnlyPlan
-    ? 'Upgrade to unlock this chapter.'
-    : hasUser
-      ? 'Unlock this chapter with membership.'
-      : 'PDPKL is for members.';
-  const copy = isAtmaOnlyPlan
-    ? 'Your current ₹19 Supporter plan is for Atma Rekha only. Upgrade to ₹29/month Premium Supporter or ₹299/year Super Supporter to access all of Pal Do Pal Ke Lamhe from Chapter 1 onward.'
-    : hasUser
-      ? 'All of Pal Do Pal Ke Lamhe is members-only from Chapter 1 onward. Choose ₹29/month Premium Supporter or ₹299/year Super Supporter to access the story.'
-      : 'All of Pal Do Pal Ke Lamhe is members-only from Chapter 1 onward. Sign in, then choose ₹29/month Premium Supporter or ₹299/year Super Supporter to access the story.';
-  const cta = isAtmaOnlyPlan ? 'Upgrade membership' : hasUser ? 'Choose membership' : 'Sign in & choose membership';
-
-  return (
-    <div className="chapter-access-overlay" role="dialog" aria-modal="true" aria-label="PDPKL membership required">
-      <button className="chapter-access-backdrop" aria-label="Close" onClick={onClose} />
-      <section className="chapter-access-modal">
-        <button className="chapter-access-close" type="button" onClick={onClose} aria-label="Close">×</button>
-        <div className="chapter-access-icon" aria-hidden="true">🦚</div>
-        <p className="chapter-access-eyebrow">PAL DO PAL KE LAMHE · CHAPTER {chapter?.chapterNumber || 1}</p>
-        <h2>{isAtmaOnlyPlan ? 'Your membership does not include PDPKL.' : title}</h2>
-        <p className="chapter-access-copy">{copy}</p>
-        <div className="chapter-access-perks">
-          <span>✦ Chapter 1 onward · Members only</span>
-          <span>✦ ₹29 Premium Supporter</span>
-          <span>✦ ₹299/year Super Supporter</span>
-        </div>
-        <button className="chapter-access-cta" type="button" onClick={() => openPdlplMembership(chapter)}>{cta} <span>→</span></button>
-        <button className="chapter-access-secondary" type="button" onClick={onClose}>Maybe later</button>
-        <p className="chapter-access-note">₹19 Supporter does not include Pal Do Pal Ke Lamhe.</p>
-      </section>
-    </div>
-  );
-}
-
-const PDPKL_FREE_CHAPTER_LIMIT = 0;
-
-function isPdlplChapterLocked(chapter, member, admin) {
-  if (!chapter || member || admin) return false;
-  const raw = chapter.chapterNumber;
-  if (raw === null || raw === undefined || raw === '') return false;
-  const number = Number(raw);
-  return Number.isFinite(number) && number > PDPKL_FREE_CHAPTER_LIMIT;
-}
-
-function PdlplChapterRow({ chapter, member, admin, onOpen, pageCount, stats, onRating, onComments }) {
+function PdlplChapterRow({ chapter, onOpen, pageCount, stats, onRating, onComments }) {
   const item = stats?.[chapter.id] || { rating: { average: 0, count: 0 }, views: 0, comments: 0 };
-  const locked = isPdlplChapterLocked(chapter, member, admin);
 
-  return <article className={`chapter-row${locked ? ' chapter-row-locked' : ''}`} data-chapter-id={String(chapter.id)} data-engagement-source="pdlpl">
+  return <article className="chapter-row" data-chapter-id={String(chapter.id)} data-engagement-source="pdlpl">
     <a className="chapter-row-main" href={`#${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`} onClick={event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       onOpen(chapter);
-    }} aria-label={locked ? `${formatLabel(chapter)} — members only` : `Read ${formatLabel(chapter)}`}>
+    }} aria-label={`Read ${formatLabel(chapter)}`}>
       <div className="chapter-row-cover" aria-hidden="true">
         {chapter.cover ? <img src={chapter.cover} alt="" loading="lazy" decoding="async" /> : <span>PDPKL</span>}
-        {locked && <span className="chapter-row-cover-lock">🔒</span>}
       </div>
       <div className="chapter-row-title">
         <span>{formatLabel(chapter)}</span>
-        <h2>{chapter.title || 'Untitled chapter'}{locked && <span className="chapter-lock-badge"><span className="chapter-lock-badge-icon" aria-hidden="true">🔒</span><span>Members</span></span>}</h2>
+        <h2>{chapter.title || 'Untitled chapter'}</h2>
       </div>
       <div className="chapter-row-meta">
         <span>{item.rating.count ? `${item.rating.average.toFixed(1)}/10` : '—'} <b>★</b></span>
@@ -124,7 +61,7 @@ function PdlplChapterRow({ chapter, member, admin, onOpen, pageCount, stats, onR
     </div>
   </article>;
 }
-function ChapterList({ chapters, member, admin, pageCounts, stats, onOpen, onBack, onRating, language, onLanguageChange, query, onQueryChange, sort, onSortChange }) { return <main className="site-shell chapter-list-page pdlpl-page-list">
+function ChapterList({ chapters, pageCounts, stats, onOpen, onBack, onRating, language, onLanguageChange, query, onQueryChange, sort, onSortChange }) { return <main className="site-shell chapter-list-page pdlpl-page-list">
     <header className="subpage-header"><button className="back-button" type="button" onClick={onBack} aria-label="Back to home">←</button><div><p className="header-kicker">PAL DO PAL KE LAMHE</p><h1>Chapter List</h1></div></header>
     <section className="chapter-list-section">
       <div className="chapter-discovery">
@@ -138,7 +75,7 @@ function ChapterList({ chapters, member, admin, pageCounts, stats, onOpen, onBac
           <select value={language} onChange={event => onLanguageChange(event.target.value)} aria-label="Language"><option value="en">English</option><option value="hi">Hindi</option></select>
         </label>
         <label className="chapter-sort"><span>Sort</span><select value={sort} onChange={event => onSortChange(event.target.value)} aria-label="Sort chapters"><option value="chapter">Chapter</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="rating">Top rated</option></select></label></div>
-      {chapters.length ? <><div className="chapter-list">{chapters.map(chapter => <PdlplChapterRow key={chapter.id} chapter={chapter} member={member} admin={admin} onOpen={onOpen} pageCount={pageCounts[chapter.id] || 0} stats={stats} onRating={onRating} />)}</div><div className="chapter-discovery-end" role="status" aria-label="End of chapter list">You’ve reached the end.</div></> : <div className="empty-state" role="status" aria-live="polite"><span className="empty-state-mark" aria-hidden="true">—</span><h3>No chapters found</h3><p>Try another search, language, or sort option.</p></div>}
+      {chapters.length ? <><div className="chapter-list">{chapters.map(chapter => <PdlplChapterRow key={chapter.id} chapter={chapter} onOpen={onOpen} pageCount={pageCounts[chapter.id] || 0} stats={stats} onRating={onRating} />)}</div><div className="chapter-discovery-end" role="status" aria-label="End of chapter list">You’ve reached the end.</div></> : <div className="empty-state" role="status" aria-live="polite"><span className="empty-state-mark" aria-hidden="true">—</span><h3>No chapters found</h3><p>Try another search, language, or sort option.</p></div>}
     </section>
     <Footer />
   </main>;
@@ -215,12 +152,6 @@ function Reader({ chapter, chapters, onBack, onOpenChapter }) {
       setLoading(true);
       setError('');
       try {
-        const access = await getPdlplMemberAccess();
-        if (!access.member && !access.admin) {
-          if (active) onBack();
-          return;
-        }
-
         const livePages = await buildPdlplChapterPages(chapter.id);
         if (!active) return;
         if (!livePages.length) throw new Error('This chapter has no readable pages yet.');
@@ -493,14 +424,9 @@ export default function PalDoPalKeLamhe() {
   const [stats, setStats] = useState({});
   const [ratingChapter, setRatingChapter] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [member, setMember] = useState(false);
-  const [admin, setAdmin] = useState(false);
-  const [memberUser, setMemberUser] = useState(null);
-  const [memberPlanId, setMemberPlanId] = useState(null);
   const [language, setLanguage] = useState(() => window.localStorage.getItem('pdlpl-language') === 'en' ? 'en' : 'hi');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('chapter');
-  const [lockChapter, setLockChapter] = useState(null);
   const [route, setRoute] = useState(() => window.location.hash.replace(/^#/, ''));
 
   useEffect(() => {
@@ -518,20 +444,6 @@ export default function PalDoPalKeLamhe() {
       const publishedChapters = publishedRows.filter(chapter => String(chapter.language || 'hi') === language);
 
       setChapters(publishedChapters);
-
-      try {
-        const access = await getPdlplMemberAccess();
-        setMember(access.member);
-        setAdmin(access.admin);
-        setMemberUser(access.user || null);
-        setMemberPlanId(access.planId || null);
-      } catch (accessError) {
-        console.warn('PDPL membership lookup:', accessError);
-        setMember(false);
-        setAdmin(false);
-        setMemberUser(null);
-        setMemberPlanId(null);
-      }
 
       const ids = publishedChapters.map(chapter => chapter.id);
       try {
@@ -569,19 +481,10 @@ export default function PalDoPalKeLamhe() {
     ? chapters.find(item => item.id === currentReaderId) || null
     : null;
 
-  useEffect(() => {
-    if (!loading && currentReaderId && readerChapter && !member && !admin) {
-      setLockChapter(readerChapter);
-    }
-  }, [loading, currentReaderId, readerChapter, member, admin]);
-
   const openChapter = useCallback(chapter => {
-    if (!member && !admin) {
-      setLockChapter(chapter);
-      return;
-    }
+    if (!chapter?.id) return;
     window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
-  }, [member, admin]);
+  }, []);
 
   const closeReader = useCallback(() => {
     window.location.hash = PDLPL_ROUTE;
@@ -603,7 +506,7 @@ export default function PalDoPalKeLamhe() {
     });
   }, [chapters, query, sort, stats]);
 
-  if (currentReaderId && readerChapter && (member || admin)) {
+  if (currentReaderId && readerChapter) {
     return (
       <Reader
         chapter={readerChapter}
@@ -626,8 +529,6 @@ export default function PalDoPalKeLamhe() {
     <>
       <ChapterList
         chapters={visibleChapters}
-        member={member}
-        admin={admin}
         pageCounts={pageCounts}
         stats={stats}
         onOpen={openChapter}
@@ -641,7 +542,6 @@ export default function PalDoPalKeLamhe() {
         onSortChange={setSort}
       />
       {ratingChapter && <PdlplRatingSheet chapter={ratingChapter} summary={stats[ratingChapter.id]?.rating} open onClose={() => setRatingChapter(null)} onChanged={load} />}
-      {lockChapter && <LockedModal chapter={lockChapter} user={memberUser} planId={memberPlanId} onClose={() => setLockChapter(null)} />}
     </>
   );
 }
