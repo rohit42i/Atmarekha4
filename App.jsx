@@ -300,20 +300,7 @@ function Reader({ chapterId, onBack, chapters }) {
   const onTouchStart = event => { setTouchEnd(null); setTouchStart(event.targetTouches[0].clientX); };
   const onTouchMove = event => { setTouchEnd(event.targetTouches[0].clientX); };
   const onTouchEnd = () => { if (touchStart === null || touchEnd === null) return; const distance = touchStart - touchEnd; if (Math.abs(distance) < minSwipeDistance) return; if (distance > 0) setIndex(value => Math.min(value + 1, pages.length - 1)); else setIndex(value => Math.max(value - 1, 0)); setTouchStart(null); setTouchEnd(null); };
-  useEffect(() => { let cancelled = false; progressHydratedRef.current = false; const load = async () => { setLoading(true); setError(''); try { const all = chapters?.length ? chapters : await buildChapters(); const found = all.find(item => String(item.id) === String(chapterId)); if (!found || !published(found)) throw new Error('Chapter not found or not published.'); const readable = await canReadAtmaChapter(found);
-      if (!readable) {
-        window.history.replaceState(null, '', '/#chapters');
-        window.dispatchEvent(new PopStateEvent('popstate'));
-        window.dispatchEvent(new CustomEvent('atma:open-chapter-access', { detail: { chapter: found } }));
-        if (!cancelled) {
-          setChapter(found);
-          setPages([]);
-          setLoading(false);
-        }
-        return;
-      }
-
-      const livePages = await buildChapterPages(found.id);
+  useEffect(() => { let cancelled = false; progressHydratedRef.current = false; const load = async () => { setLoading(true); setError(''); try { const all = chapters?.length ? chapters : await buildChapters(); const found = all.find(item => String(item.id) === String(chapterId)); if (!found || !published(found)) throw new Error('Chapter not found or not published.'); const livePages = await buildChapterPages(found.id);
       if (cancelled) return; let restoredIndex = Number(window.localStorage.getItem(`atma-reading:${found.id}`)); if (!Number.isInteger(restoredIndex) || restoredIndex < 0 || restoredIndex >= livePages.length) restoredIndex = 0; progressHydratedRef.current = true; readerVisitIdRef.current = createReaderJourneySessionId(); setChapter(found); setPages(livePages); setIndex(restoredIndex); setLoading(false); if (restoredIndex === 0) { supabase.auth.getSession().then(async ({ data: sessionData }) => { const userId = sessionData?.session?.user?.id; if (!userId || cancelled) return; const { data: history } = await supabase.from('reading_history').select('chapter_id,page_number').eq('user_id', userId).maybeSingle(); const serverIndex = Number(history?.page_number) - 1; if (!cancelled && String(history?.chapter_id) === String(found.id) && Number.isInteger(serverIndex) && serverIndex >= 0 && serverIndex < livePages.length) { progressHydratedRef.current = false; setIndex(serverIndex); progressHydratedRef.current = true; } }).catch(historyError => console.warn('Reading progress restore skipped:', historyError)); } recordChapterView(found.id, readerVisitIdRef.current).catch(viewError => { console.warn('View tracking skipped:', viewError); }).then(() => { if (cancelled) return; return fetchChapterEngagement(found.id).then(engagement => { if (!cancelled) setStats(engagement); }); }).catch(engagementError => { console.warn('Engagement load skipped:', engagementError); }); } catch (err) { if (!cancelled) setError(err?.message || 'Unable to load this chapter.'); } finally { if (!cancelled) setLoading(false); } }; load(); return () => { cancelled = true; progressHydratedRef.current = false; }; }, [chapterId, chapters]);
   useEffect(() => {
     if (!chapter || !pages.length) return undefined;
