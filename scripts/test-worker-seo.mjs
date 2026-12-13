@@ -193,7 +193,7 @@ try {
   const pdlplResponse = await worker.fetch(new Request('https://www.atmarekha.in' + pdlplPath), env);
   const pdlplHtml = await pdlplResponse.text();
   assert.equal(pdlplResponse.status, 200);
-  assert.match(pdlplHtml, /<title>Pal Do Pal Ke Lamhe \\| The First Day<\\/title>/);
+  assert.ok(pdlplHtml.includes('<title>Pal Do Pal Ke Lamhe | The First Day</title>'));
   assert.ok(pdlplHtml.includes('rel="canonical" href="https://www.atmarekha.in' + pdlplPath + '"'));
   assert.ok(pdlplHtml.includes('content="A school-life story begins."'));
   assert.ok(pdlplHtml.includes('"@type":"ComicIssue"'));
@@ -213,6 +213,9 @@ try {
   cacheStore.clear();
   globalThis.fetch = async request => {
     const endpoint = new URL(request.url || request);
+    if (endpoint.pathname.endsWith('/pal_do_pal_ke_lamhe_chapters')) {
+      return new Response('[]', { status: 200, headers: { "Content-Type": "application/json" } });
+    }
     const offset = Number(endpoint.searchParams.get("offset") || 0);
     const limit = Number(endpoint.searchParams.get("limit") || 500);
     paginationOffsets.push(offset);
