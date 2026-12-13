@@ -95,9 +95,9 @@ try {
   const homeHtml = await home.text();
   assert.equal(home.status, 200);
   assert.ok(homeHtml.includes('<title>Atma Rekha | Fantasy Adventure Comic</title>'), "Homepage HTML title is outdated.");
-  assert.ok(homeHtml.includes('name="description" content="Explore Atma Rekha, a fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery."'), "Homepage description is outdated.");
+  assert.ok(homeHtml.includes('name="description" content="Read Atma Rekha, a fantasy adventure comic about missing memories and mysterious powers. All published chapters are free to read."'), "Homepage description is outdated.");
   assert.ok(homeHtml.includes('property="og:title" content="Atma Rekha | Fantasy Adventure Comic"'), "Homepage Open Graph title is outdated.");
-  assert.ok(homeHtml.includes('property="og:description" content="Explore Atma Rekha, a fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery."'), "Homepage Open Graph description is outdated.");
+  assert.ok(homeHtml.includes('property="og:description" content="Read Atma Rekha, a fantasy adventure comic about missing memories and mysterious powers. All published chapters are free to read."'), "Homepage Open Graph description is outdated.");
   assert.ok(homeHtml.includes('name="twitter:title" content="Atma Rekha | Fantasy Adventure Comic"'), "Homepage Twitter title is outdated.");
   assert.ok(homeHtml.includes('property="og:image" content="https://www.atmarekha.in/og-atmarekha.jpg?v=20261124-share4"'), "Homepage share image URL is missing the optimized cache-busted JPEG.");
   assert.ok(homeHtml.includes('name="author" content="Arkesh Kaalvantik"'), "Homepage creator metadata is inconsistent.");
