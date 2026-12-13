@@ -64,7 +64,7 @@ function privatePath(path) {
 
 function knownPath(path) {
   if (path === "/" || path === "/chapters" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
-  if (/^\\/pal-do-pal-ke-lamhe\\/chapter\\/[^/]+-[0-9a-f-]{36}$/i.test(path)) return true;
+  if (/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-[0-9a-f-]{36}$/i.test(path)) return true;
   if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
   if (/^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path)) return true;
   return false;
@@ -105,7 +105,7 @@ function pdlplChapterPath(chapter) {
 }
 
 async function loadPublishedPdlplChapters(env) {
-  const base = String(env.SUPABASE_URL || SUPABASE_URL).replace(/\\/+$/, '');
+  const base = String(env.SUPABASE_URL || SUPABASE_URL).replace(/\/+$/, '');
   const key = String(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || PUBLIC_SUPABASE_KEY);
   const endpoint = new URL(base + '/rest/v1/' + PDLPL_TABLE);
   endpoint.searchParams.set('select', 'id,chapter_number,title,description,cover_path,language,status,release_date,created_at');
@@ -123,13 +123,13 @@ async function loadPublishedPdlplChapters(env) {
 }
 
 function pdlplCoverUrl(path) {
-  const clean = String(path || '').trim().replace(/^\\/+/, '');
-  if (!clean || !/^covers\\/chapters\\//i.test(clean)) return DEFAULT_SHARE_IMAGE;
+  const clean = String(path || '').trim().replace(/^\/+/, '');
+  if (!clean || !/^covers\/chapters\//i.test(clean)) return DEFAULT_SHARE_IMAGE;
   return PDLPL_MEDIA_ORIGIN + '/media/' + clean.split('/').map(encodeURIComponent).join('/');
 }
 
 function findPdlplChapter(path, url, chapters) {
-  const match = String(path).match(/^\\/pal-do-pal-ke-lamhe\\/chapter\\/[^/]+-([0-9a-f-]{36})$/i);
+  const match = String(path).match(/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-([0-9a-f-]{36})$/i);
   if (!match) return null;
   const chapter = chapters.find(row => String(row.id).toLowerCase() === match[1].toLowerCase());
   if (!chapter) return null;
@@ -357,7 +357,7 @@ async function addServerSeo(request, response, env) {
   }
 
 
-  if (/^\\/pal-do-pal-ke-lamhe\\/chapter\\/[^/]+-[0-9a-f-]{36}$/i.test(path)) {
+  if (/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-[0-9a-f-]{36}$/i.test(path)) {
     try {
       const chapters = await loadPublishedPdlplChapters(env);
       const chapter = findPdlplChapter(path, url, chapters);
