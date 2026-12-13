@@ -19,7 +19,7 @@ Public comments are intentionally visible to other readers. Payment credentials 
 
 ## Purpose controls
 
-Data is used for account access, reading features, reading progress, favourites, ratings, comments/community features, membership access and billing, notifications, security/abuse prevention, support, troubleshooting, and applicable legal obligations.
+Data is used for account access, reading features, reading progress, favourites, ratings, comments/community features, historical subscription/payment support, notifications, security/abuse prevention, support, troubleshooting, and applicable legal obligations.
 
 Signup now presents an independent notice describing categories of data and purposes and records the notice version and purposes accepted.
 
@@ -64,11 +64,11 @@ Current infrastructure may involve Supabase, Cloudflare and Razorpay. Their use 
 
 ## Children
 
-Account creation is limited to readers who confirm they are 15 or older. Public reading access is separate from account creation.
+Account creation is currently limited to readers who confirm they are 17 or older. Public reading access is separate from account creation. A self-declared 17+ age checkbox does not verify whether a reader is an adult under the DPDP Act.
 
 ## India consumer / platform compliance readiness
 
-The website also publishes a grievance mechanism for community/platform complaints and consumer complaints. The current Terms and Report pages disclose membership pricing, recurring billing, cancellation, refund handling, contact details and content-reporting routes. The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 were notified on 9 September 2026 and take effect from 1 January 2027; the product should be re-audited before that date for the new requirements covering legal/operator details, sponsored listings, price-reduction disclosures, dark-pattern self-audits and other applicable e-commerce duties.
+The website also publishes a grievance mechanism for community/platform complaints and consumer complaints. The current product offers free published chapters and does not offer new paid memberships. Historical subscription/payment records remain for support, accounting, security and legal-retention purposes; they must not be described as cancelled. The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 were notified on 9 September 2026 and take effect from 1 January 2027. Re-check whether the ad-supported content platform falls within their scope, and review legal/operator details, sponsored-content disclosures, dark-pattern requirements and any applicable e-commerce duties before that date or before introducing any new paid feature.
 
 ## Operational verification added 19 October 2026
 
@@ -85,9 +85,11 @@ The website also publishes a grievance mechanism for community/platform complain
 
 The public grievance page now states the consumer-complaint target of acknowledgement within 48 hours and redress within one month where the Consumer Protection (E-Commerce) Rules apply. The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are scheduled to commence on 1 January 2027, so review the live website before that date.
 
-**Not complete until the creator confirms it:** the repository does not contain a verified legal operator name beyond “Arkesh” or a principal geographic/postal address to publish. Do not invent or publish a guessed address. Confirm the correct legal name, whether a registered business/entity exists, the address that may lawfully be published, and whether the e-commerce disclosure rules apply to this membership model. The current contact email and grievance-officer designation alone may not satisfy every required operator disclosure.
+**Not complete until the creator confirms it:** the repository does not contain a verified legal operator name beyond “Arkesh” or a principal geographic/postal address to publish. Do not invent or publish a guessed address. Confirm the correct legal name, whether a registered business/entity exists, the address that may lawfully be published, and whether the e-commerce disclosure rules apply to the current ad-supported content model or any future paid feature. The current contact email and grievance-officer designation alone may not satisfy every required operator disclosure.
 
-**Under-18 account decision:** signup currently permits readers aged 15 and over. Under the DPDP framework, a child is generally a person under 18, and verifiable parental consent requirements may apply when the relevant provisions commence. The current age checkbox is not a parental-consent verification system. Before the relevant provisions take effect, either implement a legally reviewed verifiable parental-consent flow for under-18 accounts or change account eligibility to 18+. Public reading age guidance and account eligibility are separate decisions; do not claim this item is complete yet.
+**Under-18 account and analytics release gate (high priority):** signup currently permits readers who self-confirm they are 17 or older. Under the DPDP Act, a child is a person under 18, so a 17-year-old remains a child for Section 9 once that section commences. The Government's commencement notification schedules Sections 3–10, including Section 9, to take effect eighteen months after 13 November 2025 (13 May 2027). Rules 10–12, which cover verifiable parental consent and related exceptions, follow the same timetable. Section 9(1) requires verifiable parental consent before processing a child's personal data. Section 9(3) prohibits tracking or behavioural monitoring of children and targeted advertising directed at children.
+
+The current signup checkbox is self-attestation only; it is not verifiable parental consent. The first-party reader analytics system records session identifiers, a viewer hash, chapter/page progress, device type, entry source and active-time events. Do not assume that pseudonymous or hashed identifiers make this behavioural data anonymous or exempt. Before 13 May 2027, obtain a legal review and choose a compliant design: either implement the prescribed verifiable parental-consent process and ensure prohibited tracking/targeted advertising is not performed for children, or raise account eligibility to 18+ and address under-18 access to public reading and analytics as well. A public “17+” label is not an age-verification system. Do not claim this item is complete until the selected approach is implemented and independently reviewed.
 
 ## Operational items requiring account/legal administration
 
@@ -104,6 +106,9 @@ Some controls cannot be completed purely in application code:
 ## Official sources
 
 - Digital Personal Data Protection Act, 2023 — Ministry of Electronics and Information Technology.
+- DPDP Act commencement notification G.S.R. 843(E), 13 November 2025: https://egazette.gov.in/WriteReadData/2025/267647.pdf
+- Digital Personal Data Protection Rules, 2025, G.S.R. 846(E), 13 November 2025: https://egazette.gov.in/WriteReadData/2025/267650.pdf
+- DPDP Act Section 9 — processing of children's personal data.
 - Digital Personal Data Protection Rules, 2025 — Ministry of Electronics and Information Technology.
 - MeitY explanatory note on the 2025 Rules.
 
