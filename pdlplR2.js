@@ -80,9 +80,17 @@ function createMediaError(path, response, body) {
 async function request(path, options = {}, retried = false) {
   const method = String(options.method || 'GET').toUpperCase();
   const url = `${PDLPL_MEDIA_WORKER_URL}/media/${encodePath(path)}`;
-  const publicCover = method === 'GET' && /^covers\/chapters\//i.test(String(path || ''));
+  const cleanPath = String(path || '');
+  const publicRead = method === 'GET' && (
+    /^covers\/chapters\//i.test(cleanPath) ||
+    /^chapters\/[0-9a-f-]{36}\/(?:pages|replacements)\//i.test(cleanPath)
+  );
   const headers = { ...(options.headers || {}) };
-  if (!publicCover) Object.assign(headers, await authHeaders({ refresh: retried }));
+  if (publicRead) {
+    try { Object.assign(headers, await authHeaders({ refresh: retried })); } catch (_) {}
+  } else {
+    Object.assign(headers, await authHeaders({ refresh: retried }));
+  }
 
   let response;
   let timedOut = false;
