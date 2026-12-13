@@ -22,7 +22,7 @@ function corsHeaders(request) {
   return {
     'Access-Control-Allow-Origin': SITE_ORIGINS.has(origin) ? origin : 'https://www.atmarekha.in',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, DNT, Sec-GPC',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -36,6 +36,16 @@ function json(request, body, status = 200, extra = {}) {
       'Content-Type': 'application/json; charset=utf-8',
       ...extra,
     },
+  });
+}
+
+function hasPrivacySignal(request) {
+  return request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1';
+}
+
+function privacySignalSkip(request) {
+  return json(request, { recorded: false, skipped: true, reason: 'privacy_signal' }, 200, {
+    'Cache-Control': 'no-store',
   });
 }
 
@@ -640,6 +650,7 @@ async function ensureLegacyBootstrapped(env) {
 }
 
 async function handleView(request, env) {
+  if (hasPrivacySignal(request)) return privacySignalSkip(request);
   let payload;
   try {
     payload = await request.json();
@@ -827,6 +838,7 @@ function classifySiteSource(referrer) {
 }
 
 async function handleSitePageview(request, env) {
+  if (hasPrivacySignal(request)) return privacySignalSkip(request);
   let payload;
   try { payload = await request.json(); } catch { return text(request, 'Invalid JSON body.', 400); }
   const viewerKey = payload?.viewerKey;
@@ -1052,6 +1064,7 @@ const JOURNEY_EXIT_REASONS = new Set([
 ]);
 
 async function handleReaderJourneyEvent(request, env) {
+  if (hasPrivacySignal(request)) return privacySignalSkip(request);
   let payload;
   try {
     payload = await request.json();
