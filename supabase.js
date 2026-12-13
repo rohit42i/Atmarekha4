@@ -187,6 +187,17 @@ export async function fetchAuthenticatedMediaBlobUrl(url, options = {}) {
   return URL.createObjectURL(await response.blob());
 }
 
+export async function fetchPublicMediaBlobUrl(url, options = {}) {
+  const response = await fetchWithTimeout(url, options);
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    let message = '';
+    try { message = JSON.parse(body)?.error || ''; } catch (_) {}
+    throw new Error(message || `Public media request failed (HTTP ${response.status}).`);
+  }
+  return URL.createObjectURL(await response.blob());
+}
+
 export const cloudflareR2 = {
   from(bucket) {
     if (!R2_BUCKETS.has(bucket)) {

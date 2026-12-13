@@ -7,9 +7,9 @@ const required = [
   ['atma-media-worker/index.js', 'const communityAttachment ='],
   ['atma-media-worker/index.js', 'const announcementImage'],
   ['atma-media-worker/index.js', 'Unsupported image format. Use JPG, PNG, WEBP, GIF, BMP, or AVIF.'],
-  ['UserAuth.jsx', 'Account creation is limited to readers aged 15 and over.'],
-  ['UserAuth.jsx', 'I confirm that I am 15 years old or older'],
-  ['InfoPage.jsx', "['Age guidance', '15+']"],
+  ['UserAuth.jsx', 'Account creation is limited to readers aged 17 and over.'],
+  ['UserAuth.jsx', 'I confirm that I am 17 years old or older'],
+  ['InfoPage.jsx', "['Age guidance', '17+']"],
   ['InfoPage.jsx', 'AI tools assist selected parts of the visual workflow.'],
   ['InfoPage.jsx', 'AI-generated images are not published directly as finished comic pages.'],
   ['PrivacyPolicySections.jsx', '2. How we use your information'],
@@ -86,7 +86,10 @@ const required = [
   ['notification-prompt.js', "atma-notification-dont-show-again"],
   ['notification-prompt.js', "Don't show this again"],
   ['ProfileV2.jsx', 'emailRedirectTo: window.location.origin'],
-  ['UserAuth.jsx', "dpdp_privacy_consent_version:'2026-10-25'"],
+  ['UserAuth.jsx', "dpdp_privacy_consent_version:'2026-12-13'"],
+  ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published chapter pages'],
+  ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published PDPKL chapter pages'],
+  ['supabase/functions/create-razorpay-subscription/index.ts', 'Paid memberships are no longer offered. All published chapters are free to read.'],
   ['supabase/functions/dpdp-data-rights/index.ts', 'Use the password and email verification flow in Privacy Center to request account deletion.'],
   ['ProfileV2.jsx', 'Your profile details were saved, but the email change failed:'],
   ['PrivacyCenter.jsx', '14-day recovery window starts after email verification.'],
@@ -150,7 +153,7 @@ const required = [
   ['supabase/functions/dpdp-data-rights/index.ts', 'export reached the 100,000-row safety limit'],
   ['supabase/migrations/20261019083955_dpdp_privacy_controls_20261019.sql', 'auth_user_record_dpdp_signup_consent'],
   ['InfoPage.jsx', 'Report a problem'],
-  ['TermsOfUseSections.jsx', 'Membership renews automatically'],
+  ['TermsOfUseSections.jsx', 'All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read.'],
   ['Community.jsx', 'Comments for community post'],
   ['Community.jsx', "atma-open-community-comments"],
   ['Community.jsx', 'community-post-comments'],
@@ -691,7 +694,7 @@ const termsCopyRegression = await readFile('TermsOfUseSections.jsx', 'utf8');
 const privacyCopyRegression = await readFile('PrivacyPolicySections.jsx', 'utf8');
 if (!legalCopyRegression.includes('AI tools assist selected parts of the visual workflow.') ||
     !legalCopyRegression.includes('AI-generated images are not published directly as finished comic pages.') ||
-    !termsCopyRegression.includes('Membership renews automatically') ||
+    !termsCopyRegression.includes('All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read.') ||
     !termsCopyRegression.includes('atmarekhasupport@gmail.com') ||
     !termsCopyRegression.includes('no-reply@atmarekha.in') ||
     !legalCopyRegression.includes("const isPrivacy = type === 'privacy';") ||

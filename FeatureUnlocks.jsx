@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import Membership from './Membership.jsx';
 import GroupChat from './GroupChat.jsx';
 import { supabase } from './supabase';
 
-const DEFAULT_FLAGS = { membership_unlocked: false, group_chat_unlocked: false };
+const DEFAULT_FLAGS = { group_chat_unlocked: false };
 
 // Visibility is controlled by the persistent Supabase feature-unlock flags.
 // Do not hard-code either feature on/off here.
@@ -12,14 +11,11 @@ const DEFAULT_FLAGS = { membership_unlocked: false, group_chat_unlocked: false }
 async function readFeatureFlags() {
   const { data, error } = await supabase
     .from('feature_unlock_config')
-    .select('membership_unlocked,group_chat_unlocked')
+    .select('group_chat_unlocked')
     .eq('id', true)
     .maybeSingle();
   if (error || !data) return DEFAULT_FLAGS;
-  return {
-    membership_unlocked: data.membership_unlocked === true,
-    group_chat_unlocked: data.group_chat_unlocked === true,
-  };
+  return { group_chat_unlocked: data.group_chat_unlocked === true };
 }
 
 async function recordLoginOncePerUser() {
@@ -37,10 +33,7 @@ async function recordLoginOncePerUser() {
   }
 
   if (!data) return await readFeatureFlags();
-  return {
-    membership_unlocked: data.membership_unlocked === true,
-    group_chat_unlocked: data.group_chat_unlocked === true,
-  };
+  return { group_chat_unlocked: data.group_chat_unlocked === true };
 }
 
 export default function FeatureUnlocks() {
@@ -54,10 +47,7 @@ export default function FeatureUnlocks() {
       if (!active) return;
 
       if (tracked) {
-        setFlags({
-          membership_unlocked: tracked.membership_unlocked === true,
-          group_chat_unlocked: tracked.group_chat_unlocked === true,
-        });
+        setFlags({ group_chat_unlocked: tracked.group_chat_unlocked === true });
         return;
       }
 
@@ -73,10 +63,7 @@ export default function FeatureUnlocks() {
         const tracked = await recordLoginOncePerUser();
         if (!active) return;
         if (tracked) {
-          setFlags({
-            membership_unlocked: tracked.membership_unlocked === true,
-            group_chat_unlocked: tracked.group_chat_unlocked === true,
-          });
+          setFlags({ group_chat_unlocked: tracked.group_chat_unlocked === true });
           return;
         }
       }
@@ -90,8 +77,5 @@ export default function FeatureUnlocks() {
     };
   }, []);
 
-  return <>
-    {flags.membership_unlocked && <Membership />}
-    {flags.group_chat_unlocked && <GroupChat />}
-  </>;
+  return <>{flags.group_chat_unlocked && <GroupChat />}</>;
 }
