@@ -1,5 +1,5 @@
 import { getAdminRole, isAdminRole } from './adminAuth';
-import { getCurrentMembership, supabase } from './supabase';
+import { supabase } from './supabase';
 import { getPdlplMediaUrl } from './pdlplR2';
 
 export const PDLPL_CHAPTERS = 'pal_do_pal_ke_lamhe_chapters';
@@ -44,18 +44,14 @@ const PDLPL_ACCESS_CACHE_MS = 30 * 1000;
 
 export async function getPdlplMemberAccess() {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { user: null, member: false, admin: false };
+  if (!user) return { user: null, member: true, admin: false };
   if (pdlplAccessCache.key === user.id && pdlplAccessCache.expiresAt > Date.now() && pdlplAccessCache.value) return pdlplAccessCache.value;
 
-  const [planId, role] = await Promise.all([
-    getCurrentMembership(user.id),
-    getAdminRole(user.id),
-  ]);
+  const role = await getAdminRole(user.id);
 
   const result = {
     user,
-    planId: String(planId || '').trim().toLowerCase() || null,
-    member: ['supporter', 'premium', 'premium_yearly'].includes(String(planId || '').trim().toLowerCase()),
+    member: true,
     admin: isAdminRole(role),
   };
   pdlplAccessCache = { key: user.id, value: result, expiresAt: Date.now() + PDLPL_ACCESS_CACHE_MS };
