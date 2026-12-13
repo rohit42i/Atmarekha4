@@ -185,6 +185,16 @@ try {
     '22222222-2222-4222-8222-222222222222',
     '33333333-3333-4333-8333-333333333333',
   ];
+  const journeyPost = payload => analyticsWorker.fetch(
+    request('https://analytics.test/v1/reader-event', 'POST', origin, payload),
+    env,
+  );
+  const baseJourney = {
+    chapterId,
+    chapterNumber: 1,
+    language: 'en',
+    totalPages: 3,
+  };
   const privacySignalJourneyId = '77777777-7777-4777-8777-777777777777';
   const privacySignalJourney = await analyticsWorker.fetch(new Request('https://analytics.test/v1/reader-event', {
     method: 'POST',
@@ -196,16 +206,6 @@ try {
   assert.equal(await bucket.get('analytics/reader-journeys/' + new Date().toISOString().slice(0, 10) + '/' + privacySignalJourneyId + '/start.json'), null,
     'reader analytics must not persist events when GPC is enabled');
 
-  const journeyPost = payload => analyticsWorker.fetch(
-    request('https://analytics.test/v1/reader-event', 'POST', origin, payload),
-    env,
-  );
-  const baseJourney = {
-    chapterId,
-    chapterNumber: 1,
-    language: 'en',
-    totalPages: 3,
-  };
   const journeyStart = (sessionId, key, chapter = baseJourney) => ({
     ...chapter, sessionId, viewerKey: key, eventType: 'start',
   });
