@@ -82,6 +82,14 @@ const invalid = await analyticsWorker.fetch(
 );
 assert.equal(invalid.status, 400, 'invalid chapter IDs must be rejected');
 
+const dntView = await analyticsWorker.fetch(new Request('https://analytics.test/v1/view', {
+  method: 'POST',
+  headers: { Origin: origin, 'Content-Type': 'application/json', DNT: '1' },
+  body: JSON.stringify({ chapterId, viewerKey }),
+}), env);
+assert.equal(dntView.status, 200, 'chapter view tracking should gracefully skip when DNT is enabled');
+assert.deepEqual(await dntView.json(), { recorded: false, skipped: true, reason: 'privacy_signal' });
+
 const post = () => analyticsWorker.fetch(
   request('https://analytics.test/v1/view', 'POST', origin, { chapterId, viewerKey }),
   env,
@@ -177,6 +185,17 @@ try {
     '22222222-2222-4222-8222-222222222222',
     '33333333-3333-4333-8333-333333333333',
   ];
+  const privacySignalJourneyId = '77777777-7777-4777-8777-777777777777';
+  const privacySignalJourney = await analyticsWorker.fetch(new Request('https://analytics.test/v1/reader-event', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json', 'Sec-GPC': '1' },
+    body: JSON.stringify({ ...baseJourney, sessionId: privacySignalJourneyId, viewerKey, eventType: 'start' }),
+  }), env);
+  assert.equal(privacySignalJourney.status, 200, 'reader analytics should gracefully skip sessions with GPC enabled');
+  assert.deepEqual(await privacySignalJourney.json(), { recorded: false, skipped: true, reason: 'privacy_signal' });
+  assert.equal(await bucket.get('analytics/reader-journeys/' + new Date().toISOString().slice(0, 10) + '/' + privacySignalJourneyId + '/start.json'), null,
+    'reader analytics must not persist events when GPC is enabled');
+
   const journeyPost = payload => analyticsWorker.fetch(
     request('https://analytics.test/v1/reader-event', 'POST', origin, payload),
     env,
