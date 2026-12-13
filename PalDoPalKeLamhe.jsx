@@ -28,7 +28,7 @@ function PdlplChapterRow({ chapter, onOpen, pageCount, stats, onRating, onCommen
   const item = stats?.[chapter.id] || { rating: { average: 0, count: 0 }, views: 0, comments: 0 };
 
   return <article className="chapter-row" data-chapter-id={String(chapter.id)} data-engagement-source="pdlpl">
-    <a className="chapter-row-main" href={`#${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`} onClick={event => {
+    <a className="chapter-row-main" href={pdlplChapterPath(chapter)} onClick={event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       onOpen(chapter);
@@ -363,7 +363,7 @@ function Reader({ chapter, chapters, onBack, onOpenChapter }) {
             <button type="button" className="reader-engagement-button reader-rating-button" onClick={() => setRatingOpen(true)} aria-label="Rate chapter"><span>★</span>{stats.rating.count ? stats.rating.average.toFixed(1) : '—'}</button>
             <button type="button" className="reader-engagement-button reader-comments-button" onClick={() => window.dispatchEvent(new CustomEvent('atma-open-pdlpl-comments',{detail:{chapterId:chapter.id}}))} aria-label="Open comments"><span>💬</span>{formatCount(stats.comments || 0)}</button>
             <button type="button" className="reader-share-button" onClick={async () => {
-              const shareUrl = `${window.location.origin}/pal-do-pal-ke-lamhe#${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
+              const shareUrl = `${window.location.origin}${pdlplChapterPath(chapter)}`;
               const shareText = chapter.chapterNumber ? `Read Pal Do Pal Ke Lamhe Chapter ${chapter.chapterNumber}.` : 'Read Pal Do Pal Ke Lamhe.';
               try {
                 if (navigator.share) {
@@ -424,15 +424,24 @@ export default function PalDoPalKeLamhe() {
   const [stats, setStats] = useState({});
   const [ratingChapter, setRatingChapter] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [language, setLanguage] = useState(() => window.localStorage.getItem('pdlpl-language') === 'en' ? 'en' : 'hi');
+  const [language, setLanguage] = useState(() => {
+    const urlLanguage = new URLSearchParams(window.location.search).get('lang');
+    if (urlLanguage === 'en') return 'en';
+    return window.localStorage.getItem('pdlpl-language') === 'en' ? 'en' : 'hi';
+  });
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('chapter');
   const [route, setRoute] = useState(() => window.location.hash.replace(/^#/, ''));
+  const [pathChapterId, setPathChapterId] = useState(() => pdlplChapterIdFromPath(window.location.pathname));
 
   useEffect(() => {
-    const update = () => setRoute(window.location.hash.replace(/^#/, ''));
+    const update = () => {
+      setRoute(window.location.hash.replace(/^#/, ''));
+      setPathChapterId(pdlplChapterIdFromPath(window.location.pathname));
+    };
     window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    return () => { window.removeEventListener('hashchange', update); window.removeEventListener('popstate', update); };
   }, []);
 
   const load = useCallback(async () => {
@@ -472,10 +481,11 @@ export default function PalDoPalKeLamhe() {
   }, [load]);
 
   const currentReaderId = useMemo(() => {
+    if (pathChapterId) return pathChapterId;
     const prefix = `${PDLPL_ROUTE}/read/`;
     if (!route.startsWith(prefix)) return null;
     return decodeURIComponent(route.slice(prefix.length));
-  }, [route, language]);
+  }, [route, language, pathChapterId]);
 
   const readerChapter = currentReaderId
     ? chapters.find(item => item.id === currentReaderId) || null
@@ -483,12 +493,14 @@ export default function PalDoPalKeLamhe() {
 
   const openChapter = useCallback(chapter => {
     if (!chapter?.id) return;
-    window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;
+    window.history.pushState({}, '', pdlplChapterPath(chapter));
+    window.dispatchEvent(new PopStateEvent('popstate'));
   }, []);
 
   const closeReader = useCallback(() => {
-    window.location.hash = PDLPL_ROUTE;
-  }, []);
+    window.history.pushState({}, '', '/' + PDLPL_ROUTE + (language === 'en' ? '?lang=en' : ''));
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, [language]);
 
   const visibleChapters = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -535,7 +547,7 @@ export default function PalDoPalKeLamhe() {
         onRating={setRatingChapter}
         onBack={() => { window.location.hash = 'home'; }}
         language={language}
-        onLanguageChange={value => { setLanguage(value); window.localStorage.setItem('pdlpl-language', value); }}
+        onLanguageChange={value => { setLanguage(value); window.localStorage.setItem('pdlpl-language', value); window.history.replaceState({}, '', '/' + PDLPL_ROUTE + (value === 'en' ? '?lang=en' : '')); }}
         query={query}
         onQueryChange={setQuery}
         sort={sort}

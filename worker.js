@@ -64,6 +64,7 @@ function privatePath(path) {
 
 function knownPath(path) {
   if (path === "/" || path === "/chapters" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
+  if (/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-[0-9a-f-]{36}$/i.test(path)) return true;
   if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
   if (/^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path)) return true;
   return false;
@@ -91,6 +92,48 @@ function chapterPath(chapter) {
     path = "/chapter/special/" + encodeURIComponent(suffix ? slug + "-" + suffix : slug);
   }
   return normalizeLanguage(chapter.language) === "en" ? path + "?lang=en" : path;
+}
+
+
+const PDLPL_TABLE = 'pal_do_pal_ke_lamhe_chapters';
+const PDLPL_MEDIA_ORIGIN = 'https://pdlpl-media.rohitbaswaraj.workers.dev';
+
+function pdlplChapterPath(chapter) {
+  const slug = slugify(chapter.title) || 'chapter';
+  const path = '/pal-do-pal-ke-lamhe/chapter/' + slug + '-' + encodeURIComponent(String(chapter.id));
+  return normalizeLanguage(chapter.language) === 'en' ? path + '?lang=en' : path;
+}
+
+async function loadPublishedPdlplChapters(env) {
+  const base = String(env.SUPABASE_URL || SUPABASE_URL).replace(/\/+$/, '');
+  const key = String(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || PUBLIC_SUPABASE_KEY);
+  const endpoint = new URL(base + '/rest/v1/' + PDLPL_TABLE);
+  endpoint.searchParams.set('select', 'id,chapter_number,title,description,cover_path,language,status,release_date,created_at');
+  endpoint.searchParams.set('status', 'ilike.published');
+  endpoint.searchParams.set('order', 'chapter_number.asc.nullsfirst,created_at.asc,id.asc');
+  endpoint.searchParams.set('limit', '1000');
+  const response = await fetch(endpoint, {
+    headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' },
+    signal: AbortSignal.timeout(2500),
+  });
+  if (!response.ok) throw new Error('Published PDPKL chapter lookup failed.');
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error('Invalid published PDPKL chapter response.');
+  return rows.filter(row => String(row.status || '').trim().toLowerCase() === 'published');
+}
+
+function pdlplCoverUrl(path) {
+  const clean = String(path || '').trim().replace(/^\/+/, '');
+  if (!clean || !/^covers\/chapters\//i.test(clean)) return DEFAULT_SHARE_IMAGE;
+  return PDLPL_MEDIA_ORIGIN + '/media/' + clean.split('/').map(encodeURIComponent).join('/');
+}
+
+function findPdlplChapter(path, url, chapters) {
+  const match = String(path).match(/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-([0-9a-f-]{36})$/i);
+  if (!match) return null;
+  const chapter = chapters.find(row => String(row.id).toLowerCase() === match[1].toLowerCase());
+  if (!chapter) return null;
+  return normalizeLanguage(url.searchParams.get('lang')) === normalizeLanguage(chapter.language) ? chapter : null;
 }
 
 async function loadPublishedChapters(env) {
@@ -313,6 +356,59 @@ async function addServerSeo(request, response, env) {
     }
   }
 
+
+  if (/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-[0-9a-f-]{36}$/i.test(path)) {
+    try {
+      const chapters = await loadPublishedPdlplChapters(env);
+      const chapter = findPdlplChapter(path, url, chapters);
+      chapterResolved = Boolean(chapter);
+      if (!chapter) {
+        html = setMeta(html, 'name', 'robots', 'noindex,nofollow,noarchive');
+        headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      } else {
+        const name = String(chapter.title || (chapter.chapter_number == null ? 'Special chapter' : 'Chapter ' + chapter.chapter_number)).trim().slice(0, 180);
+        const title = seoTitle('Pal Do Pal Ke Lamhe | ' + name, 'Pal Do Pal Ke Lamhe | Chapter');
+        const description = String(chapter.description || ('Read ' + name + ' of Pal Do Pal Ke Lamhe, a school-life comic by Arkesh Kaalvantik.')).replace(/\\s+/g, ' ').trim().slice(0, 160);
+        const canonical = SITE_ORIGIN + pdlplChapterPath(chapter);
+        const image = pdlplCoverUrl(chapter.cover_path);
+        html = setTitle(html, title);
+        html = setMeta(html, 'name', 'description', description);
+        html = setMeta(html, 'name', 'author', 'Arkesh Kaalvantik');
+        html = setMeta(html, 'name', 'robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
+        html = setMeta(html, 'property', 'og:type', 'article');
+        html = setMeta(html, 'property', 'og:site_name', 'Pal Do Pal Ke Lamhe');
+        html = setMeta(html, 'property', 'og:title', title);
+        html = setMeta(html, 'property', 'og:description', description);
+        html = setMeta(html, 'property', 'og:url', canonical);
+        html = setMeta(html, 'property', 'og:image', image);
+        html = setMeta(html, 'property', 'og:image:secure_url', image);
+        html = setMeta(html, 'property', 'og:image:alt', title);
+        html = setMeta(html, 'name', 'twitter:card', 'summary_large_image');
+        html = setMeta(html, 'name', 'twitter:title', title);
+        html = setMeta(html, 'name', 'twitter:description', description);
+        html = setMeta(html, 'name', 'twitter:image', image);
+        html = setCanonical(html, canonical);
+        html = setAlternates(html, [
+          { language: normalizeLanguage(chapter.language) === 'en' ? 'en-IN' : 'hi-Latn-IN', url: canonical },
+          { language: 'x-default', url: canonical },
+        ]);
+        html = addJsonLd(html, [{
+          '@type': 'ComicIssue', '@id': canonical, name, headline: name, description,
+          author: { '@type': 'Person', name: 'Arkesh Kaalvantik' },
+          image, url: canonical, mainEntityOfPage: canonical,
+          isPartOf: { '@type': 'CreativeWorkSeries', name: 'Pal Do Pal Ke Lamhe', url: SITE_ORIGIN + '/pal-do-pal-ke-lamhe' },
+          datePublished: chapter.release_date || chapter.created_at || undefined,
+          inLanguage: normalizeLanguage(chapter.language) === 'en' ? 'en-IN' : 'hi-Latn-IN',
+          isAccessibleForFree: true,
+        }]);
+        const noScript = '<noscript><main class="seo-no-script-content"><h1>' + escapeHtml(name) + '</h1><p>' + escapeHtml(description) + '</p><a href="' + SITE_ORIGIN + '/pal-do-pal-ke-lamhe">Browse all Pal Do Pal Ke Lamhe chapters</a></main></noscript>';
+        if (!html.includes('seo-no-script-content')) html = html.replace('</body>', noScript + '</body>');
+      }
+    } catch (_) {
+      // Keep the reader available when the PDPKL metadata service is temporarily unavailable.
+    }
+  }
+
   if (/^\/chapter\/(?:\d+(?:\.\d+)?|special\/[^/]+)$/.test(path)) {
     try {
       const chapters = await loadPublishedChapters(env);
@@ -438,6 +534,10 @@ function chapterSitemapDate(chapter) {
   return sitemapDate(chapter.release_date) || sitemapDate(chapter.created_at);
 }
 
+async function loadAllPublishedPdlplChapters(env) {
+  try { return await loadPublishedPdlplChapters(env); } catch (_) { return []; }
+}
+
 async function loadAllPublishedChapters(env) {
   const base = String(env.SUPABASE_URL || SUPABASE_URL).replace(/\/+$/, "");
   const key = String(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || PUBLIC_SUPABASE_KEY);
@@ -469,7 +569,7 @@ async function loadAllPublishedChapters(env) {
   return rows;
 }
 
-function buildSitemapXml(chapters) {
+function buildSitemapXml(chapters, pdlplChapters = []) {
   const staticPaths = [
     "/", "/chapters", "/chapters?lang=en",
     "/pal-do-pal-ke-lamhe", "/info/about", "/info/terms", "/info/privacy", "/info/contact", "/info/report",
@@ -482,6 +582,7 @@ function buildSitemapXml(chapters) {
   };
   for (const path of staticPaths) add(path);
   const groups = new Map();
+  for (const chapter of pdlplChapters) add(pdlplChapterPath(chapter), sitemapDate(chapter.release_date) || sitemapDate(chapter.created_at));
   for (const chapter of chapters) {
     const path = chapterPath(chapter);
     add(path, chapterSitemapDate(chapter));
@@ -547,8 +648,8 @@ async function serveSitemap(request, env) {
     if (cached) return new Response(cached.body, { status: 200, headers: cached.headers });
   } catch (_) {}
   try {
-    const chapters = await loadAllPublishedChapters(env);
-    const body = buildSitemapXml(chapters);
+    const [chapters, pdlplChapters] = await Promise.all([loadAllPublishedChapters(env), loadAllPublishedPdlplChapters(env)]);
+    const body = buildSitemapXml(chapters, pdlplChapters);
     const response = new Response(body, {
       status: 200,
       headers: {

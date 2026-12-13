@@ -87,6 +87,10 @@ export function findChapterForPath(pathname, chapters = []) {
     || null;
 }
 
+export function isPdlplChapterPath(pathname = '') {
+  return /^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-[0-9a-f-]{36}$/i.test(cleanPathname(pathname));
+}
+
 export function legacyChapterIdFromHash(hash = '') {
   const value = String(hash || '');
   if (!value.startsWith('#read-chapter/')) return null;
@@ -108,7 +112,7 @@ export function getSiteRoute() {
   // so Back/close controls can actually leave the reader.
   if (hashRoute) return hashRoute;
   if (isChapterPath(pathname)) return pathname.slice(1) + (window.location.search || '');
-  const publicPath = /^\/(admin|chapters|info\/(?:about|contact|report|privacy|terms)|pal-do-pal-ke-lamhe|privacy-center|maintenance|403|430|503)$/.test(pathname);
+  const publicPath = /^\/(admin|chapters|info\/(?:about|contact|report|privacy|terms)|pal-do-pal-ke-lamhe|privacy-center|maintenance|403|430|503)$/.test(pathname) || isPdlplChapterPath(pathname);
   if (publicPath) return pathname.slice(1) + (window.location.search || '');
   return 'not-found';
 }

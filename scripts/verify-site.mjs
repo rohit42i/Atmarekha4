@@ -102,7 +102,20 @@ const required = [
   ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published chapter pages'],
   ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published PDPKL chapter pages'],
   ['PalDoPalKeLamhe.jsx', 'const openChapter = useCallback(chapter => {'],
-  ['PalDoPalKeLamhe.jsx', 'window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;'],
+  ['PalDoPalKeLamhe.jsx', 'pdlplChapterPath(chapter)'],
+  ['PalDoPalKeLamhe.jsx', 'href={pdlplChapterPath(chapter)}'],
+
+  ['PalDoPalKeLamhe.jsx', "window.history.pushState({}, '', pdlplChapterPath(chapter))"],
+  ['routes.js', "export function isPdlplChapterPath(pathname = '')"],
+  ['worker.js', 'async function loadPublishedPdlplChapters(env)'],
+  ['worker.js', 'function findPdlplChapter(path, url, chapters)'],
+  ['worker.js', 'function buildSitemapXml(chapters, pdlplChapters = [])'],
+  ['scripts/test-worker-seo.mjs', 'Sitemap must include published PDPKL chapter URLs.'],
+  ['PalDoPalKeLamhe.jsx', "const urlLanguage = new URLSearchParams(window.location.search).get('lang');"],
+  ['PalDoPalKeLamhe.jsx', "if (urlLanguage === 'en') return 'en';"],
+  ['worker.js', 'Browse all Pal Do Pal Ke Lamhe chapters'],
+
+
   ['Membership.jsx', 'Every published Atma Rekha and Pal Do Pal Ke Lamhe chapter is free to read.'],
   ['App.jsx', 'href="/chapters">Start Reading →'],
   ['App.jsx', 'All published chapters are free to read.'],
