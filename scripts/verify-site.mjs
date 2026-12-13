@@ -87,6 +87,8 @@ const required = [
   ['notification-prompt.js', "Don't show this again"],
   ['ProfileV2.jsx', 'emailRedirectTo: window.location.origin'],
   ['UserAuth.jsx', "dpdp_privacy_consent_version:'2026-12-13'"],
+  ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published chapter pages'],
+  ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published PDPKL chapter pages'],
   ['supabase/functions/dpdp-data-rights/index.ts', 'Use the password and email verification flow in Privacy Center to request account deletion.'],
   ['ProfileV2.jsx', 'Your profile details were saved, but the email change failed:'],
   ['PrivacyCenter.jsx', '14-day recovery window starts after email verification.'],
@@ -691,7 +693,7 @@ const termsCopyRegression = await readFile('TermsOfUseSections.jsx', 'utf8');
 const privacyCopyRegression = await readFile('PrivacyPolicySections.jsx', 'utf8');
 if (!legalCopyRegression.includes('AI tools assist selected parts of the visual workflow.') ||
     !legalCopyRegression.includes('AI-generated images are not published directly as finished comic pages.') ||
-    !termsCopyRegression.includes('Membership renews automatically') ||
+    !termsCopyRegression.includes('All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read.') ||
     !termsCopyRegression.includes('atmarekhasupport@gmail.com') ||
     !termsCopyRegression.includes('no-reply@atmarekha.in') ||
     !legalCopyRegression.includes("const isPrivacy = type === 'privacy';") ||
