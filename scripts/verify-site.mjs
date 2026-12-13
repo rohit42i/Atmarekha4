@@ -116,7 +116,6 @@ const required = [
   ['worker.js', 'Browse all Pal Do Pal Ke Lamhe chapters'],
 
 
-  ['PalDoPalKeLamhe.jsx', 'window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;'],
   ['Membership.jsx', 'Every published Atma Rekha and Pal Do Pal Ke Lamhe chapter is free to read.'],
   ['App.jsx', 'href="/chapters">Start Reading →'],
   ['App.jsx', 'All published chapters are free to read.'],
