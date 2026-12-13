@@ -13,7 +13,7 @@ const SECURITY_HEADERS = {
 };
 
 const STATIC_SEO = {
-  "/": ["Atma Rekha | Fantasy Adventure Comic", "Explore Atma Rekha, a fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery."],
+  "/": ["Atma Rekha | Fantasy Adventure Comic", "Read Atma Rekha, a fantasy adventure comic about missing memories and mysterious powers. All published chapters are free to read."],
   "/chapters": ["Atma Rekha | Chapter List", "Browse Atma Rekha chapters in Hindi written in Roman script and English. Read the fantasy adventure comic by Arkesh Kaalvantik."],
   "/info/about": ["Atma Rekha | About the Creator", "Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English."],
   "/info/contact": ["Atma Rekha | Contact", "Contact the creator of Atma Rekha for reader support, publication enquiries, or website feedback."],
@@ -273,7 +273,7 @@ async function addServerSeo(request, response, env) {
       ? ["Atma Rekha | English Chapters", "Browse published Atma Rekha chapters in English. Read the fantasy adventure comic by Arkesh Kaalvantik."]
       : STATIC_SEO[path];
     const shareTitle = seoTitle(chapterListSeo?.[0] || "Atma Rekha | Fantasy Adventure Comic", "Atma Rekha | Official Comic");
-    const shareDescription = chapterListSeo?.[1] || "Explore Atma Rekha, a fantasy adventure comic where missing memories and mysterious powers lead to a larger mystery.";
+    const shareDescription = chapterListSeo?.[1] || "Read Atma Rekha, a fantasy adventure comic about missing memories and mysterious powers. All published chapters are free to read.";
     html = setMeta(html, "property", "og:type", "website");
     html = setMeta(html, "property", "og:site_name", "Atma Rekha");
     html = setTitle(html, shareTitle);
