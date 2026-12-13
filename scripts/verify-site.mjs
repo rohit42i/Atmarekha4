@@ -92,6 +92,9 @@ const required = [
   ['PalDoPalKeLamhe.jsx', 'const openChapter = useCallback(chapter => {'],
   ['PalDoPalKeLamhe.jsx', 'window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;'],
   ['Membership.jsx', 'Every published Atma Rekha and Pal Do Pal Ke Lamhe chapter is free to read.'],
+  ['App.jsx', 'href="/chapters">Start Reading →'],
+  ['App.jsx', 'All published chapters are free to read.'],
+  ['index.html', 'All published chapters are free to read.'],
   ['TermsOfUseSections.jsx', 'All published Atma Rekha and Pal Do Pal Ke Lamhe chapters are free to read.'],
   ['supabase/functions/create-razorpay-subscription/index.ts', 'Paid memberships are no longer offered. All published chapters are free to read.'],
   ['supabase/functions/dpdp-data-rights/index.ts', 'Use the password and email verification flow in Privacy Center to request account deletion.'],
@@ -239,6 +242,8 @@ const forbidden = [
   ['public/llms.txt', 'later chapter access may require membership'],
   ['public/llms-full.txt', 'Audience guidance: 15+'],
   ['public/llms-full.txt', 'later chapters may require a membership'],
+  ['index.html', 'later chapter access may require membership'],
+  ['App.jsx', 'View Chapters →'],
 ];
 
 let failed = false;
