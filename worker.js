@@ -401,6 +401,8 @@ async function addServerSeo(request, response, env) {
           inLanguage: normalizeLanguage(chapter.language) === 'en' ? 'en-IN' : 'hi-Latn-IN',
           isAccessibleForFree: true,
         }]);
+        const noScript = '<noscript><main class="seo-no-script-content"><h1>' + escapeHtml(name) + '</h1><p>' + escapeHtml(description) + '</p><a href="' + SITE_ORIGIN + '/pal-do-pal-ke-lamhe">Browse all Pal Do Pal Ke Lamhe chapters</a></main></noscript>';
+        if (!html.includes('seo-no-script-content')) html = html.replace('</body>', noScript + '</body>');
       }
     } catch (_) {
       // Keep the reader available when the PDPKL metadata service is temporarily unavailable.
