@@ -16,7 +16,7 @@ export function pdlplChapterPath(chapter) {
 }
 
 export function pdlplChapterIdFromPath(pathname = '') {
-  const match = String(pathname).match(/^\\/pal-do-pal-ke-lamhe\\/chapter\\/[^/]+-([0-9a-f-]{36})$/i);
+  const match = String(pathname).match(/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-([0-9a-f-]{36})$/i);
   return match ? match[1] : null;
 }
 
