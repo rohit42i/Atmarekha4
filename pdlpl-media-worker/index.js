@@ -106,7 +106,7 @@ async function supabaseRows(env, authorization, table, query) {
   const response = await fetch(url, {
     headers: {
       apikey: getSupabaseApiKey(env),
-      Authorization: authorization,
+      ...(authorization ? { Authorization: authorization } : {}),
       Accept: 'application/json',
     },
   });
@@ -129,31 +129,6 @@ async function isAdmin(user, request, env) {
   });
 
   return Array.isArray(rows) && rows.length > 0;
-}
-
-async function hasMembership(user, request, env) {
-  const authorization = getBearer(request);
-  if (!authorization || !user?.id) return false;
-
-  const rows = await supabaseRows(env, authorization, 'user_subscriptions', {
-    select: 'plan_id,status,current_period_end',
-    user_id: `eq.${user.id}`,
-    status: 'in.(active,cancelled)',
-  });
-
-  const now = Date.now();
-
-  return (rows || []).some(row => {
-    if (!['supporter', 'premium', 'premium_yearly'].includes(String(row?.plan_id || '').toLowerCase())) return false;
-
-    const end = row.current_period_end
-      ? new Date(row.current_period_end).getTime()
-      : null;
-
-    if (row.status === 'active') return end === null || end > now;
-
-    return row.status === 'cancelled' && end !== null && end > now;
-  });
 }
 
 function objectKey(request) {
@@ -213,31 +188,32 @@ export default {
       }
 
       const publicCover = request.method === 'GET' && /^covers\/chapters\//i.test(key);
+      const publicChapterPage = request.method === 'GET' && new RegExp(`^chapters/${UUID_PATTERN}/(?:pages|replacements)/`, 'i').test(key);
       let user = null;
       let admin = false;
-      if (!publicCover) {
+      if (!publicCover && !publicChapterPage) {
         user = await getUser(request, env);
         if (!user) {
           return json(request, env, { error: 'Authentication required.' }, 401);
         }
         admin = await isAdmin(user, request, env);
+      } else if (getBearer(request)) {
+        user = await getUser(request, env);
+        admin = user ? await isAdmin(user, request, env) : false;
       }
 
       if (request.method === 'GET') {
-        if (!publicCover && !admin) {
+        if (publicChapterPage && !admin) {
           const chapterMatch = key.match(new RegExp(`^chapters/(${UUID_PATTERN})/(?:pages|replacements)/`, 'i'));
           const chapterId = chapterMatch?.[1] || '';
           if (!chapterId) return json(request, env, { error: 'Invalid chapter path.' }, 400);
-          const rows = await supabaseRows(env, getBearer(request), 'pal_do_pal_ke_lamhe_chapters', {
+          const rows = await supabaseRows(env, null, 'pal_do_pal_ke_lamhe_chapters', {
             select: 'id,status',
             id: `eq.${chapterId}`,
             limit: '1',
           });
-          if (!Array.isArray(rows) || String(rows[0]?.status || '').toLowerCase() !== 'published') {
+          if (!Array.isArray(rows) || String(rows[0]?.status || '').trim().toLowerCase() !== 'published') {
             return json(request, env, { error: 'Media not available.' }, 404);
-          }
-          if (!(await hasMembership(user, request, env))) {
-            return json(request, env, { error: 'Active PDPKL membership required.' }, 403);
           }
         }
 
@@ -254,7 +230,7 @@ export default {
         const headers = new Headers();
         object.writeHttpMetadata(headers);
         headers.set('ETag', object.httpEtag);
-        headers.set('Cache-Control', publicCover ? 'public, max-age=86400, stale-while-revalidate=604800' : 'private, max-age=86400, stale-while-revalidate=604800');
+        headers.set('Cache-Control', publicCover || publicChapterPage ? 'public, max-age=86400, stale-while-revalidate=604800' : 'private, max-age=86400, stale-while-revalidate=604800');
         headers.set('Content-Disposition', 'inline');
         headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
         headers.set('X-Content-Type-Options', 'nosniff');
