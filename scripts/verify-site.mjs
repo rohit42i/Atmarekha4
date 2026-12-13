@@ -109,6 +109,10 @@ const required = [
   ['worker.js', 'function findPdlplChapter(path, url, chapters)'],
   ['worker.js', 'function buildSitemapXml(chapters, pdlplChapters = [])'],
   ['scripts/test-worker-seo.mjs', 'Sitemap must include published PDPKL chapter URLs.'],
+  ['PalDoPalKeLamhe.jsx', "const urlLanguage = new URLSearchParams(window.location.search).get('lang');"],
+  ['PalDoPalKeLamhe.jsx', "if (urlLanguage === 'en') return 'en';"],
+  ['worker.js', 'Browse all Pal Do Pal Ke Lamhe chapters'],
+
 
   ['PalDoPalKeLamhe.jsx', 'window.location.hash = `${PDLPL_ROUTE}/read/${encodeURIComponent(chapter.id)}`;'],
   ['Membership.jsx', 'Every published Atma Rekha and Pal Do Pal Ke Lamhe chapter is free to read.'],
