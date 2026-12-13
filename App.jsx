@@ -259,6 +259,18 @@ function finishReaderJourney(session, reason, nextChapterId = null) {
   });
 }
 
+const READER_ATTRIBUTION_STORAGE_KEY = 'atma-reader-attribution-v1';
+const READER_ATTRIBUTION_SESSION_MS = 30 * 60 * 1000;
+
+function classifyReaderSource(host) {
+  const normalized = String(host || '').toLowerCase().replace(/^www\\./, '');
+  if (!normalized) return 'direct';
+  if (normalized === window.location.hostname.toLowerCase().replace(/^www\\./, '') || normalized === 'atmarekha.in') return 'internal';
+  if (/(^|\\.)google\\.|(^|\\.)bing\\.|(^|\\.)yahoo\\.|(^|\\.)duckduckgo\\.|(^|\\.)brave\\./.test(normalized)) return 'search';
+  if (/(^|\\.)(instagram\\.com|facebook\\.com|fb\\.com|youtube\\.com|youtu\\.be|tiktok\\.com|x\\.com|twitter\\.com|reddit\\.com|pinterest\\.com)$/.test(normalized)) return 'social';
+  return 'referral';
+}
+
 function getReaderAnalyticsContext() {
   const width = typeof window !== 'undefined'
     ? Number(window.innerWidth || document.documentElement?.clientWidth || 0)
@@ -269,20 +281,30 @@ function getReaderAnalyticsContext() {
     ? 'mobile'
     : (width <= 1024 || coarsePointer ? 'tablet' : 'desktop');
 
-  let entrySource = 'direct';
+  let entrySource = 'unknown';
   try {
-    const referrer = document.referrer ? new URL(document.referrer) : null;
-    if (referrer) {
-      const host = referrer.hostname.toLowerCase().replace(/^www\./, '');
-      const ownHost = window.location.hostname.toLowerCase().replace(/^www\./, '');
-      if (host === ownHost || host === 'atmarekha.in') {
-        entrySource = 'internal';
-      } else if (/(^|\.)google\.|(^|\.)bing\.|(^|\.)yahoo\.|(^|\.)duckduckgo\.|(^|\.)brave\./.test(host)) {
-        entrySource = 'search';
-      } else if (/(^|\.)(instagram\.com|facebook\.com|fb\.com|youtube\.com|youtu\.be|tiktok\.com|x\.com|twitter\.com|reddit\.com|pinterest\.com)$/.test(host)) {
-        entrySource = 'social';
+    const now = Date.now();
+    const params = new URLSearchParams(window.location.search);
+    const utmSource = String(params.get('utm_source') || '').trim().toLowerCase();
+    const utmMedium = String(params.get('utm_medium') || '').trim().toLowerCase();
+    const explicitCampaignSource = utmSource || utmMedium;
+
+    if (explicitCampaignSource) {
+      entrySource = /google|bing|yahoo|search|organic/.test(explicitCampaignSource)
+        ? 'search'
+        : /social|instagram|facebook|youtube|tiktok|twitter|reddit|pinterest/.test(explicitCampaignSource)
+          ? 'social'
+          : 'referral';
+      window.sessionStorage.setItem(READER_ATTRIBUTION_STORAGE_KEY, JSON.stringify({ source: entrySource, capturedAt: now }));
+    } else {
+      const stored = JSON.parse(window.sessionStorage.getItem(READER_ATTRIBUTION_STORAGE_KEY) || 'null');
+      const storedAt = Number(stored?.capturedAt || 0);
+      if (stored && READER_ENTRY_SOURCES.has(String(stored.source || '')) && now - storedAt < READER_ATTRIBUTION_SESSION_MS) {
+        entrySource = stored.source;
       } else {
-        entrySource = 'referral';
+        const referrer = document.referrer ? new URL(document.referrer) : null;
+        entrySource = classifyReaderSource(referrer?.hostname || '');
+        window.sessionStorage.setItem(READER_ATTRIBUTION_STORAGE_KEY, JSON.stringify({ source: entrySource, capturedAt: now }));
       }
     }
   } catch {
@@ -601,6 +623,7 @@ function AdminRoute({ onExit }) {
 }
 function useHashRoute() { const [route, setRoute] = useState(() => getSiteRoute()); useEffect(() => { const update = () => setRoute(getSiteRoute()); window.addEventListener('hashchange', update); window.addEventListener('popstate', update); return () => { window.removeEventListener('hashchange', update); window.removeEventListener('popstate', update); }; }, []); return route; }
 export default function App() { const route = useHashRoute(); const [chapters, setChapters] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  useEffect(() => { getReaderAnalyticsContext(); }, []);
   useEffect(() => {
     const routeUrl = new URL(route === 'home' ? '/' : '/' + route, SITE_URL);
     const pathname = routeUrl.pathname.replace(/^\/+|\/+$/g, '');
