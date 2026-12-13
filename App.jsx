@@ -259,15 +259,16 @@ function finishReaderJourney(session, reason, nextChapterId = null) {
   });
 }
 
+const READER_ENTRY_SOURCES = new Set(['direct', 'search', 'social', 'internal', 'referral', 'unknown']);
 const READER_ATTRIBUTION_STORAGE_KEY = 'atma-reader-attribution-v1';
 const READER_ATTRIBUTION_SESSION_MS = 30 * 60 * 1000;
 
 function classifyReaderSource(host) {
-  const normalized = String(host || '').toLowerCase().replace(/^www\\./, '');
+  const normalized = String(host || '').toLowerCase().replace(/^www\./, '');
   if (!normalized) return 'direct';
-  if (normalized === window.location.hostname.toLowerCase().replace(/^www\\./, '') || normalized === 'atmarekha.in') return 'internal';
-  if (/(^|\\.)google\\.|(^|\\.)bing\\.|(^|\\.)yahoo\\.|(^|\\.)duckduckgo\\.|(^|\\.)brave\\./.test(normalized)) return 'search';
-  if (/(^|\\.)(instagram\\.com|facebook\\.com|fb\\.com|youtube\\.com|youtu\\.be|tiktok\\.com|x\\.com|twitter\\.com|reddit\\.com|pinterest\\.com)$/.test(normalized)) return 'social';
+  if (normalized === window.location.hostname.toLowerCase().replace(/^www\./, '') || normalized === 'atmarekha.in') return 'internal';
+  if (/(^|\.)google\.|(^|\.)bing\.|(^|\.)yahoo\.|(^|\.)duckduckgo\.|(^|\.)brave\./.test(normalized)) return 'search';
+  if (/(^|\.)(instagram\.com|facebook\.com|fb\.com|youtube\.com|youtu\.be|tiktok\.com|x\.com|twitter\.com|reddit\.com|pinterest\.com)$/.test(normalized)) return 'social';
   return 'referral';
 }
 
