@@ -200,6 +200,10 @@ try {
   assert.ok(pdlplHtml.includes('"isAccessibleForFree":true'));
   assert.ok(sitemapXml.includes('<loc>https://www.atmarekha.in' + pdlplPath + '</loc>'), 'Sitemap must include published PDPKL chapter URLs.');
   assert.ok(!sitemapXml.includes('Unreleased PDPKL chapter'), 'Draft PDPKL chapters must not be included in the sitemap.');
+  const missingPdlpl = await worker.fetch(new Request('https://www.atmarekha.in/pal-do-pal-ke-lamhe/chapter/missing-33333333-3333-4333-8333-333333333333'), env);
+  assert.equal(missingPdlpl.status, 404, 'Unknown PDPKL chapter URLs must return a real 404.');
+  assert.equal(missingPdlpl.headers.get('x-robots-tag'), 'noindex, nofollow, noarchive');
+
 
   const largeChapterRows = Array.from({ length: 501 }, (_, index) => ({
     id: "pagination-" + (index + 1),
