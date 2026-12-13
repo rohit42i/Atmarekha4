@@ -110,6 +110,31 @@ function readJpegDimensions(bytes) {
   throw new Error("Unable to read Open Graph JPEG dimensions.");
 }
 
+async function getPublishedPdlplChapterPath() {
+  const supabaseUrl = String(process.env.SUPABASE_URL || '').trim();
+  const publishableKey = String(process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
+  assert.ok(supabaseUrl && publishableKey, 'Live smoke test requires the public Supabase URL and publishable key.');
+  const endpoint = new URL('/rest/v1/pal_do_pal_ke_lamhe_chapters', supabaseUrl);
+  endpoint.searchParams.set('select', 'id,title,language,status');
+  endpoint.searchParams.set('status', 'ilike.published');
+  endpoint.searchParams.set('order', 'chapter_number.asc.nullsfirst,created_at.asc,id.asc');
+  endpoint.searchParams.set('limit', '1');
+  const response = await fetch(endpoint, {
+    headers: { apikey: publishableKey, Authorization: 'Bearer ' + publishableKey, Accept: 'application/json' },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  assert.equal(response.status, 200, 'Supabase must expose published PDPKL chapter metadata to the public reader.');
+  const rows = await response.json();
+  assert.ok(Array.isArray(rows), 'Published PDPKL chapter lookup must return an array.');
+  const chapter = rows.find(row => String(row.status || '').trim().toLowerCase() === 'published');
+  if (!chapter) return null;
+  assert.match(String(chapter.id || ''), /^[0-9a-f-]{36}$/i, 'Published PDPKL chapter must have a UUID.');
+  const slug = String(chapter.title || 'chapter').toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'chapter';
+  return '/pal-do-pal-ke-lamhe/chapter/' + slug + '-' + chapter.id
+    + (String(chapter.language || 'hi').toLowerCase() === 'en' ? '?lang=en' : '');
+}
+
 async function assertOk(url, label) {
   const response = await fetchWithRetry(url, { redirect: "follow" });
   assert.ok(response.status >= 200 && response.status < 400, label + " returned HTTP " + response.status + ": " + url);
@@ -177,6 +202,9 @@ for (const match of html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
 }
 assert.ok(assetRefs.size > 0, "No same-origin script/style/image assets were found in the homepage shell.");
 
+const pdlplChapterRoute = await getPublishedPdlplChapterPath();
+if (pdlplChapterRoute) PUBLIC_ROUTES.push(pdlplChapterRoute);
+
 for (const route of PUBLIC_ROUTES) {
   const response = await assertOk(new URL(route, ROOT).href, "Public route " + route);
   assert.equal(response.status, 200, "Public route must return HTTP 200: " + route);
@@ -205,6 +233,16 @@ for (const value of listedUrls) {
 }
 assert.ok(sitemapPaths.has("/chapter/1"), "Published Chapter 1 must be present in the sitemap.");
 assert.ok(sitemapPaths.has("/chapter/2"), "Published Chapter 2 must be present in the sitemap.");
+if (pdlplChapterRoute) {
+  assert.ok(sitemapPaths.has(pdlplChapterRoute), 'Published PDPKL chapter must be present in the sitemap.');
+  const pdlplResponse = await assertOk(new URL(pdlplChapterRoute, ROOT).href, 'Published PDPKL chapter route');
+  assert.equal(pdlplResponse.status, 200, 'Published PDPKL chapter route must return HTTP 200.');
+  const pdlplHtml = await pdlplResponse.text();
+  assert.ok(pdlplHtml.includes('Pal Do Pal Ke Lamhe |'), 'PDPKL chapter route must return a chapter-specific title.');
+  assert.ok(pdlplHtml.includes('rel="canonical" href="' + new URL(pdlplChapterRoute, ROOT).href + '"'), 'PDPKL chapter route must declare its canonical URL.');
+  assert.ok(pdlplHtml.includes('"@type":"ComicIssue"'), 'PDPKL chapter route must include ComicIssue structured data.');
+  assert.ok(pdlplHtml.includes('"isAccessibleForFree":true'), 'PDPKL chapter structured data must declare free access.');
+}
 
 console.log("Live site smoke test passed: HTTPS redirect, homepage security headers, " +
   PUBLIC_ROUTES.length + " fixed public routes, " + sitemapPaths.size +
