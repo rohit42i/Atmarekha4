@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { sanitizeStoryHtml, slugifyStory } from './storyContent';
 import './stories.css';
@@ -9,7 +9,7 @@ function RichEditor({ value, onChange }) {
   const [font, setFont] = useState('Georgia');
   const [size, setSize] = useState('18px');
   const [align, setAlign] = useState('left');
-  const apply = (command, arg) => { document.execCommand(command,false,arg); document.getElementById('story-rich-editor')?.focus(); };
+  const apply = (command, arg) => { document.execCommand(command,false,arg); editorRef.current?.focus(); };
   const style = () => apply('styleWithCSS',true);
   return <div className="story-editor-wrap"><div className="story-toolbar">
     <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);apply('fontName',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Trebuchet MS</option></select>
@@ -18,7 +18,7 @@ function RichEditor({ value, onChange }) {
     <button type="button" onClick={()=>apply('bold')}>Bold</button><button type="button" onClick={()=>apply('italic')}>Italic</button><button type="button" onClick={()=>apply('underline')}>Underline</button><button type="button" onClick={()=>apply('insertUnorderedList')}>• List</button><button type="button" onClick={()=>apply('insertOrderedList')}>1. List</button>
     <select aria-label="Text alignment" value={align} onChange={e=>{setAlign(e.target.value);apply('justify'+e.target.value[0].toUpperCase()+e.target.value.slice(1));}}><option value="left">Align left</option><option value="center">Centre</option><option value="right">Align right</option><option value="full">Justify</option></select>
     <button type="button" onClick={()=>apply('insertHorizontalRule')}>Divider</button><button type="button" onClick={()=>apply('removeFormat')}>Clear format</button>
-  </div><div id="story-rich-editor" className="story-rich-editor" contentEditable suppressContentEditableWarning onInput={e=>onChange(sanitizeStoryHtml(e.currentTarget.innerHTML))} dangerouslySetInnerHTML={{__html:value}}/><p className="story-editor-hint">Formatting is saved with the chapter. Use headings for scene breaks and subheadings.</p></div>;
+  </div><div ref={editorRef} id="story-rich-editor" className="story-rich-editor" contentEditable suppressContentEditableWarning onInput={e=>onChange(sanitizeStoryHtml(e.currentTarget.innerHTML))} /><p className="story-editor-hint">Formatting is saved with the chapter. Use headings for scene breaks and subheadings.</p></div>;
 }
 
 export default function StoryAdmin() {
@@ -28,7 +28,7 @@ export default function StoryAdmin() {
   useEffect(()=>{refresh().catch(e=>setMessage(e.message));},[]);
   const loadChapters = async id => { const {data,error}=await supabase.from('story_chapters').select('*').eq('story_id',id).order('chapter_number'); if(error) throw error; setChapters(data||[]); };
   const selectStory = async id => { setSelected(id); setEditingChapter(''); setChapter(blankChapter()); if(id){ const found=stories.find(s=>s.id===id); if(found) setStory({...found,genre:(found.genre||[]).join(', ')}); await loadChapters(id); } else {setStory(blankStory());setChapters([]);} };
-  const saveStory = async e => { e.preventDefault(); setBusy(true);setMessage(''); try { const payload={...story,slug:story.slug||slugifyStory(story.title),genre:story.genre.split(',').map(x=>x.trim()).filter(Boolean),published_at:story.status==='published'?(current?.published_at||new Date().toISOString()):null}; delete payload.id;delete payload.created_at;delete payload.updated_at; const query=selected?supabase.from('stories').update(payload).eq('id',selected):supabase.from('stories').insert(payload).select('id').single(); const {data,error}=await query;if(error)throw error; const id=selected||data.id; await refresh();setSelected(id);setMessage('Story saved.'); } catch(e){setMessage(e.message);} finally{setBusy(false);} };
+  const saveStory = async e => { e.preventDefault(); setBusy(true);setMessage(''); try { const payload={...story,slug:story.slug||slugifyStory(story.title),genre:story.genre.split(',').map(x=>x.trim()).filter(Boolean),published_at:story.status==='published'?(current?.published_at||new Date().toISOString()):null}; delete payload.id;delete payload.created_at;delete payload.updated_at; const query=selected?supabase.from('stories').update(payload).eq('id',selected):supabase.from('stories').insert(payload).select('id').single(); const {data,error}=await query;if(error)throw error; const id=selected||data.id; await refresh();setSelected(id);setStory({...payload,genre:payload.genre.join(', ')});setMessage('Story saved.'); } catch(e){setMessage(e.message);} finally{setBusy(false);} };
   const saveChapter = async e => { e.preventDefault(); if(!selected){setMessage('Save the story first.');return;} setBusy(true);setMessage('');try{const payload={...chapter,story_id:selected,chapter_number:Number(chapter.chapter_number),slug:chapter.slug||slugifyStory(chapter.title),content_html:sanitizeStoryHtml(chapter.content_html),published_at:chapter.status==='published'?(chapters.find(c=>c.id===editingChapter)?.published_at||new Date().toISOString()):null};delete payload.id;delete payload.created_at;delete payload.updated_at;const query=editingChapter?supabase.from('story_chapters').update(payload).eq('id',editingChapter):supabase.from('story_chapters').insert(payload);const {error}=await query;if(error)throw error;await loadChapters(selected);setChapter(blankChapter());setEditingChapter('');setMessage('Chapter saved.');}catch(e){setMessage(e.message);}finally{setBusy(false);}};
   const editChapter = item => {setEditingChapter(item.id);setChapter({...item,chapter_number:String(item.chapter_number)});};
   const deleteChapter = async id => {if(!confirm('Delete this chapter permanently?'))return;const {error}=await supabase.from('story_chapters').delete().eq('id',id);if(error)setMessage(error.message);else{await loadChapters(selected);setMessage('Chapter deleted.');}};
