@@ -15,6 +15,7 @@ const SECURITY_HEADERS = {
 const STATIC_SEO = {
   "/": ["Atma Rekha | Fantasy Adventure Comic", "Read Atma Rekha, a fantasy adventure comic about missing memories and mysterious powers. All published chapters are free to read."],
   "/chapters": ["Atma Rekha | Chapter List", "Browse Atma Rekha chapters in Hindi written in Roman script and English. Read the fantasy adventure comic by Arkesh Kaalvantik."],
+  "/stories": ["Stories | Atma Rekha", "Discover original stories and novels by Arkesh Kaalvantik. Read published chapters free on Atma Rekha."],
   "/info/about": ["Atma Rekha | About the Creator", "Meet Arkesh Kaalvantik, the creator of Atma Rekha, a fantasy adventure comic published in Roman Hindi and English."],
   "/info/contact": ["Atma Rekha | Contact", "Contact the creator of Atma Rekha for reader support, publication enquiries, or website feedback."],
   "/info/report": ["Atma Rekha | Report a Problem", "Report a website issue, content concern, or accessibility problem to the Atma Rekha team."],
@@ -63,7 +64,8 @@ function privatePath(path) {
 }
 
 function knownPath(path) {
-  if (path === "/" || path === "/chapters" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
+  if (path === "/" || path === "/chapters" || path === "/stories" || path === "/privacy-center" || path === "/pal-do-pal-ke-lamhe") return true;
+  if (/^\/stories\/[^/]+(?:\/[^/]+)?$/.test(path)) return true;
   if (/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-[0-9a-f-]{36}$/i.test(path)) return true;
   if (/^\/info\/(?:about|contact|report|privacy|terms)$/.test(path)) return true;
   if (/^\/chapter\/\d+(?:\.\d+)?$/.test(path) || /^\/chapter\/special\/[^/]+$/.test(path)) return true;
@@ -245,7 +247,7 @@ function buildNoScriptFallback(path, url, chapters) {
     return link(chapterPath(row), label + " (" + (normalizeLanguage(row.language) === "en" ? "English" : "Hindi, Roman script") + ")");
   }).join("");
   const nav = '<nav aria-label="Official Atma Rekha pages"><ul>' +
-    link("/", "Atma Rekha homepage") + link("/chapters", "Chapter list") +
+    link("/", "Atma Rekha homepage") + link("/chapters", "Chapter list") + link("/stories", "Stories and novels") +
     link("/info/about", "About the creator") + link("/info/contact", "Contact") +
     link("/pal-do-pal-ke-lamhe", "Pal Do Pal Ke Lamhe") + '</ul></nav>';
   let body = "";
@@ -277,6 +279,27 @@ function buildNoScriptFallback(path, url, chapters) {
   return '<noscript><main class="seo-no-script-content">' + body + nav + '</main></noscript>';
 }
 
+async function fetchStoryRows(env, table, params) {
+  const base = String(env.SUPABASE_URL || SUPABASE_URL).replace(/\/+$/, "");
+  const key = String(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || PUBLIC_SUPABASE_KEY);
+  const endpoint = new URL(base + "/rest/v1/" + table);
+  for (const [name, value] of Object.entries(params)) endpoint.searchParams.set(name, value);
+  const response = await fetch(endpoint, { headers: { apikey:key, Authorization:"Bearer "+key, Accept:"application/json" }, signal:AbortSignal.timeout(3000) });
+  if (!response.ok) throw new Error("Story lookup failed");
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error("Invalid story response");
+  return rows;
+}
+async function loadStorySeo(env, slug, chapterSlug) {
+  const fields = "id,title,slug,synopsis,author_name,genre,cover_url,seo_title,seo_description,published_at";
+  if (!slug) return { stories:await fetchStoryRows(env,"stories",{select:fields,status:"eq.published",published_at:"lte."+new Date().toISOString(),order:"published_at.desc",limit:"100"}) };
+  const rows = await fetchStoryRows(env,"stories",{select:fields,slug:"eq."+slug,status:"eq.published",published_at:"lte."+new Date().toISOString(),limit:"1"});
+  const story = rows[0];
+  if (!story) return { story:null };
+  const chapters = await fetchStoryRows(env,"story_chapters",{select:"id,title,slug,chapter_number,seo_title,seo_description,published_at",story_id:"eq."+story.id,status:"eq.published",published_at:"lte."+new Date().toISOString(),order:"chapter_number.asc",limit:"500"});
+  return { story, chapters, chapter:chapterSlug ? chapters.find(item=>item.slug===chapterSlug) || null : null };
+}
+
 async function addServerSeo(request, response, env) {
   const url = new URL(request.url);
   const path = url.pathname === "/" ? "/" : "/" + url.pathname.replace(/^\/+|\/+$/g, "");
@@ -284,6 +307,7 @@ async function addServerSeo(request, response, env) {
   const isPrivate = privatePath(path);
   const isKnown = knownPath(path);
   let chapterResolved = null;
+  let storyResolved = null;
 
   if (!isKnown && response.status === 200 && (headers.get("Content-Type") || "").toLowerCase().includes("text/html")) {
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -356,6 +380,29 @@ async function addServerSeo(request, response, env) {
     }
   }
 
+
+  if (path === "/stories" || /^\/stories\/[^/]+(?:\/[^/]+)?$/.test(path)) {
+    try {
+      const parts=path.split("/").filter(Boolean), slug=parts[1]||"", chapterSlug=parts[2]||"";
+      const data=await loadStorySeo(env,slug,chapterSlug), story=data.story, selected=data.chapter;
+      storyResolved=!slug || Boolean(story && (!chapterSlug || selected));
+      if (!storyResolved) { html=setMeta(html,"name","robots","noindex,nofollow,noarchive"); headers.set("X-Robots-Tag","noindex, nofollow, noarchive"); }
+      else {
+        const title=selected?(selected.seo_title||selected.title+" | "+story.title):story?(story.seo_title||story.title+" | Atma Rekha Stories"):"Stories | Atma Rekha";
+        const description=String(selected?(selected.seo_description||story.synopsis):story?(story.seo_description||story.synopsis):"Discover original stories and novels by Arkesh Kaalvantik. Read published chapters free on Atma Rekha.").slice(0,160);
+        const cover=story && /^https:\/\//i.test(String(story.cover_url||""))?story.cover_url:DEFAULT_SHARE_IMAGE, canonical=SITE_ORIGIN+path;
+        html=setTitle(html,seoTitle(title,"Stories | Atma Rekha"));
+        html=setMeta(html,"name","description",description); html=setMeta(html,"name","robots","index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
+        html=setMeta(html,"property","og:type",selected?"article":"website"); html=setMeta(html,"property","og:site_name","Atma Rekha");
+        html=setMeta(html,"property","og:title",title); html=setMeta(html,"property","og:description",description); html=setMeta(html,"property","og:url",canonical); html=setMeta(html,"property","og:image",cover);
+        html=setMeta(html,"name","twitter:card","summary_large_image"); html=setMeta(html,"name","twitter:title",title); html=setMeta(html,"name","twitter:description",description); html=setMeta(html,"name","twitter:image",cover); html=setCanonical(html,canonical);
+        const schema=selected?{"@type":"Chapter",name:selected.title,isPartOf:{"@type":"Book",name:story.title,author:{"@type":"Person",name:story.author_name}},datePublished:selected.published_at,url:canonical}:story?{"@type":"Book",name:story.title,description,author:{"@type":"Person",name:story.author_name},genre:story.genre,image:cover,url:canonical,datePublished:story.published_at}:{"@type":"CollectionPage",name:"Atma Rekha Stories",description,url:canonical};
+        html=addJsonLd(html,[schema]);
+        const content=story?'<h1>'+escapeHtml(selected?selected.title:story.title)+'</h1><p>'+escapeHtml(description)+'</p><ul>'+(data.chapters||[]).map(item=>'<li><a href="/stories/'+encodeURIComponent(story.slug)+'/'+encodeURIComponent(item.slug)+'">Chapter '+escapeHtml(item.chapter_number)+': '+escapeHtml(item.title)+'</a></li>').join("")+'</ul>':'<h1>Stories</h1><p>'+escapeHtml(description)+'</p><ul>'+(data.stories||[]).map(item=>'<li><a href="/stories/'+encodeURIComponent(item.slug)+'">'+escapeHtml(item.title)+'</a></li>').join("")+'</ul>';
+        if(!html.includes("seo-no-script-content")) html=html.replace("</body>",'<noscript><main class="seo-no-script-content">'+content+'</main></noscript></body>');
+      }
+    } catch (_) {}
+  }
 
   if (/^\/pal-do-pal-ke-lamhe\/chapter\/[^/]+-[0-9a-f-]{36}$/i.test(path)) {
     try {
@@ -512,7 +559,7 @@ async function addServerSeo(request, response, env) {
     headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     headers.set("CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=60");
   }
-  return new Response(html, { status: chapterResolved === false ? 404 : response.status, statusText: chapterResolved === false ? "Not Found" : response.statusText, headers });
+  return new Response(html, { status: chapterResolved === false || storyResolved === false ? 404 : response.status, statusText: chapterResolved === false || storyResolved === false ? "Not Found" : response.statusText, headers });
 }
 
 
