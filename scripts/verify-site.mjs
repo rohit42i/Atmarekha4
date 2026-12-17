@@ -114,6 +114,8 @@ const required = [
   ['PalDoPalKeLamhe.jsx', 'chapters.find(item => String(item.id) === String(currentReaderId))'],
   ['StoryAdmin.jsx', 'The story and each chapter must be published separately; Drafts stay private.'],
   ['PalDoPalKeLamhe.jsx', 'href={pdlplChapterPath(chapter)}'],
+  ['PalDoPalKeLamhe.jsx', '  pdlplChapterPath,'],
+  ['PalDoPalKeLamhe.jsx', '  pdlplChapterIdFromPath,'],
 
   ['PalDoPalKeLamhe.jsx', "window.history.pushState({}, '', pdlplChapterPath(chapter))"],
   ['routes.js', "export function isPdlplChapterPath(pathname = '')"],
@@ -156,7 +158,7 @@ const required = [
   ['AdminPanel.jsx', 'data-admin-theme={adminTheme}'],
   ['AdminPanel.jsx', 'ar-admin-poppins-font'],
   // Theme preference is scoped to the admin root and admin-only portal surfaces.
-  ['AdminPanel.jsx', "body.setAttribute('data-admin-theme', adminTheme)'],
+  ['AdminPanel.jsx', "body.setAttribute('data-admin-theme', adminTheme)"],
   ['AdminUtilityRail.jsx', 'aria-label="Dashboard overview and quick actions"'],
   ['AdminUtilityRail.jsx', 'strokeDashoffset={offset}'],
   ['AdminUtilityRail.jsx', 'Content health'],
