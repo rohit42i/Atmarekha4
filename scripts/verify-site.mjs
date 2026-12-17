@@ -38,7 +38,7 @@ const required = [
   ['AdminPanel.jsx', "key: 'Stories', icon: 'book', label: 'Stories & Novels'"],
   ['worker.js', 'loadStorySeo'],
   ['worker.js', 'loadAllPublishedStories'],
-  ['supabase/migrations/20261217190000_independent_stories_platform.sql', 'create table if not exists public.story_chapters'],
+  ['supabase/migrations/20261217134008_independent_stories_platform.sql', 'create table if not exists public.story_chapters'],
   ['public/sitemap.xml', 'https://www.atmarekha.in/stories'],
   ['public/llms.txt', 'https://www.atmarekha.in/stories'],
   ['UserAuth.jsx', "from './formUX.js'"],
