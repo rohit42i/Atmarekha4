@@ -60,7 +60,7 @@ export default function StoriesPages({ route }) {
     if (loading) return;
     const path = '/stories' + (slug ? '/' + slug : '') + (chapterSlug ? '/' + chapterSlug : '');
     const title = chapter ? (chapter.seo_title || chapter.title + ' | ' + story.title) : story ? (story.seo_title || story.title + ' | Atma Rekha Stories') : 'Stories | Atma Rekha';
-    const description = chapter ? (chapter.seo_description || story.synopsis) : story ? (story.seo_description || story.synopsis) : 'Discover original stories and novels from Atma Rekha.';
+    const description = chapter ? (chapter.seo_description || story.synopsis) : story ? (story.seo_description || story.synopsis) : 'Discover original stories and novels from Atma Rekha.').slice(0,160);
     document.documentElement.lang = 'en-IN';
     document.title = title;
     setMeta('description',description); setMeta('og:title',title,'property'); setMeta('og:description',description,'property'); setMeta('og:type',chapter ? 'article' : 'website','property'); setMeta('og:url',ORIGIN + path,'property');
