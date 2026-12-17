@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import Footer from './Footer';
 import { sanitizeStoryHtml } from './storyContent';
 import './stories.css';
 
@@ -60,9 +61,10 @@ export default function StoriesPages({ route }) {
     const path = '/stories' + (slug ? '/' + slug : '') + (chapterSlug ? '/' + chapterSlug : '');
     const title = chapter ? (chapter.seo_title || chapter.title + ' | ' + story.title) : story ? (story.seo_title || story.title + ' | Atma Rekha Stories') : 'Stories | Atma Rekha';
     const description = chapter ? (chapter.seo_description || story.synopsis) : story ? (story.seo_description || story.synopsis) : 'Discover original stories and novels from Atma Rekha.';
+    document.documentElement.lang = 'en-IN';
     document.title = title;
     setMeta('description',description); setMeta('og:title',title,'property'); setMeta('og:description',description,'property'); setMeta('og:type',chapter ? 'article' : 'website','property'); setMeta('og:url',ORIGIN + path,'property');
-    setMeta('twitter:card','summary'); setMeta('twitter:title',title); setMeta('twitter:description',description);
+    setMeta('twitter:card','summary_large_image'); setMeta('twitter:title',title); setMeta('twitter:description',description);
     setCanonical(path);
     const graph = chapter ? {'@context':'https://schema.org','@type':'Chapter','name':chapter.title,'isPartOf':{'@type':'Book','name':story.title,'author':{'@type':'Person','name':story.author_name}},'datePublished':chapter.published_at,'url':ORIGIN+path} : story ? {'@context':'https://schema.org','@type':'Book','name':story.title,'description':description,'author':{'@type':'Person','name':story.author_name},'genre':story.genre,'url':ORIGIN+path} : {'@context':'https://schema.org','@type':'CollectionPage','name':'Atma Rekha Stories','url':ORIGIN+path};
     let script = document.getElementById('story-jsonld'); if (!script) { script=document.createElement('script'); script.id='story-jsonld'; script.type='application/ld+json'; document.head.appendChild(script); }
@@ -70,11 +72,11 @@ export default function StoriesPages({ route }) {
     return () => { document.getElementById('story-jsonld')?.remove(); };
   }, [loading, slug, chapterSlug, story, chapter]);
 
-  if (loading) return <main className="stories-page"><p>Loading stories…</p></main>;
-  if (error) return <main className="stories-page"><h1>Story unavailable</h1><p>{error}</p><a href="/stories">Browse stories</a></main>;
-  if (!slug) return <main className="stories-page"><header><span>ATMA REKHA · FICTION</span><h1>Stories</h1><p>Original stories, one chapter at a time.</p></header><div className="stories-grid">{stories.map(item=><a className="story-card" href={'/stories/'+item.slug} key={item.id}>{item.cover_url && <img src={item.cover_url} alt="" loading="lazy"/>}<div><span>{(item.genre||[]).join(' · ')}</span><h2>{item.title}</h2><p>{item.synopsis}</p><small>By {item.author_name}</small></div></a>)}</div>{!stories.length && <p>New stories are on their way.</p>}</main>;
-  if (!chapterSlug) return <main className="stories-page"><a href="/stories">← All stories</a><header>{story.cover_url && <img className="story-cover" src={story.cover_url} alt=""/>}<span>ATMA REKHA · FICTION</span><h1>{story.title}</h1><p>{story.synopsis}</p><small>By {story.author_name} · {(story.genre||[]).join(' · ')}</small></header><h2>Chapters</h2><ol className="story-chapter-list">{chapters.map(item=><li key={item.id}><a href={'/stories/'+slug+'/'+item.slug}><span>Chapter {item.chapter_number}</span><strong>{item.title}</strong></a></li>)}</ol>{!chapters.length && <p>Chapters coming soon.</p>}</main>;
+  if (loading) return <><main className="stories-page"><p>Loading stories…</p></main><Footer/></>;
+  if (error) return <><main className="stories-page"><h1>Story unavailable</h1><p>{error}</p><a href="/stories">Browse stories</a></main><Footer/></>;
+  if (!slug) return <><main className="stories-page"><header><span>ATMA REKHA · FICTION</span><h1>Stories</h1><p>Original stories, one chapter at a time.</p></header><div className="stories-grid">{stories.map(item=><a className="story-card" href={'/stories/'+item.slug} key={item.id}>{item.cover_url && <img src={item.cover_url} alt="" loading="lazy"/>}<div><span>{(item.genre||[]).join(' · ')}</span><h2>{item.title}</h2><p>{item.synopsis}</p><small>By {item.author_name}</small></div></a>)}</div>{!stories.length && <p>New stories are on their way.</p>}</main><Footer/></>;
+  if (!chapterSlug) return <><main className="stories-page"><a href="/stories">← All stories</a><header>{story.cover_url && <img className="story-cover" src={story.cover_url} alt=""/>}<span>ATMA REKHA · FICTION</span><h1>{story.title}</h1><p>{story.synopsis}</p><small>By {story.author_name} · {(story.genre||[]).join(' · ')}</small></header><h2>Chapters</h2><ol className="story-chapter-list">{chapters.map(item=><li key={item.id}><a href={'/stories/'+slug+'/'+item.slug}><span>Chapter {item.chapter_number}</span><strong>{item.title}</strong></a></li>)}</ol>{!chapters.length && <p>Chapters coming soon.</p>}</main>;
   const index = chapters.findIndex(item=>item.id===chapter.id);
   const prev = chapters[index-1], next = chapters[index+1];
-  return <main className="story-reader"><nav><a href={'/stories/'+slug}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><article className="story-prose" dangerouslySetInnerHTML={{__html:sanitizeStoryHtml(chapter.content_html)}}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+slug+'/'+prev.slug}>← Previous</a>}{next && <a href={'/stories/'+slug+'/'+next.slug}>Next →</a>}</footer></main>;
+  return <main className="story-reader"><nav><a href={'/stories/'+slug}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><article className="story-prose" dangerouslySetInnerHTML={{__html:sanitizeStoryHtml(chapter.content_html)}}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+slug+'/'+prev.slug}>← Previous</a>}{next && <a href={'/stories/'+slug+'/'+next.slug}>Next →</a>}</footer></main><Footer/>;
 }
