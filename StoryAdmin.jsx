@@ -5,15 +5,16 @@ import './stories.css';
 
 const blankStory = () => ({ title:'', slug:'', synopsis:'', cover_url:'', author_name:'Arkesh Kaalvantik', genre:'', status:'draft', seo_title:'', seo_description:'' });
 const blankChapter = () => ({ title:'', slug:'', chapter_number:'', content_html:'', status:'draft', seo_title:'', seo_description:'' });
-function RichEditor({ value, onChange }) {\n  const editorRef = useRef(null);\n  useEffect(() => { if (editorRef.current && document.activeElement !== editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value || ''; }, [value]);
+function RichEditor({ value, onChange }) {
+  const editorRef = useRef(null);\n  useEffect(() => { if (editorRef.current && document.activeElement !== editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value || ''; }, [value]);
   const [font, setFont] = useState('Georgia');
   const [size, setSize] = useState('18px');
   const [align, setAlign] = useState('left');
   const apply = (command, arg) => { document.execCommand(command,false,arg); editorRef.current?.focus(); };
   const style = () => apply('styleWithCSS',true);
   return <div className="story-editor-wrap"><div className="story-toolbar">
-    <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);apply('fontName',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Trebuchet MS</option></select>
-    <select aria-label="Font size" value={size} onChange={e=>{setSize(e.target.value);style();apply('fontSize','4');}}><option value="16px">16 px</option><option value="18px">18 px</option><option value="20px">20 px</option><option value="22px">22 px</option><option value="24px">24 px</option></select>
+    <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);style();apply('fontName',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Trebuchet MS</option></select>
+    <select aria-label="Font size" value={size} onChange={e=>{setSize(e.target.value);style();apply('fontSize',size==='16px'?'3':size==='18px'?'4':size==='20px'?'5':size==='22px'?'6':'7');}}><option value="16px">16 px</option><option value="18px">18 px</option><option value="20px">20 px</option><option value="22px">22 px</option><option value="24px">24 px</option></select>
     <select aria-label="Block style" onChange={e=>apply('formatBlock',e.target.value)}><option value="p">Paragraph</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Subheading</option><option value="blockquote">Quote</option></select>
     <button type="button" onClick={()=>apply('bold')}>Bold</button><button type="button" onClick={()=>apply('italic')}>Italic</button><button type="button" onClick={()=>apply('underline')}>Underline</button><button type="button" onClick={()=>apply('insertUnorderedList')}>• List</button><button type="button" onClick={()=>apply('insertOrderedList')}>1. List</button>
     <select aria-label="Text alignment" value={align} onChange={e=>{setAlign(e.target.value);apply('justify'+e.target.value[0].toUpperCase()+e.target.value.slice(1));}}><option value="left">Align left</option><option value="center">Centre</option><option value="right">Align right</option><option value="full">Justify</option></select>
