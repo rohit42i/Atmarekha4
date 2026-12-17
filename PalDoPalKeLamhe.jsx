@@ -450,11 +450,13 @@ export default function PalDoPalKeLamhe() {
     try {
       const rows = await buildPdlplChapters();
       const publishedRows = rows.filter(chapter => published(chapter));
-      const publishedChapters = publishedRows.filter(chapter => String(chapter.language || 'hi') === language);
 
-      setChapters(publishedChapters);
+      // Keep every published language available for deep-linked readers.
+      // The language preference should filter the list, not hide a chapter
+      // that was opened directly from a valid chapter URL.
+      setChapters(publishedRows);
 
-      const ids = publishedChapters.map(chapter => chapter.id);
+      const ids = publishedRows.map(chapter => chapter.id);
       try {
         const [counts, engagement] = await Promise.all([
           buildPdlplPageCounts(ids),
@@ -472,7 +474,7 @@ export default function PalDoPalKeLamhe() {
     } finally {
       setLoading(false);
     }
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     load();
@@ -488,8 +490,23 @@ export default function PalDoPalKeLamhe() {
   }, [route, language, pathChapterId]);
 
   const readerChapter = currentReaderId
-    ? chapters.find(item => item.id === currentReaderId) || null
+    ? chapters.find(item => String(item.id) === String(currentReaderId)) || null
     : null;
+
+  useEffect(() => {
+    if (loading || !chapters.length || chapters.some(item => item.language === language)) return;
+    const fallbackLanguage = chapters.some(item => item.language === 'hi') ? 'hi' : chapters[0].language;
+    setLanguage(fallbackLanguage);
+    try {
+      window.localStorage.setItem('pdlpl-language', fallbackLanguage);
+      const url = new URL(window.location.href);
+      if (fallbackLanguage === 'en') url.searchParams.set('lang', 'en');
+      else url.searchParams.delete('lang');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    } catch (error) {
+      console.warn('PDPKL language preference update skipped:', error);
+    }
+  }, [chapters, language, loading]);
 
   const openChapter = useCallback(chapter => {
     if (!chapter?.id) return;
@@ -504,7 +521,8 @@ export default function PalDoPalKeLamhe() {
 
   const visibleChapters = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const filtered = chapters.filter(chapter => !needle || [chapter.title, chapter.description, chapter.chapterNumber].some(value => String(value ?? '').toLowerCase().includes(needle)));
+    const languageChapters = chapters.filter(chapter => chapter.language === language);
+    const filtered = languageChapters.filter(chapter => !needle || [chapter.title, chapter.description, chapter.chapterNumber].some(value => String(value ?? '').toLowerCase().includes(needle)));
     const getNumber = chapter => {
       const value = Number(chapter.chapterNumber);
       return Number.isFinite(value) ? value : -Infinity;
@@ -516,13 +534,13 @@ export default function PalDoPalKeLamhe() {
       if (sort === 'oldest') return getNumber(a) - getNumber(b);
       return getNumber(a) - getNumber(b);
     });
-  }, [chapters, query, sort, stats]);
+  }, [chapters, language, query, sort, stats]);
 
   if (currentReaderId && readerChapter) {
     return (
       <Reader
         chapter={readerChapter}
-        chapters={chapters}
+        chapters={chapters.filter(item => item.language === readerChapter.language)}
         onBack={closeReader}
         onOpenChapter={openChapter}
       />
