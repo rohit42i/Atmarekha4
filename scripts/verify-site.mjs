@@ -116,7 +116,7 @@ const required = [
   ['routes.js', "export function isPdlplChapterPath(pathname = '')"],
   ['worker.js', 'async function loadPublishedPdlplChapters(env)'],
   ['worker.js', 'function findPdlplChapter(path, url, chapters)'],
-  ['worker.js', 'function buildSitemapXml(chapters, pdlplChapters = [])'],
+  ['worker.js', 'function buildSitemapXml(chapters, pdlplChapters = [], storiesData'],
   ['scripts/test-worker-seo.mjs', 'Sitemap must include published PDPKL chapter URLs.'],
   ['PalDoPalKeLamhe.jsx', "const urlLanguage = new URLSearchParams(window.location.search).get('lang');"],
   ['PalDoPalKeLamhe.jsx', "if (urlLanguage === 'en') return 'en';"],
@@ -1197,7 +1197,7 @@ if (!wranglerConfig.includes('run_worker_first = ["/*", "!/og-atmarekha.jpg"]'))
   console.error('CHECK FAILED: Open Graph share image must bypass Worker-first routing and be served directly as a static asset.');
   failed = true;
 }
-for (const route of ['/info/about', '/info/terms', '/info/privacy', '/info/contact', '/info/report', '/pal-do-pal-ke-lamhe']) {
+for (const route of ['/info/about', '/info/terms', '/info/privacy', '/info/contact', '/info/report', '/pal-do-pal-ke-lamhe', '/stories']) {
   if (!publicSitemap.includes('https://www.atmarekha.in' + route) ||
       !sitemapGenerator.includes(route)) {
     console.error('CHECK FAILED: public sitemap is missing a required public route:', route);
