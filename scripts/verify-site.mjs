@@ -114,6 +114,8 @@ const required = [
   ['PalDoPalKeLamhe.jsx', 'chapters.find(item => String(item.id) === String(currentReaderId))'],
   ['StoryAdmin.jsx', 'The story and each chapter must be published separately; Drafts stay private.'],
   ['PalDoPalKeLamhe.jsx', 'href={pdlplChapterPath(chapter)}'],
+  ['PalDoPalKeLamhe.jsx', '  pdlplChapterPath,'],
+  ['PalDoPalKeLamhe.jsx', '  pdlplChapterIdFromPath,'],
 
   ['PalDoPalKeLamhe.jsx', "window.history.pushState({}, '', pdlplChapterPath(chapter))"],
   ['routes.js', "export function isPdlplChapterPath(pathname = '')"],
