@@ -6,7 +6,8 @@ import './stories.css';
 const blankStory = () => ({ title:'', slug:'', synopsis:'', cover_url:'', author_name:'Arkesh Kaalvantik', genre:'', status:'draft', seo_title:'', seo_description:'' });
 const blankChapter = () => ({ title:'', slug:'', chapter_number:'', content_html:'', status:'draft', seo_title:'', seo_description:'' });
 function RichEditor({ value, onChange }) {
-  const editorRef = useRef(null);\n  useEffect(() => { if (editorRef.current && document.activeElement !== editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value || ''; }, [value]);
+  const editorRef = useRef(null);
+  useEffect(() => { if (editorRef.current && document.activeElement !== editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value || ''; }, [value]);
   const [font, setFont] = useState('Georgia');
   const [size, setSize] = useState('18px');
   const [align, setAlign] = useState('left');
