@@ -1,6 +1,6 @@
 export function slugifyStory(value = '') {
-  return String(value).toLowerCase().trim().normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'untitled';
+  return String(value).toLowerCase().trim().normalize('NFKC')
+    .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'untitled';
 }
 
 const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','UL','OL','LI','HR','A','SPAN','DIV','FIGURE','FIGCAPTION','IMG']);
