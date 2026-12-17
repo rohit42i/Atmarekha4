@@ -24,7 +24,9 @@ export function sanitizeStoryHtml(html = '') {
           if (styles) child.setAttribute('style', styles); else child.removeAttribute('style');
         } else if (child.tagName === 'A' && name === 'href') {
           try { const url = new URL(attr.value, window.location.origin); if (!['http:','https:','mailto:'].includes(url.protocol)) child.removeAttribute('href'); else child.setAttribute('rel','noopener noreferrer'); } catch { child.removeAttribute('href'); }
-        } else if (child.tagName === 'IMG' && (name === 'src' || name === 'alt')) {\n          if (name === 'src') { try { const url = new URL(attr.value, window.location.origin); if (url.protocol !== 'https:') child.removeAttribute('src'); } catch { child.removeAttribute('src'); } }\n        } else if (!(child.tagName === 'A' && name === 'target')) child.removeAttribute(attr.name);
+        } else if (child.tagName === 'IMG' && (name === 'src' || name === 'alt')) {
+          if (name === 'src') { try { const url = new URL(attr.value, window.location.origin); if (url.protocol !== 'https:') child.removeAttribute('src'); } catch { child.removeAttribute('src'); } }
+        } else if (!(child.tagName === 'A' && name === 'target')) child.removeAttribute(attr.name);
       });
       clean(child);
     });
