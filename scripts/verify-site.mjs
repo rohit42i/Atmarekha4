@@ -159,7 +159,7 @@ const required = [
   ['AdminUtilityRail.jsx', 'Content health'],
   ['admin-master-system.css', 'grid-template-columns:252px minmax(390px,1fr) 23rem'],
   ['admin-master-system.css', '@media (max-width: 980px)'],
-  ['admin-master-system.css', 'body.dark-theme-variables main.admin-page.ar-admin-v3'],
+  ['admin-master-system.css', 'main.admin-page.ar-admin-v3[data-admin-theme="dark"]'],
   ['worker.js', 'https://fonts.googleapis.com'],
   ['worker.js', 'https://fonts.gstatic.com'],
   ['public/_headers', 'https://fonts.googleapis.com'],
