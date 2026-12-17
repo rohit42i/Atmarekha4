@@ -4,7 +4,7 @@
 
 /* 1. Theme tokens */
 main.admin-page.ar-admin-v3 {
-  --admin-bg-primary: #ffffff;
+  --admin-bg-primary: #f6f7f8;
   --admin-bg: #ffffff;
   --admin-gold: #202020;
   --admin-gold-bright: #080808;
@@ -49,8 +49,8 @@ main.admin-page.ar-admin-v3 {
   --ar-work-raised: var(--admin-bg-secondary);
   --ar-work-surface: var(--admin-card-bg);
   --ar-work-text: var(--admin-text-primary);
-  --admin-bg-secondary: #f5f5f5;
-  --admin-bg-tertiary: #eeeeee;
+  --admin-bg-secondary: #ffffff;
+  --admin-bg-tertiary: #eef0f2;
   --admin-card-bg: #ffffff;
   --admin-text-primary: #171717;
   --admin-text-secondary: #555555;
@@ -94,7 +94,7 @@ main.admin-page.ar-admin-v3 {
 }
 main.admin-page.ar-admin-v3[data-admin-theme="dark"],
 body.dark-theme-variables main.admin-page.ar-admin-v3[data-admin-theme="dark"] {
-  --admin-bg-primary: #000000;
+  --admin-bg-primary: #111315;
   --admin-bg: #000000;
   --admin-gold: #eeeeee;
   --admin-gold-bright: #ffffff;
@@ -123,18 +123,18 @@ body.dark-theme-variables main.admin-page.ar-admin-v3[data-admin-theme="dark"] {
   --ar-work-raised: var(--admin-bg-secondary);
   --ar-work-surface: var(--admin-card-bg);
   --ar-work-text: var(--admin-text-primary);
-  --admin-bg-secondary: #050505;
-  --admin-bg-tertiary: #101010;
-  --admin-card-bg: #080808;
+  --admin-bg-secondary: #191c1f;
+  --admin-bg-tertiary: #24282c;
+  --admin-card-bg: #1b1f23;
   --admin-text-primary: #ffffff;
   --admin-text-secondary: #d0d0d0;
   --admin-text-muted: #b4b4b4;
-  --admin-border-color: #393939;
-  --admin-border-strong: #505050;
+  --admin-border-color: #343a40;
+  --admin-border-strong: #4a525a;
   --admin-button-bg: #eeeeee;
   --admin-button-text: #171717;
-  --admin-input-bg: #242424;
-  --admin-input-text: #f5f5f5;
+  --admin-input-bg: #15191c;
+  --admin-input-text: #f5f7f8;
   --admin-focus: #83b5ff;
   --admin-success: #5bd18b;
   --admin-danger: #ff7777;
@@ -142,7 +142,7 @@ body.dark-theme-variables main.admin-page.ar-admin-v3[data-admin-theme="dark"] {
   --admin-primary: #e8e8e8;
   --admin-primary-soft: #333333;
   --admin-positive-soft: #173a28;
-  --admin-sidebar: #000000;
+  --admin-sidebar: #15191c;
   --box-shadow: 0 2px 10px rgba(0,0,0,.28);
   color-scheme: dark !important;
 }
@@ -2428,8 +2428,8 @@ main.admin-page.ar-admin-v3 {
 }
 main.admin-page.ar-admin-v3[data-admin-theme="dark"] {
   color-scheme: dark !important;
-  background: #000000 !important;
-  color: #ffffff !important;
+  background: var(--admin-bg-primary) !important;
+  color: var(--admin-text-primary) !important;
 }
 main.admin-page.ar-admin-v3 :is(.ar-admin-app,.ar-admin-main,.ar-admin-content,.admin-stack,.ar-admin-dashboard,.ar-admin-workspace,.ar-admin-utility-rail) {
   background-color: var(--admin-bg-primary) !important;
@@ -2715,8 +2715,7 @@ body[data-admin-theme] .admin-command-palette-results > button.is-active {
 /* 12. Complete admin theme contract.
    Keep the admin root and body-level overlays in sync. Feature modules use both
    the current --admin-* tokens and older shared aliases; define both here. */
-main.admin-page.ar-admin-v3,
-body[data-admin-theme] {
+main.admin-page.ar-admin-v3 {
   --card-bg: var(--admin-card-bg);
   --text-color: var(--admin-text-primary);
   --surface-color: var(--admin-card-bg);
@@ -2793,11 +2792,14 @@ body[data-admin-theme="dark"] :is(
   background-color: rgba(0,0,0,.76) !important;
 }
 
-main.admin-page.ar-admin-v3[data-admin-theme] :is(input,select,textarea,button,[role="button"]) {
-  color: var(--admin-text-primary) !important;
-  background-color: var(--admin-bg-primary) !important;
-  border-color: var(--admin-border-color) !important;
-  caret-color: var(--admin-text-primary);
+main.admin-page.ar-admin-v3[data-admin-theme] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  color: var(--admin-input-text) !important;
+  background-color: var(--admin-input-bg) !important;
+  border-color: var(--admin-border-strong) !important;
+  caret-color: var(--admin-input-text);
+}
+main.admin-page.ar-admin-v3[data-admin-theme] :is(input[type="checkbox"],input[type="radio"]) {
+  accent-color: var(--admin-primary);
 }
 main.admin-page.ar-admin-v3[data-admin-theme="light"] ::placeholder,
 body[data-admin-theme="light"] :is(.ar-gcm-modal,.ar-health-panel,.ar-mod-modal,.ar-pro-panel,.ar-ops-panel,.ar-mgmt-panel,.community-admin-modal) ::placeholder {
