@@ -152,6 +152,7 @@ const required = [
   ['PrivacyRequestsAdmin.jsx', 'Mark erased & resolved'],
   ['AdminPanel.jsx', 'data-admin-theme={adminTheme}'],
   ['AdminPanel.jsx', 'ar-admin-poppins-font'],
+  // Theme preference is scoped to the admin root and admin-only portal surfaces.
   ['AdminPanel.jsx', "body.setAttribute('data-admin-theme', adminTheme)'],
   ['AdminUtilityRail.jsx', 'aria-label="Dashboard overview and quick actions"'],
   ['AdminUtilityRail.jsx', 'strokeDashoffset={offset}'],
