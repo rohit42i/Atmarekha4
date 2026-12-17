@@ -631,6 +631,7 @@ function useHashRoute() { const [route, setRoute] = useState(() => getSiteRoute(
 export default function App() { const route = useHashRoute(); const [chapters, setChapters] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   useEffect(() => { getReaderAnalyticsContext(); }, []);
   useEffect(() => {
+    if (route === 'stories' || route.startsWith('stories/')) return;
     const routeUrl = new URL(route === 'home' ? '/' : '/' + route, SITE_URL);
     const pathname = routeUrl.pathname.replace(/^\/+|\/+$/g, '');
     const routeParts = pathname ? pathname.split('/') : [];
