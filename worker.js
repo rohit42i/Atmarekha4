@@ -616,9 +616,31 @@ async function loadAllPublishedChapters(env) {
   return rows;
 }
 
-function buildSitemapXml(chapters, pdlplChapters = []) {
+async function loadAllPublishedStories(env) {
+  try {
+    const base=String(env.SUPABASE_URL||SUPABASE_URL).replace(/\/+$/,"");
+    const key=String(env.SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_ANON_KEY||PUBLIC_SUPABASE_KEY);
+    const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
+    const now=new Date().toISOString();
+    const fetchRows=async(table,select)=>{
+      const endpoint=new URL(base+"/rest/v1/"+table);
+      endpoint.searchParams.set("select",select); endpoint.searchParams.set("status","eq.published");
+      endpoint.searchParams.set("published_at","lte."+now); endpoint.searchParams.set("order","published_at.desc"); endpoint.searchParams.set("limit","1000");
+      const response=await fetch(endpoint,{headers,signal:AbortSignal.timeout(3000)});
+      if(!response.ok) throw new Error("Published story sitemap lookup failed");
+      const rows=await response.json(); if(!Array.isArray(rows)) throw new Error("Invalid story sitemap response"); return rows;
+    };
+    const stories=await fetchRows("stories","id,slug,updated_at,published_at");
+    if(!stories.length) return {stories:[],chapters:[]};
+    const chapters=await fetchRows("story_chapters","story_id,slug,updated_at,published_at");
+    const ids=new Set(stories.map(item=>item.id));
+    return {stories,chapters:chapters.filter(item=>ids.has(item.story_id))};
+  } catch (_) { return {stories:[],chapters:[]}; }
+}
+
+function buildSitemapXml(chapters, pdlplChapters = [], storiesData = { stories:[], chapters:[] }) {
   const staticPaths = [
-    "/", "/chapters", "/chapters?lang=en",
+    "/", "/chapters", "/chapters?lang=en", "/stories",
     "/pal-do-pal-ke-lamhe", "/info/about", "/info/terms", "/info/privacy", "/info/contact", "/info/report",
   ];
   const entries = new Map();
@@ -627,7 +649,7 @@ function buildSitemapXml(chapters, pdlplChapters = []) {
     if (!entries.has(loc)) entries.set(loc, { loc, lastmod, alternates: [] });
     else if (!entries.get(loc).lastmod && lastmod) entries.get(loc).lastmod = lastmod;
   };
-  for (const path of staticPaths) add(path);
+  for (const path of staticPaths) add(path);\n  for (const story of storiesData.stories || []) add("/stories/" + encodeURIComponent(story.slug), sitemapDate(story.updated_at) || sitemapDate(story.published_at));\n  for (const chapter of storiesData.chapters || []) { const parent=(storiesData.stories||[]).find(item=>item.id===chapter.story_id); if(parent) add("/stories/"+encodeURIComponent(parent.slug)+"/"+encodeURIComponent(chapter.slug),sitemapDate(chapter.updated_at)||sitemapDate(chapter.published_at)); }
   const groups = new Map();
   for (const chapter of pdlplChapters) add(pdlplChapterPath(chapter), sitemapDate(chapter.release_date) || sitemapDate(chapter.created_at));
   for (const chapter of chapters) {
