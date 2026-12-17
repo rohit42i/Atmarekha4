@@ -383,7 +383,7 @@ async function addServerSeo(request, response, env) {
 
   if (path === "/stories" || /^\/stories\/[^/]+(?:\/[^/]+)?$/.test(path)) {
     try {
-      const parts=path.split("/").filter(Boolean), slug=parts[1]||"", chapterSlug=parts[2]||"";
+      const parts=path.split("/").filter(Boolean), decode=value=>{try{return decodeURIComponent(value||"");}catch{return value||"";}}, slug=decode(parts[1]), chapterSlug=decode(parts[2]);
       const data=await loadStorySeo(env,slug,chapterSlug), story=data.story, selected=data.chapter;
       storyResolved=!slug || Boolean(story && (!chapterSlug || selected));
       if (!storyResolved) { html=setMeta(html,"name","robots","noindex,nofollow,noarchive"); headers.set("X-Robots-Tag","noindex, nofollow, noarchive"); }
