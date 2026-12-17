@@ -252,7 +252,12 @@ try {
   cacheStore.clear();
   globalThis.fetch = async request => {
     const endpoint = new URL(request.url || request);
-    if (endpoint.pathname.endsWith('/pal_do_pal_ke_lamhe_chapters')) {
+    if (endpoint.pathname.endsWith('/pal_do_pal_ke_lamhe_chapters') ||
+        endpoint.pathname.endsWith('/stories') ||
+        endpoint.pathname.endsWith('/story_chapters')) {
+      return new Response('[]', { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (!endpoint.pathname.endsWith('/chapters')) {
       return new Response('[]', { status: 200, headers: { "Content-Type": "application/json" } });
     }
     const offset = Number(endpoint.searchParams.get("offset") || 0);
