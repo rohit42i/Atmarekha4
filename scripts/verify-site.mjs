@@ -152,7 +152,7 @@ const required = [
   ['PrivacyRequestsAdmin.jsx', 'Mark erased & resolved'],
   ['AdminPanel.jsx', 'data-admin-theme={adminTheme}'],
   ['AdminPanel.jsx', 'ar-admin-poppins-font'],
-  ['AdminPanel.jsx', 'dark-theme-variables'],
+  ['AdminPanel.jsx', "body.setAttribute('data-admin-theme', adminTheme)'],
   ['AdminUtilityRail.jsx', 'aria-label="Dashboard overview and quick actions"'],
   ['AdminUtilityRail.jsx', 'strokeDashoffset={offset}'],
   ['AdminUtilityRail.jsx', 'Content health'],
