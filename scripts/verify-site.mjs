@@ -111,7 +111,7 @@ const required = [
   ['PalDoPalKeLamhe.jsx', 'const openChapter = useCallback(chapter => {'],
   ['PalDoPalKeLamhe.jsx', 'pdlplChapterPath(chapter)'],
   ['PalDoPalKeLamhe.jsx', 'const publishedRows = rows.filter(chapter => published(chapter));'],
-  ['PalDoPalKeLamhe.jsx', 'chapters.filter(item => String(item.id) === String(currentReaderId))'],
+  ['PalDoPalKeLamhe.jsx', 'chapters.find(item => String(item.id) === String(currentReaderId))'],
   ['StoryAdmin.jsx', 'The story and each chapter must be published separately; Drafts stay private.'],
   ['PalDoPalKeLamhe.jsx', 'href={pdlplChapterPath(chapter)}'],
 
