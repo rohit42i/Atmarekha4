@@ -267,13 +267,10 @@ export default function AdminPanel({ onLogout, adminUser }) {
     if (typeof document === 'undefined') return undefined;
     const body = document.body;
     const previousTheme = body.getAttribute('data-admin-theme');
-    const hadDarkClass = body.classList.contains('dark-theme-variables');
     body.setAttribute('data-admin-theme', adminTheme);
-    body.classList.toggle('dark-theme-variables', adminTheme === 'dark');
     return () => {
       if (previousTheme === null) body.removeAttribute('data-admin-theme');
       else body.setAttribute('data-admin-theme', previousTheme);
-      body.classList.toggle('dark-theme-variables', hadDarkClass);
     };
   }, [adminTheme]);
 
