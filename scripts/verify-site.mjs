@@ -110,6 +110,9 @@ const required = [
   ['supabase/migrations/20261213043000_public_published_chapter_pages.sql', 'Public can read published PDPKL chapter pages'],
   ['PalDoPalKeLamhe.jsx', 'const openChapter = useCallback(chapter => {'],
   ['PalDoPalKeLamhe.jsx', 'pdlplChapterPath(chapter)'],
+  ['PalDoPalKeLamhe.jsx', 'const publishedRows = rows.filter(chapter => published(chapter));'],
+  ['PalDoPalKeLamhe.jsx', 'chapters.find(item => String(item.id) === String(currentReaderId))'],
+  ['StoryAdmin.jsx', 'The story and each chapter must be published separately; Drafts stay private.'],
   ['PalDoPalKeLamhe.jsx', 'href={pdlplChapterPath(chapter)}'],
 
   ['PalDoPalKeLamhe.jsx', "window.history.pushState({}, '', pdlplChapterPath(chapter))"],
