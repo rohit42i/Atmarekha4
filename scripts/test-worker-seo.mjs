@@ -4,6 +4,9 @@ import worker from "../worker.js";
 const previousFetch = globalThis.fetch;
 const previousCaches = globalThis.caches;
 const chapterLookupRequests = [];
+const storyLookupRequests = [];
+const storyRows = [{ id: 'story-1', title: 'The Last Monsoon', slug: 'the-last-monsoon', synopsis: 'A quiet town hides a strange secret.', author_name: 'Arkesh Kaalvantik', genre: ['Mystery'], cover_url: 'https://www.atmarekha.in/story-cover.webp', status: 'published', seo_title: 'The Last Monsoon | Atma Rekha', seo_description: 'A mystery begins in a quiet town.', published_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }];
+const storyChapterRows = [{ id: 'story-chapter-1', story_id: 'story-1', chapter_number: 1, title: 'The Rain Arrives', slug: 'the-rain-arrives', status: 'published', seo_title: 'The Rain Arrives | The Last Monsoon', seo_description: 'The first chapter begins.', published_at: '2026-12-02T00:00:00Z', updated_at: '2026-12-02T00:00:00Z' }];
 const cacheStore = new Map();
 const pdlplRows = [
   { id: "11111111-1111-4111-8111-111111111111", chapter_number: 1, title: "The First Day", description: "A school-life story begins.", cover_path: "covers/chapters/first-day.webp", language: "hi", status: "Published", release_date: "2026-12-01T00:00:00Z" },
@@ -31,8 +34,10 @@ globalThis.caches = {
 };
 globalThis.fetch = async request => {
   const endpoint = new URL(request.url || request);
-  chapterLookupRequests.push(endpoint);
-  const rows = endpoint.pathname.endsWith('/pal_do_pal_ke_lamhe_chapters') ? pdlplRows : chapterRows;
+  const table = endpoint.pathname.split('/').pop();
+  if (table === 'stories' || table === 'story_chapters') storyLookupRequests.push(endpoint);
+  else chapterLookupRequests.push(endpoint);
+  const rows = table === 'stories' ? (endpoint.searchParams.get('slug') === 'eq.missing-story' ? [] : storyRows) : table === 'story_chapters' ? storyChapterRows : table === 'pal_do_pal_ke_lamhe_chapters' ? pdlplRows : chapterRows;
   return new Response(JSON.stringify(rows), {
     status: 200,
     headers: { "Content-Type": "application/json" },
@@ -74,7 +79,7 @@ try {
   const sitemapXml = await sitemapResponse.text();
   assert.equal(sitemapResponse.status, 200);
   assert.ok((sitemapResponse.headers.get("content-type") || "").includes("application/xml"));
-  for (const path of ["/", "/chapters", "/chapters?lang=en", "/chapter/1", "/chapter/1?lang=en", "/chapter/2", "/chapter/special/intro-282d54fd", "/chapter/special/intro-deadbeef?lang=en", "/pal-do-pal-ke-lamhe", "/info/about", "/info/terms", "/info/privacy", "/info/contact", "/info/report"]) {
+  for (const path of ["/", "/chapters", "/chapters?lang=en", "/chapter/1", "/chapter/1?lang=en", "/chapter/2", "/chapter/special/intro-282d54fd", "/chapter/special/intro-deadbeef?lang=en", "/pal-do-pal-ke-lamhe", "/stories", "/info/about", "/info/terms", "/info/privacy", "/info/contact", "/info/report"]) {
     assert.ok(sitemapXml.includes("<loc>https://www.atmarekha.in" + path + "</loc>"), "Sitemap is missing public URL: " + path);
   }
   assert.ok(sitemapXml.includes('hreflang="en-IN"') && sitemapXml.includes('hreflang="hi-Latn-IN"'), "Published chapter language alternates are missing.");
@@ -94,6 +99,11 @@ try {
   assert.ok(!sitemapXml.includes("\\\\n"), "Sitemap XML must use real line breaks rather than escaped backslash sequences.");
   assert.match(sitemapResponse.headers.get("cache-control") || "", /max-age=300/);
   assert.ok(chapterLookupRequests.length > 0, "Sitemap lookup should fetch chapter records.");
+  assert.ok(storyLookupRequests.some(request => request.pathname.endsWith("/stories")), "Sitemap lookup should fetch published stories.");
+  assert.ok(storyLookupRequests.some(request => request.pathname.endsWith("/story_chapters")), "Sitemap lookup should fetch published story chapters.");
+  assert.ok(sitemapXml.includes("<loc>https://www.atmarekha.in/stories/the-last-monsoon</loc>"), "Sitemap must include published story URLs.");
+  assert.ok(sitemapXml.includes("<loc>https://www.atmarekha.in/stories/the-last-monsoon/the-rain-arrives</loc>"), "Sitemap must include published story chapter URLs.");
+  assert.ok(storyLookupRequests.every(request => request.searchParams.get("status") === "eq.published"), "Story sitemap lookups must only request published records.");
   assert.equal(chapterLookupRequests[0].searchParams.get("status"), "ilike.published", "Published chapter lookup must be case-insensitive for the stored Published status.");
   assert.equal(chapterLookupRequests[0].searchParams.get("deleted_at"), "is.null", "Soft-deleted records must be excluded at the database query.");
 
@@ -170,6 +180,31 @@ try {
   assert.equal(unknown.status, 404);
   assert.equal(unknown.headers.get("x-robots-tag"), "noindex, nofollow, noarchive");
   assert.match(unknownHtml, /name="robots" content="noindex,nofollow,noarchive"/);
+
+  const storiesPage = await worker.fetch(new Request("https://www.atmarekha.in/stories"), env);
+  const storiesHtml = await storiesPage.text();
+  assert.equal(storiesPage.status, 200);
+  assert.match(storiesHtml, /<title>Stories \| Atma Rekha<\/title>/);
+  assert.match(storiesHtml, /"@type":"CollectionPage"/);
+  assert.ok(storiesHtml.includes("/stories/the-last-monsoon"), "Story index should include crawlable published story links.");
+
+  const storyPage = await worker.fetch(new Request("https://www.atmarekha.in/stories/the-last-monsoon"), env);
+  const storyHtml = await storyPage.text();
+  assert.equal(storyPage.status, 200);
+  assert.match(storyHtml, /<title>The Last Monsoon \| Atma Rekha<\/title>/);
+  assert.match(storyHtml, /"@type":"Book"/);
+  assert.match(storyHtml, /rel="canonical" href="https:\/\/www\.atmarekha\.in\/stories\/the-last-monsoon"/);
+  assert.ok(storyHtml.includes("/stories/the-last-monsoon/the-rain-arrives"), "Story detail fallback should link to published chapters.");
+
+  const storyChapter = await worker.fetch(new Request("https://www.atmarekha.in/stories/the-last-monsoon/the-rain-arrives"), env);
+  const storyChapterHtml = await storyChapter.text();
+  assert.equal(storyChapter.status, 200);
+  assert.match(storyChapterHtml, /<title>The Rain Arrives \| The Last Monsoon<\/title>/);
+  assert.match(storyChapterHtml, /"@type":"Chapter"/);
+
+  const missingStory = await worker.fetch(new Request("https://www.atmarekha.in/stories/missing-story"), env);
+  assert.equal(missingStory.status, 404, "Unknown story URLs must return a real 404.");
+  assert.equal(missingStory.headers.get("x-robots-tag"), "noindex, nofollow, noarchive");
 
   const chapterHindi = await worker.fetch(new Request("https://www.atmarekha.in/chapter/1"), env);
   const chapterHindiHtml = await chapterHindi.text();
