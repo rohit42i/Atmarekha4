@@ -38,31 +38,25 @@ function setMeta(html, attribute, key, value) {
   const replacement = '<meta ' + attribute + '="' + escapeHtml(key) + '" content="' + escapeHtml(value) + '" />';
   const pattern = new RegExp('<meta\\s+[^>]*' + attribute + '="' + key + '"[^>]*>', "i");
   if (pattern.test(html)) return html.replace(pattern, replacement);
-  return html.replace("</head>", "  " + replacement + "
-</head>");
+  return html.replace("</head>", "  " + replacement + "\n</head>");
 }
 
 function setTitle(html, title) {
   const tag = "<title>" + escapeHtml(title) + "</title>";
-  return /<title>[\s\S]*?<\/title>/i.test(html) ? html.replace(/<title>[\s\S]*?<\/title>/i, tag) : html.replace("</head>", "  " + tag + "
-</head>");
+  return /<title>[\s\S]*?<\/title>/i.test(html) ? html.replace(/<title>[\s\S]*?<\/title>/i, tag) : html.replace("</head>", "  " + tag + "\n</head>");
 }
 
 function setCanonical(html, url) {
   const tag = '<link rel="canonical" href="' + escapeHtml(url) + '" />';
   const pattern = /<link[^>]*rel="canonical"[^>]*>/i;
-  return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", "  " + tag + "
-</head>");
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", "  " + tag + "\n</head>");
 }
 
 function setAlternates(html, alternates) {
   html = html.replace(/<link[^>]*rel="alternate"[^>]*hreflang="[^"]*"[^>]*\/?>(?:\s*)/gi, "");
-  const tags = alternates.map(item => '<link rel="alternate" hreflang="' + escapeHtml(item.language) + '" href="' + escapeHtml(item.url) + '" />').join("
-  ");
+  const tags = alternates.map(item => '<link rel="alternate" hreflang="' + escapeHtml(item.language) + '" href="' + escapeHtml(item.url) + '" />').join("\n  ");
   const pattern = /<link[^>]*rel="canonical"[^>]*>/i;
-  return pattern.test(html) ? html.replace(pattern, match => match + "
-  " + tags) : html.replace("</head>", "  " + tags + "
-</head>");
+  return pattern.test(html) ? html.replace(pattern, match => match + "\n  " + tags) : html.replace("</head>", "  " + tags + "\n</head>");
 }
 
 function privatePath(path) {
@@ -230,8 +224,7 @@ function addJsonLd(html, nodes) {
   const graph = Array.isArray(base["@graph"]) ? base["@graph"] : [base];
   graph.push(...nodes);
   const script = '<script type="application/ld+json" id="atma-rekha-site-schema">' + JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") + "</script>";
-  return match ? html.replace(pattern, script) : html.replace("</head>", "  " + script + "
-</head>");
+  return match ? html.replace(pattern, script) : html.replace("</head>", "  " + script + "\n</head>");
 }
 
 function seoTitle(value, fallback) {
@@ -546,13 +539,11 @@ async function addServerSeo(request, response, env) {
     try {
       const fallbackChapters = await loadPublishedChapters(env);
       const fallbackContent = buildNoScriptFallback(path, url, fallbackChapters);
-      if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "
-</body>");
+      if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
       if (chapterResolved === false) headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     } catch (_) {
       const fallbackContent = buildNoScriptFallback(path, url, []);
-      if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "
-</body>");
+      if (fallbackContent && !html.includes("seo-no-script-content")) html = html.replace("</body>", fallbackContent + "\n</body>");
     }
   }
 
@@ -630,11 +621,10 @@ async function loadAllPublishedStories(env) {
     const base=String(env.SUPABASE_URL||SUPABASE_URL).replace(/\/+$/,"");
     const key=String(env.SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_ANON_KEY||PUBLIC_SUPABASE_KEY);
     const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
-    const now=new Date().toISOString();
     const fetchRows=async(table,select)=>{
       const endpoint=new URL(base+"/rest/v1/"+table);
       endpoint.searchParams.set("select",select); endpoint.searchParams.set("status","eq.published");
-      endpoint.searchParams.set("published_at","lte."+now); endpoint.searchParams.set("order","published_at.desc"); endpoint.searchParams.set("limit","1000");
+      endpoint.searchParams.set("published_at","lte."+new Date().toISOString()); endpoint.searchParams.set("order","published_at.desc"); endpoint.searchParams.set("limit","1000");
       const response=await fetch(endpoint,{headers,signal:AbortSignal.timeout(3000)});
       if(!response.ok) throw new Error("Published story sitemap lookup failed");
       const rows=await response.json(); if(!Array.isArray(rows)) throw new Error("Invalid story sitemap response"); return rows;
@@ -660,7 +650,10 @@ function buildSitemapXml(chapters, pdlplChapters = [], storiesData = { stories:[
   };
   for (const path of staticPaths) add(path);
   for (const story of storiesData.stories || []) add("/stories/" + encodeURIComponent(story.slug), sitemapDate(story.updated_at) || sitemapDate(story.published_at));
-  for (const chapter of storiesData.chapters || []) { const parent=(storiesData.stories||[]).find(item=>item.id===chapter.story_id); if(parent) add("/stories/"+encodeURIComponent(parent.slug)+"/"+encodeURIComponent(chapter.slug),sitemapDate(chapter.updated_at)||sitemapDate(chapter.published_at)); }
+  for (const chapter of storiesData.chapters || []) {
+    const parent = (storiesData.stories || []).find(item => item.id === chapter.story_id);
+    if (parent) add("/stories/" + encodeURIComponent(parent.slug) + "/" + encodeURIComponent(chapter.slug), sitemapDate(chapter.updated_at) || sitemapDate(chapter.published_at));
+  }
   const groups = new Map();
   for (const chapter of pdlplChapters) add(pdlplChapterPath(chapter), sitemapDate(chapter.release_date) || sitemapDate(chapter.created_at));
   for (const chapter of chapters) {
@@ -711,16 +704,14 @@ function buildSitemapXml(chapters, pdlplChapters = [], storiesData = { stories:[
     ...[...new Map(entry.alternates.map(item => [item.language, item])).values()]
       .map(item => '    <xhtml:link rel="alternate" hreflang="' + escapeXml(item.language) + '" href="' + escapeXml(item.url) + '" />'),
     "  </url>",
-  ].filter(Boolean).join("
-"));
+  ].filter(Boolean).join("\n"));
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ...urls,
     "</urlset>",
     "",
-  ].join("
-");
+  ].join("\n");
 }
 
 async function serveSitemap(request, env) {
@@ -730,8 +721,8 @@ async function serveSitemap(request, env) {
     if (cached) return new Response(cached.body, { status: 200, headers: cached.headers });
   } catch (_) {}
   try {
-    const [chapters, pdlplChapters] = await Promise.all([loadAllPublishedChapters(env), loadAllPublishedPdlplChapters(env)]);
-    const body = buildSitemapXml(chapters, pdlplChapters);
+    const [chapters, pdlplChapters, storiesData] = await Promise.all([loadAllPublishedChapters(env), loadAllPublishedPdlplChapters(env), loadAllPublishedStories(env)]);
+    const body = buildSitemapXml(chapters, pdlplChapters, storiesData);
     const response = new Response(body, {
       status: 200,
       headers: {
