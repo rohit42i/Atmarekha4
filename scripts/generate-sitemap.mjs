@@ -175,7 +175,10 @@ try {
     throw new Error('Refusing to build with an incomplete sitemap. Restore Supabase access or provide a previous chapter-aware sitemap.', { cause: error });
   }
 }
-let publishedStories = { stories: [], chapters: [] };\ntry { publishedStories = await loadPublishedStories(); }\ncatch (error) { console.warn('Story sitemap refresh failed; retaining static story index only:', error?.message || error); }\nconst xml = buildXml(chapters, publishedStories);
+let publishedStories = { stories: [], chapters: [] };
+try { publishedStories = await loadPublishedStories(); }
+catch (error) { console.warn('Story sitemap refresh failed; retaining static story index only:', error?.message || error); }
+const xml = buildXml(chapters, publishedStories);
 await writeFile(OUT, xml, 'utf8');
 const generatedUrlCount = (xml.match(/<url>/g) || []).length;
 console.log('Generated sitemap with ' + generatedUrlCount + ' unique URLs from ' + chapters.length + ' published comic chapters and ' + publishedStories.stories.length + ' published stories.');
