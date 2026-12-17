@@ -3,7 +3,7 @@ export function slugifyStory(value = '') {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'untitled';
 }
 
-const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','UL','OL','LI','HR','A','SPAN','DIV']);
+const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','UL','OL','LI','HR','A','SPAN','DIV','FIGURE','FIGCAPTION','IMG']);
 const ALLOWED_STYLES = new Set(['text-align','font-family','font-size','line-height']);
 
 export function sanitizeStoryHtml(html = '') {
@@ -24,7 +24,7 @@ export function sanitizeStoryHtml(html = '') {
           if (styles) child.setAttribute('style', styles); else child.removeAttribute('style');
         } else if (child.tagName === 'A' && name === 'href') {
           try { const url = new URL(attr.value, window.location.origin); if (!['http:','https:','mailto:'].includes(url.protocol)) child.removeAttribute('href'); else child.setAttribute('rel','noopener noreferrer'); } catch { child.removeAttribute('href'); }
-        } else if (!(child.tagName === 'A' && name === 'target')) child.removeAttribute(attr.name);
+        } else if (child.tagName === 'IMG' && (name === 'src' || name === 'alt')) {\n          if (name === 'src') { try { const url = new URL(attr.value, window.location.origin); if (url.protocol !== 'https:') child.removeAttribute('src'); } catch { child.removeAttribute('src'); } }\n        } else if (!(child.tagName === 'A' && name === 'target')) child.removeAttribute(attr.name);
       });
       clean(child);
     });
