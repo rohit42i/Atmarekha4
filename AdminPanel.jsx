@@ -25,6 +25,7 @@ import AdminProTools from './AdminProTools.jsx';
 import CommunityAdmin from './CommunityAdmin.jsx';
 import PrivacyRequestsAdmin from './PrivacyRequestsAdmin.jsx';
 import EmailStudio from './EmailStudio.jsx';
+import StoryAdmin from './StoryAdmin.jsx';
 import { buildPdlplChapters } from './palDoPalKeLamhe';
 import { getPdlplMediaUrl, uploadPdlplFile, removePdlplFiles } from './pdlplR2';
 
@@ -170,6 +171,7 @@ const ADMIN_NAV_GROUPS = [
   ]},
   { label: 'Publishing', items: [
     { key: 'Chapters', icon: 'book', label: 'Chapter Manager' },
+    { key: 'Stories', icon: 'book', label: 'Stories & Novels' },
     { key: 'Pages', icon: 'layers', label: 'Page Editor' },
     { key: 'Card Thumbnails', icon: 'image', label: 'Card Thumbnails' },
     { key: 'Media', icon: 'image', label: 'Media Library' },
@@ -1382,7 +1384,7 @@ export default function AdminPanel({ onLogout, adminUser }) {
         </header>
         <div className="content ar-admin-content"><div className="container-fluid p-0">
           {notice.text && <div className={`ar-admin-notice ${notice.type === 'error' ? 'error' : 'success'}`} role="status">{notice.type === 'error' ? <AdminIcon name="flag" size={16}/> : <AdminIcon name="sparkle" size={16}/>}<span>{notice.text}</span></div>}
-    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Website Analytics' ? <AdminWebsiteAnalytics /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Chapters' ? <AdminChapterManager
+    {loading ? <div className="admin-loading">Loading dashboard…</div> : tab === 'Privacy Requests' ? <PrivacyRequestsAdmin /> : tab === 'Control Room' ? <AdminControlRoom chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} announcements={announcements} media={media} onTab={activateTab} /> : tab === 'Website Analytics' ? <AdminWebsiteAnalytics /> : tab === 'Reader Analytics' ? <AdminReaderAnalytics chapters={sorted} pageCounts={pageCounts} /> : tab === 'Overview' ? <AdminOverview chapters={sorted} comments={comments} reports={reports} pageCounts={pageCounts} onTab={activateTab} chapterName={chapterName} /> : tab === 'Membership & Earnings' ? <AdminMembership /> : tab === 'Pages' ? <AdminChapterPages chapters={sorted} /> : tab === 'Stories' ? <StoryAdmin /> : tab === 'Chapters' ? <AdminChapterManager
       chapters={sorted}
       pageCounts={pageCounts}
       form={form}
