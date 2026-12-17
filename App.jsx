@@ -16,6 +16,7 @@ import ContinueReading from './ContinueReading.jsx';
 import PrivacyCenter from './PrivacyCenter.jsx';
 import { captureMarketingAttribution } from './attribution';
 import MorePage from './MorePage.jsx';
+import StoriesPages from './StoriesPages.jsx';
 
 // Keep the existing application implementation intact; this comment marks the production hotfix deployment.
 const STORY = { title: 'Atma Rekha', description: 'A fantasy adventure comic about missing memories and mysterious powers. All published chapters are free to read.' };
@@ -630,6 +631,7 @@ function useHashRoute() { const [route, setRoute] = useState(() => getSiteRoute(
 export default function App() { const route = useHashRoute(); const [chapters, setChapters] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   useEffect(() => { getReaderAnalyticsContext(); }, []);
   useEffect(() => {
+    if (route === 'stories' || route.startsWith('stories/')) return;
     const routeUrl = new URL(route === 'home' ? '/' : '/' + route, SITE_URL);
     const pathname = routeUrl.pathname.replace(/^\/+|\/+$/g, '');
     const routeParts = pathname ? pathname.split('/') : [];
@@ -941,6 +943,7 @@ export default function App() { const route = useHashRoute(); const [chapters, s
   }, [route]);
  useEffect(() => { let cancelled = false; buildChapters().then(data => { if (!cancelled) setChapters(data.filter(published).sort((a, b) => Number(a.chapterNumber) - Number(b.chapterNumber))); }).catch(err => { if (!cancelled) setError(err?.message || 'Unable to load chapters.'); }).finally(() => { if (!cancelled) setLoading(false); }); return () => { cancelled = true; }; }, []); useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [route]);   if (route === 'info/privacy' || route === 'privacy-center') return <PrivacyCenter/>;
   if (route === 'more') return <MorePage/>;
+  if (route === 'stories' || route.startsWith('stories/')) return <StoriesPages route={route}/>;
   if (route.startsWith('chapter/')) {
     const chapter = findChapterForPath('/' + route, chapters);
     if (loading) return <main className="reader-page"><LoadingState label="Opening chapter…"/></main>;

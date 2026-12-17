@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 const SITE_URL = 'https://www.atmarekha.in';
 const OUT = resolve('public/sitemap.xml');
 const STATIC_PATHS = [
-  '/', '/chapters', '/chapters?lang=en',
+  '/', '/chapters', '/chapters?lang=en', '/stories',
   '/pal-do-pal-ke-lamhe',
   '/info/about', '/info/terms', '/info/privacy', '/info/contact', '/info/report',
 ];
@@ -65,7 +65,26 @@ async function loadPublishedChapters() {
   return rows;
 }
 
-function buildXml(chapters) {
+async function loadPublishedStories() {
+  const base = env('VITE_SUPABASE_URL');
+  const key = env('VITE_SUPABASE_PUBLISHABLE_KEY') || env('VITE_SUPABASE_ANON_KEY');
+  if (!base || !key) return { stories: [], chapters: [] };
+  const headers = { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' };
+  const root = base.replace(/\/$/, '') + '/rest/v1/';
+  const fetchRows = async (table, select, filters = '') => {
+    const url = new URL(root + table); url.searchParams.set('select', select); url.searchParams.set('order', 'updated_at.desc'); url.searchParams.set('limit', '500');
+    if (filters) for (const [k,v] of new URLSearchParams(filters)) url.searchParams.set(k,v);
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('Supabase ' + table + ' lookup returned HTTP ' + response.status);
+    const rows = await response.json(); if (!Array.isArray(rows)) throw new Error('Supabase returned invalid ' + table + ' data.'); return rows;
+  };
+  const stories = await fetchRows('stories','id,slug,updated_at,published_at','status=eq.published&published_at=not.is.null&published_at=lte.' + encodeURIComponent(new Date().toISOString()));
+  const chapters = stories.length ? await fetchRows('story_chapters','story_id,slug,updated_at,published_at','status=eq.published&published_at=not.is.null&published_at=lte.' + encodeURIComponent(new Date().toISOString())) : [];
+  const ids = new Set(stories.map(s => s.id));
+  return { stories, chapters: chapters.filter(ch => ids.has(ch.story_id)) };
+}
+
+function buildXml(chapters, stories = { stories: [], chapters: [] }) {
   const entries = new Map();
   const add = (path, lastmod = '') => {
     const loc = SITE_URL + path;
@@ -73,6 +92,13 @@ function buildXml(chapters) {
     else if (!entries.get(loc).lastmod && lastmod) entries.get(loc).lastmod = lastmod;
   };
   STATIC_PATHS.forEach(path => add(path));
+  for (const story of stories.stories) {
+    add('/stories/' + encodeURIComponent(story.slug), validDate(story.updated_at) || validDate(story.published_at));
+  }
+  for (const chapter of stories.chapters) {
+    const parent = stories.stories.find(item => item.id === chapter.story_id);
+    if (parent) add('/stories/' + encodeURIComponent(parent.slug) + '/' + encodeURIComponent(chapter.slug), validDate(chapter.updated_at) || validDate(chapter.published_at));
+  }
   const groups = new Map();
   for (const chapter of chapters) {
     add(chapterPath(chapter), chapterLastmod(chapter));
@@ -149,7 +175,10 @@ try {
     throw new Error('Refusing to build with an incomplete sitemap. Restore Supabase access or provide a previous chapter-aware sitemap.', { cause: error });
   }
 }
-const xml = buildXml(chapters);
+let publishedStories = { stories: [], chapters: [] };
+try { publishedStories = await loadPublishedStories(); }
+catch (error) { console.warn('Story sitemap refresh failed; retaining static story index only:', error?.message || error); }
+const xml = buildXml(chapters, publishedStories);
 await writeFile(OUT, xml, 'utf8');
 const generatedUrlCount = (xml.match(/<url>/g) || []).length;
-console.log('Generated sitemap with ' + generatedUrlCount + ' unique URLs from ' + chapters.length + ' published chapter records.');
+console.log('Generated sitemap with ' + generatedUrlCount + ' unique URLs from ' + chapters.length + ' published comic chapters and ' + publishedStories.stories.length + ' published stories.');
