@@ -296,7 +296,7 @@ async function loadStorySeo(env, slug, chapterSlug) {
   const rows = await fetchStoryRows(env,"stories",{select:fields,slug:"eq."+slug,status:"eq.published",published_at:"lte."+new Date().toISOString(),limit:"1"});
   const story = rows[0];
   if (!story) return { story:null };
-  const chapters = await fetchStoryRows(env,"story_chapters",{select:"id,title,slug,chapter_number,seo_title,seo_description,published_at",story_id:"eq."+story.id,status:"eq.published",published_at:"lte."+new Date().toISOString(),order:"chapter_number.asc",limit:"500"});
+  const chapters = await fetchStoryRows(env,"story_chapters",{select:"id,title,slug,chapter_number,thumbnail_url,seo_title,seo_description,published_at",story_id:"eq."+story.id,status:"eq.published",published_at:"lte."+new Date().toISOString(),order:"chapter_number.asc",limit:"500"});
   return { story, chapters, chapter:chapterSlug ? chapters.find(item=>item.slug===chapterSlug) || null : null };
 }
 
