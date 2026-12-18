@@ -225,3 +225,15 @@
     gap: 12px;
   }
 }
+
+.story-admin-slug-preview {
+  margin: -8px 0 14px;
+  color: var(--legacy-92929a-d1ba2a67);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.story-admin-slug-preview code {
+  color: var(--legacy-f7f7f7-e50e19e1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
