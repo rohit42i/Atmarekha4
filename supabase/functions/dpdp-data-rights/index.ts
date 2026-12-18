@@ -14,7 +14,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = new Set(["https://www.atmarekha.in","https://atmarekha.in","http://localhost:5173"]);
 const USER_TABLES = [
-  "profiles","bookmarks","chapter_ratings","comment_likes","comments","community_members","community_post_reactions",
+  "profiles","bookmarks","chapter_ratings","story_chapter_ratings","comment_likes","comments","community_members","community_post_reactions",
   "dpdp_nominations","email_marketing_preferences","feature_login_users","group_chat_likes","group_chat_messages","group_chat_reactions","group_chat_reads","member_messages",
   "moderation_reports","notification_preferences","site_feedback","notification_subscriptions","payments","pdlpl_bookmarks","pdlpl_chapter_ratings","pdlpl_comment_likes",
   "pdlpl_comments","pdlpl_reading_history","push_subscriptions","reading_history","subscriptions","user_moderation","user_subscriptions"
@@ -28,7 +28,7 @@ const USER_TABLE_SELECT_COLUMNS: Record<string, string> = {
 
 // Stable primary-key ordering is required for offset-based pagination.
 const USER_TABLE_ORDER_BY: Record<string, string[]> = {
-  bookmarks: ["id"], chapter_ratings: ["id"], comment_likes: ["id"], comments: ["id"],
+  bookmarks: ["id"], chapter_ratings: ["id"], story_chapter_ratings: ["id"], comment_likes: ["id"], comments: ["id"],
   community_members: ["user_id"], community_post_reactions: ["id"], feature_login_users: ["user_id"],
   group_chat_likes: ["message_id", "user_id"], group_chat_messages: ["id"], group_chat_reactions: ["id"],
   group_chat_reads: ["id"], member_messages: ["id"], moderation_reports: ["id"],
