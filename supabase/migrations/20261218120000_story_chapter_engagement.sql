@@ -48,16 +48,18 @@ create or replace function public.sync_story_chapter_rating_summary()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 declare target_id uuid;
 begin
-  target_id := coalesce(new.story_chapter_id, old.story_chapter_id);
+  if tg_op = 'DELETE' then target_id := old.story_chapter_id; else target_id := new.story_chapter_id; end if;
   insert into public.story_chapter_engagement_summary(story_chapter_id, ratings_count, ratings_sum, updated_at)
   select target_id, count(*)::integer, coalesce(sum(rating), 0)::integer, now()
   from public.story_chapter_ratings where story_chapter_id = target_id
   on conflict (story_chapter_id) do update
   set ratings_count = excluded.ratings_count, ratings_sum = excluded.ratings_sum, updated_at = now();
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
 $$;
 revoke all on function public.sync_story_chapter_rating_summary() from public, anon, authenticated;
+drop trigger if exists story_chapter_ratings_sync_summary on public.story_chapter_ratings;
 create trigger story_chapter_ratings_sync_summary after insert or update or delete on public.story_chapter_ratings
 for each row execute function public.sync_story_chapter_rating_summary();
 
