@@ -65,9 +65,9 @@ export default function StoriesPages({ route }) {
     document.documentElement.lang = 'en-IN';
     document.title = title;
     setMeta('description',description); setMeta('og:title',title,'property'); setMeta('og:description',description,'property'); setMeta('og:type',chapter ? 'article' : 'website','property'); setMeta('og:url',ORIGIN + path,'property');
-    setMeta('twitter:card','summary_large_image'); setMeta('twitter:title',title); setMeta('twitter:description',description);
+    setMeta('twitter:card','summary_large_image'); setMeta('twitter:title',title); setMeta('twitter:description',description); setMeta('og:image',story?.cover_url || '', 'property'); setMeta('twitter:image',story?.cover_url || '');
     setCanonical(path);
-    const graph = chapter ? {'@context':'https://schema.org','@type':'Chapter','name':chapter.title,'isPartOf':{'@type':'Book','name':story.title,'author':{'@type':'Person','name':story.author_name}},'datePublished':chapter.published_at,'url':ORIGIN+path} : story ? {'@context':'https://schema.org','@type':'Book','name':story.title,'description':description,'author':{'@type':'Person','name':story.author_name},'genre':story.genre,'url':ORIGIN+path} : {'@context':'https://schema.org','@type':'CollectionPage','name':'Atma Rekha Stories','url':ORIGIN+path};
+    const graph = chapter ? {'@context':'https://schema.org','@type':'Chapter','name':chapter.title,'isPartOf':{'@type':'Book','name':story.title,'author':{'@type':'Person','name':story.author_name}},'datePublished':chapter.published_at,'url':ORIGIN+path} : story ? {'@context':'https://schema.org','@type':'Book','name':story.title,'description':description,'image':story.cover_url || undefined,'author':{'@type':'Person','name':story.author_name},'genre':story.genre,'url':ORIGIN+path} : {'@context':'https://schema.org','@type':'CollectionPage','name':'Atma Rekha Stories','url':ORIGIN+path};
     let script = document.getElementById('story-jsonld'); if (!script) { script=document.createElement('script'); script.id='story-jsonld'; script.type='application/ld+json'; document.head.appendChild(script); }
     script.textContent = JSON.stringify(graph);
     return () => { document.getElementById('story-jsonld')?.remove(); };
