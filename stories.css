@@ -255,7 +255,7 @@
 .story-rich-editor figure[draggable="true"],
 .story-rich-editor img[draggable="true"] {
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
 }
 .story-rich-editor figure:active,
 .story-rich-editor img:active {
@@ -303,3 +303,5 @@
   height: 100%;
   object-fit: cover;
 }
+
+.story-rich-editor figure, .story-rich-editor img { touch-action: none; user-select: none; -webkit-user-drag: element; }
