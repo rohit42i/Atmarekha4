@@ -34,7 +34,7 @@ export default function ProjectContinueReading({ project, chapters = [] }) {
   }, [chapters, project, storageKey, eventName]);
 
   if (!resume?.href) return null;
-  return <section className="continue-reading-card" aria-label={'Continue reading ' + project}>
+  return <section className={"continue-reading-card continue-reading-" + project} aria-label={'Continue reading ' + project}>
     <div className="continue-reading-art">{resume.cover ? <img src={resume.cover} alt="" loading="lazy"/> : <span>{project === 'pdlpl' ? 'PDPKL' : 'ST'}</span>}</div>
     <div className="continue-reading-copy">
       <p className="section-eyebrow">CONTINUE READING</p>
