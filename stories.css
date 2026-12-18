@@ -303,3 +303,44 @@
   height: 100%;
   object-fit: cover;
 }
+
+
+.story-engagement {
+  width: min(860px, calc(100% - 40px));
+  margin: 28px auto 34px;
+}
+.story-engagement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--border-color, rgba(128,128,128,.25));
+  border-bottom: 1px solid var(--border-color, rgba(128,128,128,.25));
+  padding: 14px 0;
+}
+.story-engagement-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--border-color, rgba(128,128,128,.25));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-color, inherit);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.story-engagement-actions button span { color: var(--text-color, inherit); }
+.story-engagement-actions button small {
+  color: var(--muted-color, #888);
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .story-engagement { width: calc(100% - 28px); margin: 22px auto 28px; }
+  .story-engagement-actions { gap: 8px; }
+}
+
+.stories-detail-page .novel-chapter-link {
+  grid-template-columns: minmax(0, 1fr) !important;
+}

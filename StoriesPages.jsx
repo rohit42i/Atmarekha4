@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import Footer from './Footer';
 import { sanitizeStoryHtml } from './storyContent';
+import StoryEngagement from './StoryEngagement';
+import { fetchStoryChapterEngagement } from './storyEngagement';
 import './stories.css';
 
 const ORIGIN = 'https://www.atmarekha.in';
@@ -27,6 +29,7 @@ export default function StoriesPages({ route }) {
   const [chapter, setChapter] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [chapterEngagement, setChapterEngagement] = useState({ rating: { average: 0, count: 0 }, comments: 0 });
 
   useEffect(() => {
     let active = true;
@@ -58,6 +61,13 @@ export default function StoriesPages({ route }) {
   }, [slug, chapterSlug]);
 
   useEffect(() => {
+    if (!chapter?.id) { setChapterEngagement({ rating: { average: 0, count: 0 }, comments: 0 }); return; }
+    let active = true;
+    fetchStoryChapterEngagement(chapter.id).then(value => { if (active) setChapterEngagement(value); }).catch(error => console.warn('Story engagement unavailable:', error));
+    return () => { active = false; };
+  }, [chapter?.id]);
+
+  useEffect(() => {
     if (loading) return;
     const path = '/stories' + (slug ? '/' + slug : '') + (chapterSlug ? '/' + chapterSlug : '');
     const title = chapter ? (chapter.seo_title || chapter.title + ' | ' + story.title) : story ? (story.seo_title || story.title + ' | Atma Rekha Stories') : 'Stories | Atma Rekha';
@@ -76,8 +86,8 @@ export default function StoriesPages({ route }) {
   if (loading) return <><main className="stories-page"><p>Loading stories…</p></main><Footer/></>;
   if (error) return <><main className="stories-page"><h1>Story unavailable</h1><p>{error}</p><a href="/stories">Browse stories</a></main><Footer/></>;
   if (!slug) return <><main className="site-shell chapter-list-page stories-index-page"><header className="subpage-header"><a className="back-button" href="/" aria-label="Back to home">←</a><div><p className="header-kicker">ATMA REKHA</p><h1>Stories &amp; Blogs</h1></div></header><section className="chapter-list-section stories-chapter-list" aria-label="Published stories"><div className="stories-list-grid">{stories.map(item=><article className="stories-list-card" key={item.id}><a className="stories-list-link" href={'/stories/'+encodeURIComponent(item.slug)}><div className="stories-list-thumb">{item.cover_url ? <img src={item.cover_url} alt={item.title + ' cover'} loading="lazy"/> : <span aria-hidden="true">STORY</span>}</div><div className="stories-list-copy"><div className="stories-list-genre">{(item.genre||[]).join(' · ') || 'STORY'}</div><h2>{item.title}</h2><div className="stories-list-author">By {item.author_name || 'Atma Rekha'}</div><p>{item.synopsis || 'Explore this story.'}</p></div></a></article>)}</div>{!stories.length && <div className="empty-state"><h3>No stories published yet</h3><p>New stories will appear here when they are published.</p></div>}</section></main><Footer/></>;
-  if (!chapterSlug) return <><main className="site-shell chapter-list-page stories-detail-page"><header className="subpage-header"><a className="back-button" href="/stories" aria-label="Back to Stories">←</a><div><p className="header-kicker">ATMA REKHA · STORIES</p><h1>{story.title}</h1></div></header><section className="chapter-list-section stories-detail-section" aria-label="Story chapters"><div className="chapter-list-heading"><p>Chapters</p><span>{chapters.length} {chapters.length===1?'CHAPTER':'CHAPTERS'}</span></div>{chapters.length ? <div className="chapter-list">{chapters.map(item=><article className="chapter-row" key={item.id}><a className="chapter-row-main" href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(item.slug)}><div className="chapter-row-card-thumb">{item.thumbnail_url || story.cover_url ? <img src={item.thumbnail_url || story.cover_url} alt="" loading="lazy"/> : <span aria-hidden="true">CHAPTER</span>}</div><div className="chapter-row-copy"><div className="chapter-row-title"><span>Chapter {item.chapter_number}</span><h2>{item.title}</h2></div><div className="chapter-row-meta"><span>{item.published_at ? new Date(item.published_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'Published'}</span></div></div></a></article>)}</div> : <p className="stories-no-chapters">No chapters have been published yet.</p>}</section></main><Footer/></>;
+  if (!chapterSlug) return <><main className="site-shell chapter-list-page stories-detail-page"><header className="subpage-header"><a className="back-button" href="/stories" aria-label="Back to Stories">←</a><div><p className="header-kicker">ATMA REKHA · STORIES</p><h1>{story.title}</h1></div></header><section className="chapter-list-section stories-detail-section" aria-label="Story chapters"><div className="chapter-list-heading"><p>Chapters</p><span>{chapters.length} {chapters.length===1?'CHAPTER':'CHAPTERS'}</span></div>{chapters.length ? <div className="chapter-list">{chapters.map(item=><article className="chapter-row" key={item.id}><a className="chapter-row-main novel-chapter-link" href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(item.slug)}><div className="chapter-row-copy"><div className="chapter-row-title"><span>Chapter {item.chapter_number}</span><h2>{item.title}</h2></div></div></a></article>)}</div> : <p className="stories-no-chapters">No chapters have been published yet.</p>}</section></main><Footer/></>;
   const index = chapters.findIndex(item=>item.id===chapter.id);
   const prev = chapters[index-1], next = chapters[index+1];
-  return <><main className="story-reader"><nav><a href={'/stories/'+encodeURIComponent(slug)}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><article className="story-prose" dangerouslySetInnerHTML={{__html:sanitizeStoryHtml(chapter.content_html)}}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(prev.slug)}>← Previous</a>}{next && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(next.slug)}>Next →</a>}</footer></main><Footer/></>;
+  return <><main className="story-reader"><nav><a href={'/stories/'+encodeURIComponent(slug)}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><StoryEngagement chapter={chapter} summary={chapterEngagement} onChanged={() => fetchStoryChapterEngagement(chapter.id).then(setChapterEngagement).catch(() => {})}/><article className="story-prose" dangerouslySetInnerHTML={{__html:sanitizeStoryHtml(chapter.content_html)}}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(prev.slug)}>← Previous</a>}{next && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(next.slug)}>Next →</a>}</footer></main><Footer/></>;
 }
