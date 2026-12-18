@@ -285,7 +285,8 @@ function Reader({ chapter, chapters, onBack, onOpenChapter }) {
 
   useEffect(() => {
     if (!pages.length || !progressHydratedRef.current) return;
-    try { window.localStorage.setItem(`pdlpl-reading:${chapter.id}`, String(index)); } catch {}
+    try { window.localStorage.setItem(`pdlpl-reading:${chapter.id}`, String(index)); window.localStorage.setItem('pdlpl-reading-last', JSON.stringify({ chapterId: chapter.id, pageNumber: index + 1 })); } catch {}
+    window.dispatchEvent(new Event('pdlpl-reading-progress'));
     savePdlplReadingProgress(chapter.id, index + 1).catch(progressError => console.warn('PDPKL progress save skipped:', progressError));
   }, [chapter.id, index, pages.length]);
 
