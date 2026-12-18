@@ -62,9 +62,14 @@ export default function StoriesPages({ route }) {
   useEffect(() => {
     if (!chapter || !story || !slug || !chapterSlug) return;
     const key = 'stories-reading-last';
-    const save = () => {
+    let savedY = 0;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(key) || '{}');
+      if (saved.storySlug === slug && saved.chapterSlug === chapterSlug) savedY = Math.max(0, Number(saved.scrollY) || 0);
+    } catch {}
+    let scrollFrame = 0;
+    const persist = () => {
       try {
-        const previous = JSON.parse(window.localStorage.getItem(key) || '{}');
         window.localStorage.setItem(key, JSON.stringify({
           storySlug: slug,
           storyTitle: story.title,
@@ -79,28 +84,25 @@ export default function StoriesPages({ route }) {
           lastReadAt: Date.now()
         }));
       } catch {}
+    };
+    const onScroll = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => { scrollFrame = 0; persist(); });
+    };
+    const restore = () => {
+      if (savedY > 0) window.scrollTo({ top: savedY, behavior: 'auto' });
+      persist();
       window.dispatchEvent(new Event('stories-reading-progress'));
     };
-    let restored = false;
-    const restore = () => {
-      if (restored) return;
-      restored = true;
-      try {
-        const saved = JSON.parse(window.localStorage.getItem(key) || '{}');
-        if (saved.storySlug === slug && saved.chapterSlug === chapterSlug && saved.scrollY > 0) {
-          window.scrollTo({ top: saved.scrollY, behavior: 'auto' });
-        }
-      } catch {}
-    };
     const frame = window.requestAnimationFrame(restore);
-    save();
-    window.addEventListener('scroll', save, { passive: true });
-    window.addEventListener('pagehide', save);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pagehide', persist);
     return () => {
       window.cancelAnimationFrame(frame);
-      save();
-      window.removeEventListener('scroll', save);
-      window.removeEventListener('pagehide', save);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+      persist();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', persist);
     };
   }, [chapter, story, slug, chapterSlug]);
 
