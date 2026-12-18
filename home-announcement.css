@@ -19,7 +19,7 @@
 /* Keep the DOM order and visual order identical so pin targets cannot drift
    below another project's card. */
 .home-page > .home-announcements-target-atma.home-announcements-variant-pinned { order: 1 !important; }
-.home-page > .hero-card:not(.pdlpl-home-card) { order: 2 !important; }
+.home-page > .hero-card:not(.pdlpl-home-card):not(.stories-home-card) { order: 2 !important; }
 .home-page > .continue-reading-card:not(.continue-reading-pdlpl):not(.continue-reading-stories) { order: 3 !important; }
 .home-page > .home-announcements-target-pdpkl.home-announcements-variant-pinned { order: 4 !important; }
 .home-page > .hero-card.pdlpl-home-card { order: 5 !important; }
