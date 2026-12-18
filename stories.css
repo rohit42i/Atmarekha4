@@ -175,3 +175,53 @@
     font-size: 12px;
   }
 }
+
+
+/* Story detail: start directly with the chapter list; no separate cover/byline panel. */
+.stories-detail-page .stories-detail-section {
+  padding-top: 30px;
+}
+.stories-detail-page .chapter-list-heading {
+  margin: 0 0 14px;
+}
+.stories-detail-page .chapter-list-heading p {
+  color: var(--legacy-f7f7f7-e50e19e1);
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+.stories-detail-page .chapter-list-heading > span {
+  font-size: 11px;
+}
+.stories-detail-page .chapter-row {
+  min-width: 0;
+}
+.stories-detail-page .chapter-row-main {
+  grid-column: 1 / span 2;
+}
+.stories-detail-page .chapter-row-title h2 {
+  overflow-wrap: anywhere;
+}
+.stories-detail-page .stories-no-chapters {
+  margin: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--legacy-292929-ce596263);
+  color: var(--legacy-92929a-d1ba2a67);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .stories-detail-page .stories-detail-section {
+    width: calc(100% - 24px);
+    padding-top: 24px;
+  }
+  .stories-detail-page .chapter-list-heading p {
+    font-size: 20px;
+  }
+  .stories-detail-page .chapter-row {
+    padding: 16px 14px;
+  }
+  .stories-detail-page .chapter-row-main {
+    gap: 12px;
+  }
+}
