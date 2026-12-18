@@ -132,3 +132,16 @@
  .stories-detail-cover{width:76px;height:92px;border-radius:10px}
  .stories-detail-intro p{font-size:12px}
 }
+
+
+/* Preserve story artwork while keeping the same chapter-row card proportions. */
+.stories-chapter-list .chapter-row{grid-template-columns:104px minmax(0,1fr);align-items:center}
+.stories-chapter-list .chapter-row-main{grid-column:1 / -1;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center}
+.stories-chapter-list .chapter-row-card-thumb{width:104px;height:116px;border-radius:12px}
+.stories-detail-section .chapter-row{grid-template-columns:minmax(0,1fr)}
+.stories-detail-section .chapter-row-main{grid-column:1;grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){
+ .stories-chapter-list .chapter-row{grid-template-columns:76px minmax(0,1fr);padding:17px 15px}
+ .stories-chapter-list .chapter-row-main{grid-template-columns:76px minmax(0,1fr);gap:12px}
+ .stories-chapter-list .chapter-row-card-thumb{width:76px;height:92px}
+}
