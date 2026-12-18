@@ -4,7 +4,7 @@ export function slugifyStory(value = '') {
 }
 
 const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','UL','OL','LI','HR','A','SPAN','DIV','FIGURE','FIGCAPTION','IMG']);
-const ALLOWED_STYLES = new Set(['text-align','font-family','font-size','line-height']);
+const ALLOWED_STYLES = new Set(['text-align','font-family','font-size','line-height','width','max-width','height','display','margin']);
 
 export function sanitizeStoryHtml(html = '') {
   if (typeof window === 'undefined') return String(html || '');
