@@ -237,3 +237,31 @@
   color: var(--legacy-f7f7f7-e50e19e1);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+.story-image-tools .story-image-width {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: min(260px, 100%);
+}
+.story-image-tools .story-image-width input {
+  width: min(180px, 34vw);
+  accent-color: currentColor;
+}
+.story-image-tools .story-image-width output {
+  min-width: 38px;
+  font-variant-numeric: tabular-nums;
+}
+.story-rich-editor figure[draggable="true"],
+.story-rich-editor img[draggable="true"] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.story-rich-editor figure:active,
+.story-rich-editor img:active {
+  cursor: grabbing;
+}
+.story-rich-editor figure img {
+  user-select: none;
+  -webkit-user-drag: element;
+}
