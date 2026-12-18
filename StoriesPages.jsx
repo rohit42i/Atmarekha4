@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import Footer from './Footer';
 import { sanitizeStoryHtml } from './storyContent';
+import StoryEngagement from './StoryEngagement';
+import { fetchStoryChapterEngagement } from './storyEngagement';
 import './stories.css';
 
 const ORIGIN = 'https://www.atmarekha.in';
@@ -27,6 +29,7 @@ export default function StoriesPages({ route }) {
   const [chapter, setChapter] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [chapterEngagement, setChapterEngagement] = useState({ rating: { average: 0, count: 0 }, comments: 0 });
 
   useEffect(() => {
     let active = true;
@@ -58,6 +61,13 @@ export default function StoriesPages({ route }) {
   }, [slug, chapterSlug]);
 
   useEffect(() => {
+    if (!chapter?.id) { setChapterEngagement({ rating: { average: 0, count: 0 }, comments: 0 }); return; }
+    let active = true;
+    fetchStoryChapterEngagement(chapter.id).then(value => { if (active) setChapterEngagement(value); }).catch(error => console.warn('Story engagement unavailable:', error));
+    return () => { active = false; };
+  }, [chapter?.id]);
+
+  useEffect(() => {
     if (loading) return;
     const path = '/stories' + (slug ? '/' + slug : '') + (chapterSlug ? '/' + chapterSlug : '');
     const title = chapter ? (chapter.seo_title || chapter.title + ' | ' + story.title) : story ? (story.seo_title || story.title + ' | Atma Rekha Stories') : 'Stories | Atma Rekha';
@@ -79,5 +89,5 @@ export default function StoriesPages({ route }) {
   if (!chapterSlug) return <><main className="site-shell chapter-list-page stories-detail-page"><header className="subpage-header"><a className="back-button" href="/stories" aria-label="Back to Stories">←</a><div><p className="header-kicker">ATMA REKHA · STORIES</p><h1>{story.title}</h1></div></header><section className="chapter-list-section stories-detail-section" aria-label="Story chapters"><div className="chapter-list-heading"><p>Chapters</p><span>{chapters.length} {chapters.length===1?'CHAPTER':'CHAPTERS'}</span></div>{chapters.length ? <div className="chapter-list">{chapters.map(item=><article className="chapter-row" key={item.id}><a className="chapter-row-main novel-chapter-link" href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(item.slug)}><div className="chapter-row-copy"><div className="chapter-row-title"><span>Chapter {item.chapter_number}</span><h2>{item.title}</h2></div></div></a></article>)}</div> : <p className="stories-no-chapters">No chapters have been published yet.</p>}</section></main><Footer/></>;
   const index = chapters.findIndex(item=>item.id===chapter.id);
   const prev = chapters[index-1], next = chapters[index+1];
-  return <><main className="story-reader"><nav><a href={'/stories/'+encodeURIComponent(slug)}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><article className="story-prose" dangerouslySetInnerHTML={{__html:sanitizeStoryHtml(chapter.content_html)}}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(prev.slug)}>← Previous</a>}{next && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(next.slug)}>Next →</a>}</footer></main><Footer/></>;
+  return <><main className="story-reader"><nav><a href={'/stories/'+encodeURIComponent(slug)}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><article className="story-prose" dangerouslySetInnerHTML={{__html:sanitizeStoryHtml(chapter.content_html)}}/><StoryEngagement chapter={chapter} summary={chapterEngagement} onChanged={() => fetchStoryChapterEngagement(chapter.id).then(setChapterEngagement).catch(() => {})}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(prev.slug)}>← Previous</a>}{next && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(next.slug)}>Next →</a>}</footer></main><Footer/></>;
 }
