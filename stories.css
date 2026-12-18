@@ -84,3 +84,10 @@
  .stories-detail-cover{width:76px;height:100px;border-radius:11px}
  .stories-detail-intro p{font-size:12px}
 }
+
+/* Story chapter entries have no per-chapter artwork, so use the full text row width. */
+.stories-detail-section .chapter-row{grid-template-columns:minmax(0,1fr) auto}
+.stories-detail-section .chapter-row-main{grid-column:1;display:block}
+@media(max-width:640px){
+ .stories-detail-section .chapter-row{grid-template-columns:minmax(0,1fr) auto}
+}
