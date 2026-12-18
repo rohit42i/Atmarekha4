@@ -73,6 +73,21 @@ export default function StoriesPages({ route }) {
     return () => { document.getElementById('story-jsonld')?.remove(); };
   }, [loading, slug, chapterSlug, story, chapter]);
 
+  useEffect(() => {
+    if (!chapter || !story || !slug || !chapterSlug) return;
+    try {
+      window.localStorage.setItem('stories-reading-last', JSON.stringify({
+        storySlug: slug,
+        storyTitle: story.title,
+        chapterSlug,
+        chapterTitle: chapter.title,
+        chapterNumber: chapter.chapter_number,
+        cover: story.cover_url || ''
+      }));
+    } catch {}
+    window.dispatchEvent(new Event('stories-reading-progress'));
+  }, [chapter, story, slug, chapterSlug]);
+
   if (loading) return <><main className="stories-page"><p>Loading stories…</p></main><Footer/></>;
   if (error) return <><main className="stories-page"><h1>Story unavailable</h1><p>{error}</p><a href="/stories">Browse stories</a></main><Footer/></>;
   if (!slug) return <><main className="site-shell chapter-list-page stories-index-page"><header className="subpage-header"><a className="back-button" href="/" aria-label="Back to home">←</a><div><h1>Stories &amp; Blogs</h1></div></header><section className="chapter-list-section stories-chapter-list" aria-label="Published stories"><div className="chapter-list">{stories.map(item=><article className="chapter-row" key={item.id}><a className="chapter-row-main" href={'/stories/'+encodeURIComponent(item.slug)}><div className="chapter-row-card-thumb">{item.cover_url ? <img src={item.cover_url} alt={item.title + ' cover'} loading="lazy"/> : <span aria-hidden="true">STORY</span>}</div><div className="chapter-row-copy"><div className="chapter-row-title"><span>{(item.genre||[]).join(' · ') || 'STORY'}</span><h2>{item.title}</h2></div><div className="chapter-row-meta"><span>By {item.author_name || 'Atma Rekha'}</span></div><div className="chapter-row-details"><span>{item.synopsis || 'Explore this story.'}</span></div></div></a></article>)}</div>{!stories.length && <div className="empty-state"><h3>No stories published yet</h3><p>New stories will appear here when they are published.</p></div>}</section></main><Footer/></>;
