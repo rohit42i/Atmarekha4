@@ -340,3 +340,7 @@
   .story-engagement { width: calc(100% - 28px); margin: 22px auto 28px; }
   .story-engagement-actions { gap: 8px; }
 }
+
+.stories-detail-page .novel-chapter-link {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
