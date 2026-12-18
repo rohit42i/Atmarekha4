@@ -29,3 +29,35 @@
  .stories-chapter-list .chapter-row-title h2{font-size:clamp(21px,6vw,27px);line-height:1.18}
  .stories-chapter-list .chapter-row-meta,.stories-chapter-list .chapter-row-details{font-size:12px}
 }
+
+
+/* Stories index: use the same page shell and chapter-list geometry as Atma Rekha. */
+.stories-index-page{padding:0 0 1px;max-width:none}
+.stories-index-page .subpage-header{position:sticky;top:0;z-index:40;min-height:78px;padding:0 28px;display:flex;align-items:center;gap:16px;margin:0;max-width:none;text-align:left}
+.stories-index-page .subpage-header h1{margin:1px 0 0;font-family:inherit;font-size:27px;font-weight:700;line-height:1.2;letter-spacing:-.035em}
+.stories-index-page .back-button{text-decoration:none}
+.stories-chapter-list.chapter-list-section{width:min(900px,calc(100% - 40px));margin:0 auto;padding:38px 0 70px}
+.stories-chapter-list .chapter-list{display:grid;gap:12px}
+.stories-chapter-list .chapter-row{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:18px;padding:20px 22px;align-items:center;border:1px solid var(--legacy-292929-ce596263);border-radius:20px;background:var(--legacy-151516-55d165a5);box-shadow:none;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.stories-chapter-list .chapter-row-main{grid-column:1 / span 2;display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;min-width:0;color:var(--legacy-fff-d14f9016);text-decoration:none}
+.stories-chapter-list .chapter-row-card-thumb{width:104px;height:72px;overflow:hidden;border:1px solid var(--border-color,rgba(128,128,128,.25));border-radius:12px;background:var(--card-bg,#111);display:grid;place-items:center}
+.stories-chapter-list .chapter-row-card-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.stories-chapter-list .chapter-row-card-thumb span{color:var(--muted-color,#888);font-weight:800;font-size:13px;letter-spacing:.08em}
+.stories-chapter-list .chapter-row-copy{min-width:0}
+.stories-chapter-list .chapter-row-title span{display:block;color:var(--legacy-f3f3f4-451dbe23);font-size:12px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
+.stories-chapter-list .chapter-row-title h2{margin:4px 0 0;font-family:inherit;font-size:22px;line-height:1.2;font-weight:850;letter-spacing:-.035em;overflow-wrap:anywhere}
+.stories-chapter-list .chapter-row-meta,.stories-chapter-list .chapter-row-details{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:8px;color:var(--legacy-777780-b9918778);font-size:13px;line-height:1.5}
+.stories-chapter-list .chapter-row-details{margin-top:12px;color:var(--legacy-92929a-d1ba2a67)}
+.stories-chapter-list .chapter-row-details span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stories-chapter-list .chapter-row:hover{transform:translateY(-1px);border-color:var(--legacy-3a3a40-812e485d);background:var(--legacy-18181a-261ee1c0)}
+@media(max-width:640px){
+ .stories-index-page .subpage-header{min-height:70px;padding:0 14px;gap:10px}
+ .stories-index-page .subpage-header h1{font-size:24px}
+ .stories-chapter-list.chapter-list-section{width:calc(100% - 24px);padding:24px 0 55px}
+ .stories-chapter-list .chapter-row{grid-template-columns:76px minmax(0,1fr) auto;gap:10px;padding:17px 15px;border-radius:18px;align-items:start}
+ .stories-chapter-list .chapter-row-main{grid-column:1 / span 2;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start}
+ .stories-chapter-list .chapter-row-card-thumb{width:76px;height:100px;border-radius:11px}
+ .stories-chapter-list .chapter-row-title span{font-size:12px}
+ .stories-chapter-list .chapter-row-title h2{font-size:clamp(21px,6vw,27px);line-height:1.18}
+ .stories-chapter-list .chapter-row-meta,.stories-chapter-list .chapter-row-details{font-size:12px}
+}
