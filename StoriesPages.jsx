@@ -58,7 +58,53 @@ export default function StoriesPages({ route }) {
   }, [slug, chapterSlug]);
 
   useEffect(() => {
-    if (loading) return;
+  
+  useEffect(() => {
+    if (!chapter || !story || !slug || !chapterSlug) return;
+    const key = 'stories-reading-last';
+    const save = () => {
+      try {
+        const previous = JSON.parse(window.localStorage.getItem(key) || '{}');
+        window.localStorage.setItem(key, JSON.stringify({
+          storySlug: slug,
+          storyTitle: story.title,
+          chapterSlug,
+          chapterTitle: chapter.title,
+          chapterNumber: chapter.chapter_number,
+          cover: story.cover_url || '',
+          scrollY: Math.max(0, Math.round(window.scrollY || 0)),
+          scrollRatio: document.documentElement.scrollHeight > window.innerHeight
+            ? Math.min(1, (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight)
+            : 0,
+          lastReadAt: Date.now()
+        }));
+      } catch {}
+      window.dispatchEvent(new Event('stories-reading-progress'));
+    };
+    let restored = false;
+    const restore = () => {
+      if (restored) return;
+      restored = true;
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(key) || '{}');
+        if (saved.storySlug === slug && saved.chapterSlug === chapterSlug && saved.scrollY > 0) {
+          window.scrollTo({ top: saved.scrollY, behavior: 'auto' });
+        }
+      } catch {}
+    };
+    const frame = window.requestAnimationFrame(restore);
+    save();
+    window.addEventListener('scroll', save, { passive: true });
+    window.addEventListener('pagehide', save);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      save();
+      window.removeEventListener('scroll', save);
+      window.removeEventListener('pagehide', save);
+    };
+  }, [chapter, story, slug, chapterSlug]);
+
+  if (loading) return;
     const path = '/stories' + (slug ? '/' + slug : '') + (chapterSlug ? '/' + chapterSlug : '');
     const title = chapter ? (chapter.seo_title || chapter.title + ' | ' + story.title) : story ? (story.seo_title || story.title + ' | Atma Rekha Stories') : 'Stories | Atma Rekha';
     const description = (chapter ? (chapter.seo_description || story.synopsis) : story ? (story.seo_description || story.synopsis) : 'Discover original stories and novels from Atma Rekha.').slice(0,160);
