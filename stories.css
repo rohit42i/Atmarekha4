@@ -768,3 +768,26 @@
     font-size: 8px;
   }
 }
+
+
+/* Publishing studio: additional metadata, chapter notes and reading controls. */
+.story-admin-hint{margin:-5px 0 12px;color:var(--muted-color,#888);font-size:12px;line-height:1.5}
+.story-writing-stats{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;color:var(--muted-color,#888);font-size:12px}
+.story-writing-stats strong{color:var(--text-color,inherit)}
+.story-admin input[type="checkbox"]{width:auto;min-height:0;display:inline-block;margin-right:8px;accent-color:var(--text-color,currentColor)}
+.story-admin label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px}
+.story-rich-editor .story-scene-break{text-align:center;letter-spacing:.4em;margin:2em auto;color:var(--muted-color,#777)}
+.story-reader-subtitle{width:min(760px,calc(100% - 40px));margin:4px auto 12px;text-align:center;color:var(--muted-color,#777);font:italic 18px/1.5 Georgia,serif}
+.story-reader-excerpt{width:min(760px,calc(100% - 40px));margin:0 auto 24px;padding:14px 18px;border-left:2px solid var(--border-color,#aaa);color:var(--muted-color,#777);font-size:14px;line-height:1.65}
+.story-author-note{width:min(760px,calc(100% - 40px));margin:24px auto;padding:17px 19px;border:1px solid var(--border-color,rgba(128,128,128,.25));background:var(--surface-color,transparent)}
+.story-author-note h2{margin:0 0 8px;font-size:14px;font-weight:750}
+.story-author-note p{margin:0;color:var(--muted-color,#777);font-size:14px;line-height:1.7;white-space:pre-wrap}
+.story-end-note{margin-top:28px}
+.stories-detail-subtitle{margin:6px 0 0;color:var(--muted-color,#888);font:italic 16px/1.5 Georgia,serif}
+.stories-content-warning{width:min(900px,calc(100% - 40px));margin:16px auto;padding:11px 14px;border:1px solid var(--border-color,rgba(128,128,128,.3));color:var(--muted-color,#777);font-size:12px;line-height:1.5}
+.stories-dedication{width:min(760px,calc(100% - 40px));margin:24px auto;text-align:center;color:var(--muted-color,#777);font:italic 16px/1.7 Georgia,serif;white-space:pre-wrap}
+.stories-author-bio{width:min(900px,calc(100% - 40px));margin:28px auto;padding-top:18px;border-top:1px solid var(--border-color,rgba(128,128,128,.2))}
+.stories-author-bio h2{font-size:15px;margin:0 0 8px}
+.stories-author-bio p,.stories-copyright{color:var(--muted-color,#777);font-size:13px;line-height:1.65;white-space:pre-wrap}
+.stories-copyright{width:min(900px,calc(100% - 40px));margin:14px auto 30px}
+@media(max-width:640px){.story-reader-subtitle,.story-reader-excerpt,.story-author-note,.stories-dedication{width:calc(100% - 28px)}.stories-content-warning,.stories-author-bio,.stories-copyright{width:calc(100% - 28px)}}
