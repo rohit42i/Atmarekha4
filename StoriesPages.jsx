@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
 import Footer from './Footer';
 import { sanitizeStoryHtml } from './storyContent';
@@ -58,15 +58,19 @@ export default function StoriesPages({ route }) {
           const { data: found, error: storyError } = await supabase.from('stories').select('*').eq('slug',slug).eq('status','published').not('published_at','is',null).lte('published_at',new Date().toISOString()).maybeSingle();
           if (storyError) throw storyError;
           if (!found) throw new Error('This story is unavailable.');
-          const { data: list, error: listError } = await supabase.from('story_chapters').select('id,story_id,chapter_number,title,slug,thumbnail_url,status,published_at,created_at').eq('story_id',found.id).eq('status','published').not('published_at','is',null).lte('published_at',new Date().toISOString()).order('chapter_number');
-          if (listError) throw listError;
-          if (active) { setStory(found); setChapters(list || []); }
-          if (chapterSlug) {
-            const { data: selected, error: chapterError } = await supabase.from('story_chapters').select('*').eq('story_id',found.id).eq('slug',chapterSlug).eq('status','published').not('published_at','is',null).lte('published_at',new Date().toISOString()).maybeSingle();
-            if (chapterError) throw chapterError;
-            if (!selected) throw new Error('This chapter is unavailable.');
-            if (active) setChapter(selected);
-          } else if (active) setChapter(null);
+          const listQuery = supabase.from('story_chapters').select('id,story_id,chapter_number,title,slug,thumbnail_url,status,published_at,created_at').eq('story_id',found.id).eq('status','published').not('published_at','is',null).lte('published_at',new Date().toISOString()).order('chapter_number');
+          const selectedQuery = chapterSlug
+            ? supabase.from('story_chapters').select('*').eq('story_id',found.id).eq('slug',chapterSlug).eq('status','published').not('published_at','is',null).lte('published_at',new Date().toISOString()).maybeSingle()
+            : Promise.resolve({ data: null, error: null });
+          const [listResult, selectedResult] = await Promise.all([listQuery, selectedQuery]);
+          if (listResult.error) throw listResult.error;
+          if (selectedResult.error) throw selectedResult.error;
+          if (chapterSlug && !selectedResult.data) throw new Error('This chapter is unavailable.');
+          if (active) {
+            setStory(found);
+            setChapters(listResult.data || []);
+            setChapter(selectedResult.data || null);
+          }
         }
       } catch (e) { if (active) setError(e.message || 'Unable to load stories.'); }
       finally { if (active) setLoading(false); }
@@ -109,6 +113,8 @@ export default function StoriesPages({ route }) {
     };
   }, [story?.id, chapter?.id]);
 
+  const safeChapterHtml = useMemo(() => chapter ? sanitizeStoryHtml(chapter.content_html) : '', [chapter?.id, chapter?.content_html]);
+
   useEffect(() => {
     if (!chapter?.id) { setChapterEngagement({ rating: { average: 0, count: 0 }, comments: 0 }); return; }
     let active = true;
@@ -138,5 +144,5 @@ export default function StoriesPages({ route }) {
   if (!chapterSlug) return <><main className="site-shell chapter-list-page stories-detail-page"><header className="subpage-header"><a className="back-button" href="/stories" aria-label="Back to Stories">←</a><div><p className="header-kicker">ATMA REKHA · STORIES</p><h1>{story.title}</h1></div></header><section className="chapter-list-section stories-detail-section" aria-label="Story chapters"><div className="chapter-list-heading"><p>Chapters</p><span>{chapters.length} {chapters.length===1?'CHAPTER':'CHAPTERS'}</span></div>{chapters.length ? <div className="chapter-list">{chapters.map(item=><article className="chapter-row" key={item.id}><a className="chapter-row-main novel-chapter-link" href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(item.slug)}><div className="chapter-row-copy"><div className="chapter-row-title"><span>Chapter {item.chapter_number}</span><h2>{item.title}</h2></div></div></a></article>)}</div> : <p className="stories-no-chapters">No chapters have been published yet.</p>}</section></main><Footer/></>;
   const index = chapters.findIndex(item=>item.id===chapter.id);
   const prev = chapters[index-1], next = chapters[index+1];
-  return <><main className="story-reader"><nav><a href={'/stories/'+encodeURIComponent(slug)}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><StoryEngagement chapter={chapter} summary={chapterEngagement} onChanged={() => fetchStoryChapterEngagement(chapter.id).then(setChapterEngagement).catch(() => {})}/><article className="story-prose" dangerouslySetInnerHTML={{__html:sanitizeStoryHtml(chapter.content_html)}}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(prev.slug)}>← Previous</a>}{next && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(next.slug)}>Next →</a>}</footer></main><Footer/></>;
+  return <><main className="story-reader"><nav><a href={'/stories/'+encodeURIComponent(slug)}>← {story.title}</a><span>Chapter {chapter.chapter_number} of {chapters.length}</span></nav><StoryEngagement chapter={chapter} summary={chapterEngagement} onChanged={() => fetchStoryChapterEngagement(chapter.id).then(setChapterEngagement).catch(() => {})}/><article className="story-prose" dangerouslySetInnerHTML={{__html:safeChapterHtml}}/><footer><a href={'/stories/'+slug}>Contents</a>{prev && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(prev.slug)}>← Previous</a>}{next && <a href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(next.slug)}>Next →</a>}</footer></main><Footer/></>;
 }
