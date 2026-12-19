@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Footer from './Footer';
+import HomeAnnouncement from './HomeAnnouncement';
+import useReaderJourney from './useReaderJourney';
 import {
   buildPdlplChapterPages,
   buildPdlplChapters,
@@ -65,6 +67,8 @@ function PdlplChapterRow({ chapter, onOpen, pageCount, stats, onRating, onCommen
 }
 function ChapterList({ chapters, pageCounts, stats, onOpen, onBack, onRating, language, onLanguageChange, query, onQueryChange, sort, onSortChange }) { return <main className="site-shell chapter-list-page pdlpl-page-list">
     <header className="subpage-header"><button className="back-button" type="button" onClick={onBack} aria-label="Back to home">←</button><div><p className="header-kicker">PAL DO PAL KE LAMHE</p><h1>Chapter List</h1></div></header>
+    <HomeAnnouncement target="pdpkl" variant="pinned"/>
+    <a className="pdlpl-stories-link" href="/stories">Explore Stories &amp; Novels <span aria-hidden="true">→</span></a>
     <section className="chapter-list-section">
       <div className="chapter-discovery">
         <label>
@@ -343,6 +347,17 @@ function Reader({ chapter, chapters, onBack, onOpenChapter }) {
   const previous = currentIndex > 0 ? chapters[currentIndex - 1] : null;
   const next = currentIndex >= 0 && currentIndex < chapters.length - 1 ? chapters[currentIndex + 1] : null;
   const progress = pages.length ? ((index + 1) / pages.length) * 100 : 0;
+
+  useReaderJourney({
+    chapter,
+    contentType: 'pdpkl',
+    contentTitle: 'Pal Do Pal Ke Lamhe',
+    storySlug: 'pal-do-pal-ke-lamhe',
+    chapterTitle: formatLabel(chapter) + (chapter?.title ? ' · ' + chapter.title : ''),
+    totalPages: pages.length,
+    pageNumber: index + 1,
+    isReady: Boolean(pages.length && urls[index]),
+  });
 
   const refreshStats = async () => {
     try { setStats(await fetchPdlplChapterEngagement(chapter.id)); } catch (statsError) { console.warn('PDPKL engagement refresh skipped:', statsError); }
