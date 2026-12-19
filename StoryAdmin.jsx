@@ -9,6 +9,7 @@ function RichEditor({ value, onChange }) {
   const editorRef = useRef(null);
   const selectionRef = useRef(null);
   const fileRef = useRef(null);
+  const pendingLocalSyncRef = useRef(false);
   const [font, setFont] = useState('Georgia');
   const [size, setSize] = useState('18px');
   const [align, setAlign] = useState('left');
@@ -16,14 +17,65 @@ function RichEditor({ value, onChange }) {
   const [imageAlt, setImageAlt] = useState('');
   const [uploading, setUploading] = useState(false);
   useEffect(() => {
-    if (editorRef.current && document.activeElement !== editorRef.current && editorRef.current.innerHTML !== value) editorRef.current.innerHTML = value || '';
+    if (editorRef.current && pendingLocalSyncRef.current) {
+      pendingLocalSyncRef.current = false;
+    } else if (editorRef.current && editorRef.current.innerHTML !== (value || '')) {
+      editorRef.current.innerHTML = value || '';
+    }
     editorRef.current?.querySelectorAll('figure').forEach(figure => { figure.draggable = true; });
     editorRef.current?.querySelectorAll('img').forEach(img => { img.draggable = true; });
   }, [value]);
   const rememberSelection = () => { const selection=window.getSelection(); if(selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) selectionRef.current=selection.getRangeAt(0).cloneRange(); };
-  const apply = (command, arg) => { editorRef.current?.focus(); if(selectionRef.current){const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(selectionRef.current);} document.execCommand(command,false,arg); rememberSelection(); sync(); };
-  const style = () => apply('styleWithCSS',true);
-  const sync = () => onChange(sanitizeStoryHtml(editorRef.current?.innerHTML || ''));
+  const sync = () => {
+    const html = sanitizeStoryHtml(editorRef.current?.innerHTML || '');
+    pendingLocalSyncRef.current = html !== (value || '');
+    onChange(html);
+  };
+  const restoreSelection = () => {
+    if (!selectionRef.current || !editorRef.current) return;
+    const selection = window.getSelection();
+    if (!selection) return;
+    selection.removeAllRanges();
+    try { selection.addRange(selectionRef.current); } catch { selectionRef.current = null; }
+  };
+  const apply = (command, arg) => {
+    editorRef.current?.focus();
+    restoreSelection();
+    // Apply CSS-based formatting without an intermediate React update that
+    // can invalidate the selected range before the actual command runs.
+    if (['fontName', 'fontSize', 'foreColor', 'hiliteColor', 'backColor'].includes(command)) {
+      document.execCommand('styleWithCSS', false, true);
+    }
+    document.execCommand(command, false, arg);
+    rememberSelection();
+    sync();
+  };
+  const handlePaste = event => {
+    const clipboardHtml = event.clipboardData?.getData('text/html');
+    if (!clipboardHtml) return;
+    event.preventDefault();
+    const cleanHtml = sanitizeStoryHtml(clipboardHtml);
+    const selection = window.getSelection();
+    let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !editorRef.current?.contains(range.commonAncestorContainer)) {
+      editorRef.current?.focus();
+      range = document.createRange();
+      range.selectNodeContents(editorRef.current);
+      range.collapse(false);
+    }
+    range.deleteContents();
+    const fragment = range.createContextualFragment(cleanHtml);
+    const lastNode = fragment.lastChild;
+    range.insertNode(fragment);
+    if (lastNode) {
+      range.setStartAfter(lastNode);
+      range.collapse(true);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    rememberSelection();
+    sync();
+  };
   const uploadInlineImage = async file => {
     if (!file) return;
     setUploading(true);
@@ -64,17 +116,21 @@ function RichEditor({ value, onChange }) {
     sync();
   };
   return <div className="story-editor-wrap">
-    <div className="story-toolbar" onMouseDown={e=>{if(e.target.closest('button'))e.preventDefault();}}>
-      <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);style();apply('fontName',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Garamond</option><option>Book Antiqua</option><option>Courier New</option><option>Trebuchet MS</option></select>
-      <select aria-label="Font size" value={size} onChange={e=>{const next=e.target.value;setSize(next);style();apply('fontSize',next==='16px'?'3':next==='18px'?'4':next==='20px'?'5':next==='22px'?'6':'7');}}><option value="16px">16 px</option><option value="18px">18 px</option><option value="20px">20 px</option><option value="22px">22 px</option><option value="24px">24 px</option></select>
+    <div className="story-toolbar" onMouseDown={e=>{if(e.target.closest('button,select'))rememberSelection();if(e.target.closest('button'))e.preventDefault();}}>
+      <select aria-label="Font family" title="Apply font to selected text" value={font} onChange={e=>{setFont(e.target.value);apply('fontName',e.target.value);}}>
+        <optgroup label="Classic reading"><option>Georgia</option><option>Palatino Linotype</option><option>Garamond</option><option>Book Antiqua</option><option>Times New Roman</option><option>Crimson Text</option><option>Cormorant Garamond</option><option>EB Garamond</option><option>Lora</option><option>Libre Baskerville</option><option>Merriweather</option><option>Playfair Display</option><option>Source Serif 4</option></optgroup>
+        <optgroup label="Modern"><option>Arial</option><option>Verdana</option><option>Trebuchet MS</option><option>Inter</option><option>Roboto</option><option>Open Sans</option><option>Montserrat</option></optgroup>
+        <optgroup label="Monospace"><option>Courier New</option></optgroup>
+      </select>
+      <select aria-label="Font size" title="Apply size to selected text" value={size} onChange={e=>{const next=e.target.value;setSize(next);apply('fontSize',next==='16px'?'3':next==='18px'?'4':next==='20px'?'5':next==='22px'?'6':'7');}}><option value="16px">16 px</option><option value="18px">18 px</option><option value="20px">20 px</option><option value="22px">22 px</option><option value="24px">24 px</option></select>
       <select aria-label="Block style" onChange={e=>apply('formatBlock',e.target.value)}><option value="p">Paragraph</option><option value="h1">Title heading</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="h4">Small heading</option><option value="blockquote">Block quote</option><option value="pre">Preformatted text</option></select>
-      <button type="button" onClick={()=>apply('bold')} title="Bold"><strong>B</strong></button><button type="button" onClick={()=>apply('italic')} title="Italic"><em>I</em></button><button type="button" onClick={()=>apply('underline')} title="Underline"><u>U</u></button><button type="button" onClick={()=>apply('strikeThrough')}>Strike</button><button type="button" onClick={()=>apply('removeFormat')}>Clear format</button><label className="story-color-control">Text <input aria-label="Text colour" type="color" defaultValue="#222222" onChange={e=>apply('foreColor',e.target.value)}/></label><label className="story-color-control">Highlight <input aria-label="Highlight colour" type="color" defaultValue="#fff0a8" onChange={e=>apply('hiliteColor',e.target.value)}/></label><button type="button" onClick={()=>apply('superscript')}>Superscript</button><button type="button" onClick={()=>apply('subscript')}>Subscript</button><button type="button" onClick={()=>apply('insertUnorderedList')}>Bullet list</button><button type="button" onClick={()=>apply('insertOrderedList')}>Numbered list</button><button type="button" onClick={()=>{const raw=prompt('Paste a link URL');if(!raw)return;try{const url=new URL(raw);if(!['https:','http:','mailto:'].includes(url.protocol))throw new Error();apply('createLink',url.href);}catch{alert('Use a valid HTTPS, HTTP, or email link.');}}}>Insert link</button><button type="button" onClick={()=>apply('unlink')}>Remove link</button>
+      <button type="button" onClick={()=>apply('bold')} title="Bold"><strong>B</strong></button><button type="button" onClick={()=>apply('italic')} title="Toggle italic on selected text" aria-label="Toggle italic on selected text"><em>I</em></button><button type="button" onClick={()=>apply('underline')} title="Underline"><u>U</u></button><button type="button" onClick={()=>apply('strikeThrough')}>Strike</button><button type="button" onClick={()=>apply('removeFormat')}>Clear format</button><label className="story-color-control">Text <input aria-label="Text colour" type="color" defaultValue="#222222" onChange={e=>apply('foreColor',e.target.value)}/></label><label className="story-color-control">Highlight <input aria-label="Highlight colour" type="color" defaultValue="#fff0a8" onChange={e=>apply('hiliteColor',e.target.value)}/></label><button type="button" onClick={()=>apply('superscript')}>Superscript</button><button type="button" onClick={()=>apply('subscript')}>Subscript</button><button type="button" onClick={()=>apply('insertUnorderedList')}>Bullet list</button><button type="button" onClick={()=>apply('insertOrderedList')}>Numbered list</button><button type="button" onClick={()=>{const raw=prompt('Paste a link URL');if(!raw)return;try{const url=new URL(raw);if(!['https:','http:','mailto:'].includes(url.protocol))throw new Error();apply('createLink',url.href);}catch{alert('Use a valid HTTPS, HTTP, or email link.');}}}>Insert link</button><button type="button" onClick={()=>apply('unlink')}>Remove link</button>
       <select aria-label="Text alignment" value={align} onChange={e=>{setAlign(e.target.value);apply('justify'+e.target.value[0].toUpperCase()+e.target.value.slice(1));}}><option value="left">Align left</option><option value="center">Centre</option><option value="right">Align right</option><option value="full">Justify</option></select>
       <button type="button" disabled={uploading} onClick={()=>fileRef.current?.click()}>{uploading?'Uploading…':'Insert image'}</button><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" hidden onChange={e=>uploadInlineImage(e.target.files?.[0])}/>
       <button type="button" onClick={()=>apply('insertHTML','<blockquote style="margin:26px 8%;padding:8px 18px;border-left:3px solid currentColor;font-style:italic"><p>Pull quote</p></blockquote><p><br></p>')}>Pull quote</button><button type="button" onClick={()=>apply('insertHTML','<div style="margin:22px 0;padding:16px 18px;border:1px solid #999;background-color:#f2f2f2"><p><strong>Note</strong></p><p>Write your note here.</p></div><p><br></p>')}>Callout</button><button type="button" onClick={()=>{const rows=Math.max(1,Math.min(10,Number(prompt('Number of table rows (1–10)','3'))||3));const cols=Math.max(1,Math.min(6,Number(prompt('Number of table columns (1–6)','2'))||2));const head='<tr>'+Array.from({length:cols},(_,i)=>'<th scope="col">Heading '+(i+1)+'</th>').join('')+'</tr>';const body=Array.from({length:rows},()=>'<tr>'+Array.from({length:cols},()=>'<td>Write here</td>').join('')+'</tr>').join('');apply('insertHTML','<table style="width:100%;border-collapse:collapse;margin:22px 0"><thead>'+head+'</thead><tbody>'+body+'</tbody></table><p><br></p>');}}>Insert table</button><button type="button" onClick={()=>apply('insertHorizontalRule')}>Divider</button><button type="button" onClick={()=>apply('insertHTML','<p class="story-scene-break">＊　＊　＊</p><p><br></p>')}>Scene break</button><button type="button" onClick={()=>apply('insertHTML','<div style="height:1px;border-top:1px dashed #999;margin:30px 0;text-align:center"><span style="position:relative;top:-12px;padding:0 10px;background-color:#fff">Chapter break</span></div><p><br></p>')}>Section break</button><button type="button" onClick={()=>apply('indent')}>Indent</button><button type="button" onClick={()=>apply('outdent')}>Outdent</button><button type="button" onClick={()=>apply('undo')}>Undo</button><button type="button" onClick={()=>apply('redo')}>Redo</button>
     </div>
     {selectedImage && <div className="story-image-tools"><strong>Selected image</strong><label className="story-image-alt">Alt text <input type="text" maxLength="180" value={imageAlt} onChange={e=>{setImageAlt(e.target.value);selectedImage.setAttribute('alt',e.target.value);sync();}} placeholder="Describe the image for screen readers"/></label><label className="story-image-width">Size <input aria-label="Image width" type="range" min="10" max="100" step="1" value={Math.min(100,Math.max(10,parseInt(selectedImage.style.width)||100))} onChange={e=>updateSelectedImage(e.target.value+'%',selectedImage.closest('figure')?.style.textAlign||'center')}/><output>{Math.min(100,Math.max(10,parseInt(selectedImage.style.width)||100))}%</output></label><span>Align</span><button type="button" onClick={()=>updateSelectedImage(selectedImage.style.width||'100%','left')}>Left</button><button type="button" onClick={()=>updateSelectedImage(selectedImage.style.width||'100%','center')}>Centre</button><button type="button" onClick={()=>updateSelectedImage(selectedImage.style.width||'100%','right')}>Right</button><button type="button" onClick={()=>moveSelectedImage('up')}>Move up</button><button type="button" onClick={()=>moveSelectedImage('down')}>Move down</button><button type="button" onClick={()=>setSelectedImage(null)}>Done</button></div>}
-    <div ref={editorRef} id="story-rich-editor" className="story-rich-editor" contentEditable suppressContentEditableWarning onInput={sync} onKeyUp={rememberSelection} onMouseUp={rememberSelection} onClick={e=>{const img=e.target.closest('img');setSelectedImage(img||null);setImageAlt(img?.getAttribute('alt')||'');rememberSelection();}} onDragStart={e=>{const block=e.target.closest('figure')||e.target.closest('img');if(block){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','novel-image');}}} onDragOver={e=>{if(e.dataTransfer.types.includes('text/plain'))e.preventDefault();}} onDrop={e=>{if(!e.dataTransfer.types.includes('text/plain'))return;e.preventDefault();const img=selectedImage;if(!img||!editorRef.current?.contains(img))return;const block=img.closest('figure')||img;let range=null;if(document.caretRangeFromPoint)range=document.caretRangeFromPoint(e.clientX,e.clientY);else if(document.caretPositionFromPoint){const pos=document.caretPositionFromPoint(e.clientX,e.clientY);if(pos){range=document.createRange();range.setStart(pos.offsetNode,pos.offset);range.collapse(true);}}if(range&&editorRef.current.contains(range.startContainer)){range.insertNode(block);setSelectedImage(img);sync();}}} onDragEnd={sync} />
+    <div ref={editorRef} id="story-rich-editor" className="story-rich-editor" contentEditable suppressContentEditableWarning onInput={sync} onPaste={handlePaste} onKeyUp={rememberSelection} onMouseUp={rememberSelection} onClick={e=>{const img=e.target.closest('img');setSelectedImage(img||null);setImageAlt(img?.getAttribute('alt')||'');rememberSelection();}} onDragStart={e=>{const block=e.target.closest('figure')||e.target.closest('img');if(block){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','novel-image');}}} onDragOver={e=>{if(e.dataTransfer.types.includes('text/plain'))e.preventDefault();}} onDrop={e=>{if(!e.dataTransfer.types.includes('text/plain'))return;e.preventDefault();const img=selectedImage;if(!img||!editorRef.current?.contains(img))return;const block=img.closest('figure')||img;let range=null;if(document.caretRangeFromPoint)range=document.caretRangeFromPoint(e.clientX,e.clientY);else if(document.caretPositionFromPoint){const pos=document.caretPositionFromPoint(e.clientX,e.clientY);if(pos){range=document.createRange();range.setStart(pos.offsetNode,pos.offset);range.collapse(true);}}if(range&&editorRef.current.contains(range.startContainer)){range.insertNode(block);setSelectedImage(img);sync();}}} onDragEnd={sync} />
     <p className="story-editor-hint">Upload images, drag them within the story, or select one to adjust width and alignment. Captions are editable.</p>
   </div>;
 }
