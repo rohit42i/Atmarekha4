@@ -52,14 +52,15 @@ export async function fetchCloudflareAdminAnalytics(days = 30) {
   });
 }
 
-export async function fetchCloudflareReaderAnalytics(days = 30) {
+export async function fetchCloudflareReaderAnalytics(days = 30, contentType = 'comic') {
   const value = Number(days);
   if (![1, 7, 30, 90].includes(value)) throw new Error('Analytics period must be 1, 7, 30 or 90 days.');
+  if (!['comic', 'pdpkl', 'story'].includes(contentType)) throw new Error('Choose a supported reader content type.');
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
   const token = sessionData?.session?.access_token;
   if (!token) throw new Error('Admin session required.');
-  return analyticsRequest(`/v1/admin/reader-analytics?days=${value}`, {
+  return analyticsRequest(`/v1/admin/reader-analytics?days=${value}&contentType=${encodeURIComponent(contentType)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }

@@ -1076,6 +1076,12 @@ async function handleReaderJourneyEvent(request, env) {
   const chapterId = String(payload?.chapterId || '');
   const sessionId = String(payload?.sessionId || '');
   const viewerKey = payload?.viewerKey;
+  const contentType = payload?.contentType == null ? 'comic' : String(payload.contentType);
+  const contentTitle = String(payload?.contentTitle || (contentType === 'pdpkl' ? 'Pal Do Pal Ke Lamhe' : 'Atma Rekha')).slice(0, 160);
+  const storyId = payload?.storyId == null ? null : String(payload.storyId);
+  const storySlug = String(payload?.storySlug || '').slice(0, 160);
+  const chapterTitle = String(payload?.chapterTitle || '').slice(0, 180);
+  const chapterSlug = String(payload?.chapterSlug || '').slice(0, 160);
   const totalPages = Number(payload?.totalPages);
   const pageNumber = payload?.pageNumber == null ? null : Number(payload.pageNumber);
   const chapterNumber = payload?.chapterNumber == null ? null : Number(payload.chapterNumber);
@@ -1086,6 +1092,11 @@ async function handleReaderJourneyEvent(request, env) {
   if (!['start', 'progress', 'complete', 'exit', 'engagement'].includes(eventType)) {
     return text(request, 'Invalid reader journey event type.', 400);
   }
+  if (!['comic', 'pdpkl', 'story'].includes(contentType)) {
+    return text(request, 'Invalid reader content type.', 400);
+  }
+  if (storyId && !validChapterId(storyId)) return text(request, 'Invalid story ID.', 400);
+  if (contentType === 'story' && !storyId) return text(request, 'Story reader events require a story ID.', 400);
   if (!validChapterId(chapterId) || !validJourneySessionId(sessionId) || !validViewerKey(viewerKey)) {
     return text(request, 'Invalid chapter, session or viewer key.', 400);
   }
@@ -1146,6 +1157,12 @@ async function handleReaderJourneyEvent(request, env) {
     sessionId,
     chapterId,
     viewerHash,
+    contentType,
+    contentTitle,
+    storyId,
+    storySlug,
+    chapterTitle,
+    chapterSlug,
     chapterNumber,
     language,
     deviceType,
@@ -1236,10 +1253,11 @@ function buildPageRanges(pageNumbers) {
   return ranges;
 }
 
-async function buildReaderJourneyAnalytics(env, days) {
+async function buildReaderJourneyAnalytics(env, days, contentType = 'comic') {
   const now = new Date();
   const start = new Date(now.getTime() - days * DAY_MS);
-  const events = await readerJourneyObjectsForPeriod(env, start, now);
+  const events = (await readerJourneyObjectsForPeriod(env, start, now))
+    .filter(event => (event.contentType || 'comic') === contentType);
   const eventOrder = { start: 0, engagement: 1, progress: 2, complete: 3, exit: 4 };
   events.sort((a, b) => {
     const byTime = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
@@ -1257,6 +1275,12 @@ async function buildReaderJourneyAnalytics(env, days) {
       sessionId: event.sessionId,
       chapterId: event.chapterId,
       viewerHash: event.viewerHash,
+      contentType: event.contentType || 'comic',
+      contentTitle: event.contentTitle || 'Atma Rekha',
+      storyId: event.storyId || null,
+      storySlug: event.storySlug || '',
+      chapterTitle: event.chapterTitle || '',
+      chapterSlug: event.chapterSlug || '',
       chapterNumber: event.chapterNumber,
       language: event.language,
       deviceType: READER_DEVICE_TYPES.has(event.deviceType) ? event.deviceType : 'unknown',
@@ -1332,6 +1356,12 @@ async function buildReaderJourneyAnalytics(env, days) {
     if (!chapterBuckets.has(session.chapterId)) {
       chapterBuckets.set(session.chapterId, {
         chapter_id: session.chapterId,
+        content_type: session.contentType,
+        content_title: session.contentTitle,
+        story_id: session.storyId,
+        story_slug: session.storySlug,
+        chapter_title: session.chapterTitle,
+        chapter_slug: session.chapterSlug,
         chapter_number: session.chapterNumber,
         language: session.language,
         sessions: [],
@@ -1396,6 +1426,12 @@ async function buildReaderJourneyAnalytics(env, days) {
     });
     return {
       chapter_id: chapter.chapter_id,
+      content_type: chapter.content_type,
+      content_title: chapter.content_title,
+      story_id: chapter.story_id,
+      story_slug: chapter.story_slug,
+      chapter_title: chapter.chapter_title,
+      chapter_slug: chapter.chapter_slug,
       chapter_number: chapter.chapter_number,
       language: chapter.language,
       sessions: rows.length,
@@ -1418,6 +1454,7 @@ async function buildReaderJourneyAnalytics(env, days) {
       average_pages_read: rows.length ? pagesRead / rows.length : 0,
       average_completion_percent: completionValues.length ? completionValues.reduce((sum, value) => sum + value, 0) / completionValues.length : 0,
       average_reading_seconds: durations.length ? durations.reduce((sum, value) => sum + value, 0) / durations.length : null,
+      engaged_sessions: rows.filter(session => session.activeSeconds !== null).length,
       average_engaged_seconds: rows.some(session => session.activeSeconds !== null)
         ? rows.filter(session => session.activeSeconds !== null).reduce((sum, session) => sum + session.activeSeconds, 0) /
           rows.filter(session => session.activeSeconds !== null).length
@@ -1555,6 +1592,12 @@ async function buildReaderJourneyAnalytics(env, days) {
       return {
         session_id: session.sessionId,
         chapter_id: session.chapterId,
+        content_type: session.contentType,
+        content_title: session.contentTitle,
+        story_id: session.storyId,
+        story_slug: session.storySlug,
+        chapter_title: session.chapterTitle,
+        chapter_slug: session.chapterSlug,
         chapter_number: session.chapterNumber,
         language: session.language,
         device_type: session.deviceType || 'unknown',
@@ -1617,6 +1660,7 @@ async function buildReaderJourneyAnalytics(env, days) {
       average_pages_read: validSessions.length ? pageReads / validSessions.length : 0,
       average_completion_percent: completionValues.length ? completionValues.reduce((sum, value) => sum + value, 0) / completionValues.length : 0,
       average_reading_seconds: durations.length ? durations.reduce((sum, value) => sum + value, 0) / durations.length : null,
+      total_engaged_seconds: sessionsWithEngagement.reduce((sum, session) => sum + session.activeSeconds, 0),
       average_engaged_seconds: sessionsWithEngagement.length
         ? sessionsWithEngagement.reduce((sum, session) => sum + session.activeSeconds, 0) / sessionsWithEngagement.length
         : null,
@@ -1645,9 +1689,12 @@ async function buildReaderJourneyAnalytics(env, days) {
 
 async function handleAdminReaderAnalytics(request, env) {
   if (!(await verifyAdmin(request, env))) return text(request, 'Admin authorization required.', 403);
-  const days = Number(new URL(request.url).searchParams.get('days') || 30);
+  const url = new URL(request.url);
+  const days = Number(url.searchParams.get('days') || 30);
+  const contentType = url.searchParams.get('contentType') || 'comic';
   if (!PERIODS.has(days)) return text(request, 'Analytics period must be 1, 7, 30 or 90 days.', 400);
-  const payload = await buildReaderJourneyAnalytics(env, days);
+  if (!['comic', 'pdpkl', 'story'].includes(contentType)) return text(request, 'Reader content type must be comic, pdpkl or story.', 400);
+  const payload = await buildReaderJourneyAnalytics(env, days, contentType);
   return json(request, payload, 200, { 'Cache-Control': 'private, no-store' });
 }
 
