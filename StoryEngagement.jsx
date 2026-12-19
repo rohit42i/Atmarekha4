@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fetchStoryChapterComments, postStoryChapterComment, submitStoryChapterRating, likeComment, unlikeComment, reportComment } from './storyEngagement';
 import { formatStoryDate } from './storyEngagementUtils';
 
@@ -17,6 +18,23 @@ export default function StoryEngagement({ chapter, summary, onChanged }) {
   const [reported, setReported] = useState({});
   const topLevel = useMemo(() => comments.filter(item => !item.parent_comment_id), [comments]);
   const replies = useMemo(() => comments.filter(item => item.parent_comment_id), [comments]);
+
+  useEffect(() => {
+    if (!ratingOpen && !commentsOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') {
+        setRatingOpen(false);
+        setCommentsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [ratingOpen, commentsOpen]);
 
   useEffect(() => {
     if (!commentsOpen || !chapter?.id) return;
@@ -87,10 +105,10 @@ export default function StoryEngagement({ chapter, summary, onChanged }) {
   };
 
   if (!chapter) return null;
-  return <section className="story-engagement" aria-label="Chapter rating and comments">
+  return createPortal(<section className="story-engagement" aria-label="Chapter rating and comments">
     <div className="story-engagement-actions">
-      <button type="button" onClick={() => setRatingOpen(true)}><span aria-hidden="true">★</span> {summary?.rating?.count ? summary.rating.average.toFixed(1) : 'Rate'} <small>{summary?.rating?.count || 0}</small></button>
-      <button type="button" onClick={() => setCommentsOpen(true)}><span aria-hidden="true">▤</span> Comments <small>{summary?.comments || 0}</small></button>
+      <button type="button" onClick={() => { setCommentsOpen(false); setRatingOpen(true); }}><span aria-hidden="true">★</span> {summary?.rating?.count ? summary.rating.average.toFixed(1) : 'Rate'} <small>{summary?.rating?.count || 0}</small></button>
+      <button type="button" onClick={() => { setRatingOpen(false); setCommentsOpen(true); }}><span aria-hidden="true">▤</span> Comments <small>{summary?.comments || 0}</small></button>
     </div>
     {ratingOpen && <div className="overlay-backdrop" onMouseDown={event => event.target === event.currentTarget && setRatingOpen(false)}>
       <section className="rating-sheet" role="dialog" aria-modal="true" aria-label="Rate story chapter">
@@ -113,5 +131,5 @@ export default function StoryEngagement({ chapter, summary, onChanged }) {
         <form className="comment-form" onSubmit={post}><div className="comment-form-title">{replyTo ? <><span>Replying to a reader</span><button type="button" onClick={() => setReplyTo(null)}>Cancel</button></> : <span>Join the conversation</span>}</div><textarea value={content} onChange={event => setContent(event.target.value.slice(0, 2000))} placeholder={replyTo ? 'Write a reply…' : 'What did you think?'} rows="3" required/><button className="primary-button" disabled={busy}>{busy ? 'Posting…' : replyTo ? 'Post reply' : 'Post comment'}</button></form>
       </section>
     </div>}
-  </section>;
+  </section>, document.body);
 }
