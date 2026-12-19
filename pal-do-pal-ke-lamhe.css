@@ -798,3 +798,22 @@ html[data-theme="dark"] .chapter-discovery .chapter-sort option{
     width: min(960px, calc(100% - 120px)) !important;
   }
 }
+
+
+.pdlpl-stories-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100% - 32px, 980px);
+  margin: 18px auto 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color, #d8d8d8);
+  color: var(--text-color, #171717);
+  background: var(--surface-color, #fff);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pdlpl-stories-link span { font-size: 18px; }
+.pdlpl-stories-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
