@@ -53,3 +53,17 @@ The optional edge comparison uses Cloudflare's Zone Analytics GraphQL API. Confi
 ## Privacy signals
 
 The browser tracker skips site analytics when Do Not Track or Global Privacy Control is enabled. The client reader-analytics helpers also skip chapter views, reader-journey events and share-count writes for those browsers. The Worker independently skips `/v1/view`, `/v1/reader-event` and `/v1/site-pageview` requests carrying `DNT: 1` or `Sec-GPC: 1`. These signals are a general privacy opt-out and do not replace the separate under-18 compliance work required before Section 9 of the DPDP Act commences.
+
+
+## Reader journey analytics by content
+
+The same reader-journey event pipeline now separates three content types: `comic` (Atma Rekha), `pdpkl` (Pal Do Pal Ke Lamhe), and `story` (novels and blog-style chapters). Events retain the chapter UUID plus bounded display metadata (series title, story ID/slug, chapter title/slug); no account name or raw IP is stored.
+
+- Atma Rekha comic pages continue using the existing page-by-page tracker.
+- PDPKL records page visits, completion, navigation exits, and focused/visible reading heartbeats.
+- Novel chapters record scroll-depth milestones (5% increments), completion, exits, and focused/visible reading heartbeats.
+- The admin endpoint accepts `contentType=comic|pdpkl|story`; the default remains `comic` for backward compatibility.
+- Active reading time is based on one-second focused/visible ticks with a 15-second heartbeat. Elapsed session time is shown separately because it can include pauses.
+- The admin Content Analytics tab reports aggregate sessions and pseudonymous readers, story/chapter ranking, average active and elapsed time, completion, and daily trends.
+
+The tracker respects DNT and Global Privacy Control through the existing shared event endpoint. Story and PDPKL metrics begin only after the updated frontend and Worker are deployed; earlier sessions cannot be reconstructed.
