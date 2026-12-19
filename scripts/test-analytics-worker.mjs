@@ -503,7 +503,8 @@ try {
   assert.equal(storyAnalyticsResponse.status, 200, 'story analytics should load for admins');
   const storyAnalytics = await storyAnalyticsResponse.json();
   assert.equal(storyAnalytics.summary.sessions, 1, 'story analytics should only count novel sessions');
-  assert.equal(storyAnalytics.summary.average_engaged_seconds, 75, 'story analytics should report active reading time');
+  assert.equal(storyAnalytics.summary.average_engaged_seconds, 75, 'story analytics should report average active reading time');
+  assert.equal(storyAnalytics.summary.total_engaged_seconds, 75, 'story analytics should report total active reading time');
   assert.equal(storyAnalytics.chapters[0].content_title, 'The Last Mage', 'story analytics should include the story title');
   assert.equal(storyAnalytics.chapters[0].chapter_title, 'The First Oath', 'story analytics should include the chapter title');
 
