@@ -26,7 +26,6 @@ export function sanitizeStoryHtml(html = '') {
     if (child.nodeType === 8) { child.remove(); return; }
     if (child.nodeType !== 1) return;
     if (!ALLOWED_TAGS.has(child.tagName)) {
-      const parent = child.parentNode;
       const nodes = [...child.childNodes];
       child.replaceWith(...nodes);
       nodes.forEach(cleanChild);
