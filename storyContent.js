@@ -3,8 +3,8 @@ export function slugifyStory(value = '') {
     .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'untitled';
 }
 
-const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','UL','OL','LI','HR','A','SPAN','DIV','FIGURE','FIGCAPTION','IMG']);
-const ALLOWED_STYLES = new Set(['text-align','font-family','font-size','line-height','width','max-width','height','display','margin']);
+const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','SUP','SUB','CODE','PRE','UL','OL','LI','HR','A','SPAN','DIV','FIGURE','FIGCAPTION','IMG']);
+const ALLOWED_STYLES = new Set(['text-align','font-family','font-size','line-height','width','max-width','height','display','margin','color','background-color','text-indent']);
 
 export function sanitizeStoryHtml(html = '') {
   if (typeof window === 'undefined') return String(html || '');
