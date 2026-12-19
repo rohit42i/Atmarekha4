@@ -46,12 +46,7 @@ export default function StoriesPages({ route }) {
   const [chapterEngagement, setChapterEngagement] = useState({ rating: { average: 0, count: 0 }, comments: 0 });
   const [chapterRatings, setChapterRatings] = useState({});
   const [expandedStoryDescriptions, setExpandedStoryDescriptions] = useState({});
-  const [storiesLanguage, setStoriesLanguage] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    const requested = params.get('lang');
-    if (requested === 'en' || requested === 'hi' || requested === 'all') return requested;
-    try { return window.localStorage.getItem('atma-stories-language') || 'all'; } catch { return 'all'; }
-  });
+
 
   useEffect(() => {
     let active = true;
