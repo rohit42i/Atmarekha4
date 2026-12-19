@@ -16,6 +16,22 @@ export async function fetchStoryChapterEngagement(storyChapterId) {
   };
 }
 
+
+export async function fetchStoryChapterRatingSummaries(storyChapterIds) {
+  const ids = [...new Set((storyChapterIds || []).filter(Boolean))];
+  if (!ids.length) return {};
+  const { data, error } = await supabase
+    .from('story_chapter_engagement_summary')
+    .select('story_chapter_id,ratings_count,ratings_sum')
+    .in('story_chapter_id', ids);
+  if (error) throw error;
+  return Object.fromEntries((data || []).map(row => {
+    const count = Number(row.ratings_count) || 0;
+    const sum = Number(row.ratings_sum) || 0;
+    return [row.story_chapter_id, { average: count ? sum / count : 0, count }];
+  }));
+}
+
 export async function submitStoryChapterRating(storyChapterId, rating) {
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
