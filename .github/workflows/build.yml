@@ -72,9 +72,10 @@ jobs:
         run: npm run build
         env:
           VITE_SUPABASE_URL: https://pbukwjokgkqacaphlqzm.supabase.co
-          # Supabase publishable key is safe for public frontend use.
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Use the active publishable key verified against the Atmarekha Supabase project.
+          # This is a public browser key; never replace it with a secret/service-role key.
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_g0VUtYwOVwHcfRoY3zD9FA_seUEV61E
+          VITE_SUPABASE_ANON_KEY: sb_publishable_g0VUtYwOVwHcfRoY3zD9FA_seUEV61E
 
       - name: Ensure optimized social preview is included in deployment assets
         run: |
