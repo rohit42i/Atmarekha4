@@ -33,7 +33,7 @@ function RichEditor({ value, onChange }) {
   };
   const applyInlineStyle = (property, value) => {
     editorRef.current?.focus();
-    if (!restoreSelection()) { setMessage?.(''); return; }
+    if (!restoreSelection()) return;
     const selection = window.getSelection();
     if (!selection?.rangeCount || selection.isCollapsed) {
       const block = selectionRef.current?.startContainer?.nodeType === 1
@@ -111,8 +111,8 @@ function RichEditor({ value, onChange }) {
     sync();
   };
   return <div className="story-editor-wrap">
-    <div className="story-toolbar" onMouseDown={e=>{if(e.target.closest('button'))e.preventDefault();}}>
-      <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);applyInlineStyle('fontFamily',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Garamond</option><option>Book Antiqua</option><option>Courier New</option><option>Trebuchet MS</option><option>Tahoma</option><option> system-ui</option></select>
+    <div className="story-toolbar" onPointerDown={rememberSelection} onMouseDown={e=>{if(e.target.closest('button'))e.preventDefault();}}>
+      <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);applyInlineStyle('fontFamily',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Garamond</option><option>Book Antiqua</option><option>Courier New</option><option>Trebuchet MS</option><option>Tahoma</option><option>system-ui</option></select>
       <select aria-label="Font size" value={size} onChange={e=>{const next=e.target.value;setSize(next);applyInlineStyle('fontSize',next);}}>{['12px','13px','14px','15px','16px','17px','18px','19px','20px','21px','22px','24px','26px','28px','30px','32px','36px','40px','48px','56px','64px'].map(v=><option key={v} value={v}>{v.replace('px',' px')}</option>)}</select>
       <select aria-label="Line spacing" defaultValue="1.8" onChange={e=>applyBlockStyle('lineHeight',e.target.value)}><option value="1.2">Tight line spacing</option><option value="1.5">1.5 line spacing</option><option value="1.8">1.8 line spacing</option><option value="2">Double line spacing</option><option value="2.2">Loose line spacing</option></select>
       <select aria-label="Paragraph spacing" defaultValue="1.25em" onChange={e=>applyBlockStyle('marginBottom',e.target.value)}><option value="0.5em">Compact paragraphs</option><option value="1em">Normal paragraph gap</option><option value="1.25em">Relaxed paragraph gap</option><option value="2em">Wide paragraph gap</option><option value="3em">Extra wide paragraph gap</option></select>
