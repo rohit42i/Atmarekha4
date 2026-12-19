@@ -1207,3 +1207,183 @@ html[data-theme="dark"] .comment-sheet .empty-state p { color: #aaa !important; 
 @media (prefers-reduced-motion: reduce) {
   .story-engagement-actions button { transition: none; }
 }
+
+
+/* FINAL NOVEL READER OVERRIDES
+   These selectors intentionally outrank the site's legacy reader/dialog rules. */
+html[data-theme="light"] body .story-reader {
+  color: #181818 !important;
+  background: #fff !important;
+}
+html[data-theme="dark"] body .story-reader {
+  color: #fff !important;
+  background: #000 !important;
+}
+html[data-theme="light"] body .story-reader :is(nav, footer) {
+  color: #555 !important;
+  border-color: #deded9 !important;
+  background-color: #fff !important;
+}
+html[data-theme="dark"] body .story-reader :is(nav, footer) {
+  color: #ccc !important;
+  border-color: #333 !important;
+  background-color: #000 !important;
+}
+html[data-theme="light"] body .story-reader :is(nav a, footer a) { color: #181818 !important; }
+html[data-theme="dark"] body .story-reader :is(nav a, footer a) { color: #fff !important; }
+
+/* Chapter HTML can contain inline text colors from the writing editor.
+   Normalize text ink per reader theme so dark text never disappears on dark mode. */
+html[data-theme="light"] body .story-reader .story-prose,
+html[data-theme="light"] body .story-reader .story-prose * {
+  color: #181818 !important;
+}
+html[data-theme="dark"] body .story-reader .story-prose,
+html[data-theme="dark"] body .story-reader .story-prose * {
+  color: #f5f5f5 !important;
+}
+html[data-theme="light"] body .story-reader .story-prose :is(blockquote,figcaption) { color: #666 !important; }
+html[data-theme="dark"] body .story-reader .story-prose :is(blockquote,figcaption) { color: #bbb !important; }
+html[data-theme="light"] body .story-reader .story-prose a { text-decoration-color: #555 !important; }
+html[data-theme="dark"] body .story-reader .story-prose a { text-decoration-color: #bbb !important; }
+html[data-theme="light"] body .story-reader :is(.story-reader-subtitle,.story-reader-excerpt,.story-author-note,.stories-content-warning) { color: #555 !important; }
+html[data-theme="dark"] body .story-reader :is(.story-reader-subtitle,.story-reader-excerpt,.story-author-note,.stories-content-warning) { color: #ccc !important; }
+
+/* Rating and comments dialogs: explicit colors for every visible layer/control. */
+html[data-theme="light"] body :is(.rating-sheet,.comment-sheet) {
+  color: #181818 !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  border-color: #deded9 !important;
+}
+html[data-theme="dark"] body :is(.rating-sheet,.comment-sheet) {
+  color: #fff !important;
+  background: #080808 !important;
+  background-color: #080808 !important;
+  border-color: #333 !important;
+}
+html[data-theme="light"] body :is(.rating-sheet,.comment-sheet) :is(h2,h3,strong,.rating-big strong,.rating-scale button span,.rating-scale button small) { color: #181818 !important; }
+html[data-theme="dark"] body :is(.rating-sheet,.comment-sheet) :is(h2,h3,strong,.rating-big strong,.rating-scale button span,.rating-scale button small) { color: #fff !important; }
+html[data-theme="light"] body :is(.rating-sheet,.comment-sheet) :is(.section-eyebrow,.rating-big span,.sheet-message,.comment-meta time,.comment-actions button,.comment-form-title) { color: #666 !important; }
+html[data-theme="dark"] body :is(.rating-sheet,.comment-sheet) :is(.section-eyebrow,.rating-big span,.sheet-message,.comment-meta time,.comment-actions button,.comment-form-title) { color: #aaa !important; }
+html[data-theme="light"] body .comment-sheet :is(.comment-sheet-head,.comment-item,.comment-form) { border-color: #e5e5e5 !important; }
+html[data-theme="dark"] body .comment-sheet :is(.comment-sheet-head,.comment-item,.comment-form) { border-color: #292929 !important; }
+html[data-theme="light"] body .comment-sheet .comment-body > p { color: #292929 !important; }
+html[data-theme="dark"] body .comment-sheet .comment-body > p { color: #eee !important; }
+html[data-theme="light"] body .comment-sheet .comment-avatar { color: #222 !important; background: #f1f1f1 !important; }
+html[data-theme="dark"] body .comment-sheet .comment-avatar { color: #fff !important; background: #202020 !important; }
+html[data-theme="light"] body .comment-sheet .comment-form { background: #fff !important; }
+html[data-theme="dark"] body .comment-sheet .comment-form { background: #080808 !important; }
+html[data-theme="light"] body .comment-sheet .comment-form textarea,
+html[data-theme="light"] body .rating-sheet .rating-scale button {
+  color: #181818 !important;
+  background: #fafafa !important;
+  border-color: #d8d8d8 !important;
+  -webkit-text-fill-color: #181818 !important;
+}
+html[data-theme="dark"] body .comment-sheet .comment-form textarea,
+html[data-theme="dark"] body .rating-sheet .rating-scale button {
+  color: #fff !important;
+  background: #151515 !important;
+  border-color: #383838 !important;
+  -webkit-text-fill-color: #fff !important;
+}
+html[data-theme="light"] body .comment-sheet .comment-form textarea::placeholder { color: #777 !important; -webkit-text-fill-color: #777 !important; opacity: 1 !important; }
+html[data-theme="dark"] body .comment-sheet .comment-form textarea::placeholder { color: #aaa !important; -webkit-text-fill-color: #aaa !important; opacity: 1 !important; }
+html[data-theme="light"] body .comment-sheet .comment-form .primary-button { background: #111 !important; color: #fff !important; border-color: #111 !important; }
+html[data-theme="dark"] body .comment-sheet .comment-form .primary-button { background: #fff !important; color: #000 !important; border-color: #fff !important; }
+html[data-theme="light"] body .comment-sheet .empty-state { color: #181818 !important; border-color: #ddd !important; }
+html[data-theme="dark"] body .comment-sheet .empty-state { color: #fff !important; border-color: #333 !important; }
+html[data-theme="light"] body .comment-sheet .empty-state p { color: #666 !important; }
+html[data-theme="dark"] body .comment-sheet .empty-state p { color: #aaa !important; }
+html[data-theme="light"] body .comment-sheet .form-error { color: #b42318 !important; }
+html[data-theme="dark"] body .comment-sheet .form-error { color: #ff8b8b !important; }
+
+/* Preserve desktop dialogs as centered modals. */
+.overlay-backdrop,
+.comment-sheet-backdrop {
+  z-index: 2147483000 !important;
+}
+@media (min-width: 641px) {
+  .overlay-backdrop,
+  .comment-sheet-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 24px !important;
+  }
+  .comment-sheet { width: min(700px, 100%) !important; max-height: min(82dvh, 760px) !important; }
+}
+
+/* Mobile: the global reader stylesheet forces centered dialogs with !important.
+   Override that rule so comments behave as a real bottom sheet and the list scrolls independently. */
+@media (max-width: 640px) {
+  .overlay-backdrop,
+  .comment-sheet-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: stretch !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .rating-sheet,
+  .comment-sheet {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 88dvh !important;
+    margin: 0 !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-bottom: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  .comment-sheet {
+    min-height: min(68dvh, 520px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .comment-sheet-head {
+    flex: 0 0 auto !important;
+    padding: 16px !important;
+  }
+  .comment-sheet .comment-list {
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 12px 16px !important;
+  }
+  .comment-sheet .comment-form {
+    flex: 0 0 auto !important;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .comment-sheet .comment-form textarea {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 84px !important;
+    max-height: 120px !important;
+    margin-top: 8px !important;
+    font-size: 16px !important;
+  }
+  .comment-sheet .comment-form .primary-button {
+    width: 100% !important;
+    min-height: 46px !important;
+    margin-top: 10px !important;
+  }
+  .rating-sheet {
+    padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .rating-sheet .rating-scale {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  .rating-sheet .rating-scale button { min-height: 48px !important; }
+}
