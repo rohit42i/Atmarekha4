@@ -38,7 +38,7 @@ export function sanitizeStoryHtml(html = '') {
         const styles = [...child.style].filter(key => ALLOWED_STYLES.has(key)).map(key => key + ':' + child.style.getPropertyValue(key)).join(';');
         if (styles) child.setAttribute('style', styles); else child.removeAttribute('style');
       } else if (name === 'class') {
-        const classes = attr.value.toLowerCase().split(/\\s+/);
+        const classes = attr.value.toLowerCase().split(/\s+/);
         if (child.tagName === 'P' && classes.includes('story-scene-break')) {
           child.setAttribute('class', 'story-scene-break');
         } else {
