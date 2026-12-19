@@ -1035,3 +1035,175 @@
   .stories-index-page .stories-card-description { padding-left: 12px; padding-right: 12px; }
   .stories-detail-page .subpage-header h1 { font-size: 30px; }
 }
+
+
+/* Novel reader + engagement: use the site's actual theme tokens. */
+.story-reader {
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--text-color, #181818);
+  background: var(--bg-color, #fff);
+}
+.story-reader nav,
+.story-reader footer {
+  color: var(--muted-color, #666);
+  border-color: var(--border-color, #deded9);
+}
+.story-reader nav a,
+.story-reader footer a { color: var(--text-color, #181818); }
+.story-prose {
+  color: var(--text-color, #181818);
+  font-family: Lora, Georgia, serif;
+  line-height: 1.85;
+  text-rendering: optimizeLegibility;
+}
+.story-prose :where(h1,h2,h3,h4) { color: var(--text-color, #181818); }
+.story-prose :where(a) { color: var(--text-color, #181818); text-decoration-thickness: .08em; text-underline-offset: .18em; }
+.story-prose :where(blockquote,figcaption) { color: var(--muted-color, #666); }
+.story-engagement { color: var(--text-color, #181818); }
+.story-engagement-actions { border-color: var(--border-color, #deded9); }
+.story-engagement-actions button {
+  color: var(--text-color, #181818);
+  background: var(--surface-color, #fff);
+  border-color: var(--border-color, #deded9);
+}
+.story-engagement-actions button small,
+.story-engagement .section-eyebrow,
+.story-engagement .comment-meta time { color: var(--muted-color, #666); }
+.rating-sheet,
+.comment-sheet {
+  color: var(--text-color, #181818);
+  background: var(--surface-color, #fff);
+  border-color: var(--border-color, #deded9);
+}
+.rating-sheet .icon-button,
+.comment-sheet .icon-button {
+  color: var(--text-color, #181818);
+  border-color: var(--border-color, #deded9);
+  background: transparent;
+}
+.rating-scale button {
+  color: var(--text-color, #181818);
+  background: var(--surface-2-color, #f5f5f5);
+  border-color: var(--border-color, #deded9);
+}
+.rating-scale button span { color: var(--text-color, #181818); }
+.comment-sheet-head,
+.comment-item,
+.comment-form { border-color: var(--border-color, #deded9); }
+.comment-form { background: var(--surface-color, #fff); }
+.comment-form textarea {
+  color: var(--text-color, #181818);
+  background: var(--input-bg, #fff);
+  border-color: var(--border-color, #deded9);
+}
+.comment-form textarea::placeholder { color: var(--muted-color, #666); opacity: 1; }
+.comment-avatar { color: var(--text-color, #181818); background: var(--surface-2-color, #f5f5f5); }
+.comment-body > p { color: var(--text-secondary, var(--text-color, #181818)); }
+.comment-actions button,
+.comment-form-title button { color: var(--muted-color, #666); }
+.comment-sheet .empty-state { color: var(--text-color, #181818); border-color: var(--border-color, #deded9); }
+.comment-sheet .empty-state h3 { color: var(--text-color, #181818); }
+.comment-sheet .empty-state p { color: var(--muted-color, #666); }
+.comment-sheet .form-error { color: var(--danger-color, #b42318); }
+
+/* Explicit theme surfaces prevent inherited legacy dark styles bleeding into novels. */
+html[data-theme="light"] .story-reader,
+html[data-theme="light"] .story-reader .story-prose { color: #181818 !important; background-color: #fff !important; }
+html[data-theme="light"] .story-reader nav,
+html[data-theme="light"] .story-reader footer { color: #666 !important; border-color: #deded9 !important; }
+html[data-theme="light"] .story-reader nav a,
+html[data-theme="light"] .story-reader footer a,
+html[data-theme="light"] .story-reader .story-prose :where(h1,h2,h3,h4,a) { color: #181818 !important; }
+html[data-theme="light"] .rating-sheet,
+html[data-theme="light"] .comment-sheet { color: #181818 !important; background: #fff !important; border-color: #deded9 !important; }
+html[data-theme="light"] .comment-form { background: #fff !important; }
+html[data-theme="light"] .comment-form textarea,
+html[data-theme="light"] .rating-scale button { color: #181818 !important; background: #fafafa !important; border-color: #deded9 !important; }
+html[data-theme="light"] .comment-body > p { color: #333 !important; }
+html[data-theme="dark"] .story-reader,
+html[data-theme="dark"] .story-reader .story-prose { color: #fff !important; background-color: #000 !important; }
+html[data-theme="dark"] .story-reader nav,
+html[data-theme="dark"] .story-reader footer { color: #ccc !important; border-color: #333 !important; }
+html[data-theme="dark"] .story-reader nav a,
+html[data-theme="dark"] .story-reader footer a,
+html[data-theme="dark"] .story-reader .story-prose :where(h1,h2,h3,h4,a) { color: #fff !important; }
+html[data-theme="dark"] .story-reader .story-prose :where(blockquote,figcaption) { color: #ccc !important; }
+html[data-theme="dark"] .rating-sheet,
+html[data-theme="dark"] .comment-sheet { color: #fff !important; background: #080808 !important; border-color: #333 !important; }
+html[data-theme="dark"] .comment-sheet-head,
+html[data-theme="dark"] .comment-item,
+html[data-theme="dark"] .comment-form { border-color: #292929 !important; }
+html[data-theme="dark"] .comment-form { background: #080808 !important; }
+html[data-theme="dark"] .comment-form textarea,
+html[data-theme="dark"] .rating-scale button { color: #fff !important; background: #111 !important; border-color: #383838 !important; }
+html[data-theme="dark"] .comment-avatar { color: #fff !important; background: #1a1a1a !important; }
+html[data-theme="dark"] .comment-body > p { color: #eee !important; }
+html[data-theme="dark"] .comment-actions button,
+html[data-theme="dark"] .comment-form-title button,
+html[data-theme="dark"] .comment-meta time,
+html[data-theme="dark"] .comment-sheet .empty-state p { color: #aaa !important; }
+
+/* Mobile reading and bottom-sheet ergonomics. */
+@media (max-width: 640px) {
+  .story-reader {
+    padding: max(14px, env(safe-area-inset-top)) 16px 28px;
+    overflow-x: clip;
+  }
+  .story-reader nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    align-items: center;
+    padding: 11px 0;
+    background: var(--bg-color, #fff);
+    font-size: 12px;
+  }
+  .story-reader nav a { max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .story-reader nav span { text-align: right; }
+  .story-prose {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 30px 0 42px;
+    font-size: clamp(17px, 4.5vw, 19px);
+    line-height: 1.82;
+    overflow-wrap: anywhere;
+  }
+  .story-prose img,
+  .story-prose video,
+  .story-prose table { max-width: 100%; }
+  .story-prose table { display: block; overflow-x: auto; }
+  .story-reader footer { gap: 10px; margin-top: 28px; }
+  .story-reader footer a { min-height: 42px; display: inline-flex; align-items: center; }
+  .story-engagement { width: calc(100% - 28px); }
+  .overlay-backdrop,
+  .comment-sheet-backdrop {
+    align-items: flex-end;
+    justify-content: stretch;
+    padding: 0;
+    background: rgba(0,0,0,.62);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .rating-sheet,
+  .comment-sheet {
+    width: 100%;
+    max-width: none;
+    max-height: min(88dvh, 760px);
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .rating-sheet { padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .comment-sheet { min-height: min(68dvh, 520px); }
+  .comment-list { min-height: 0; padding: 12px 16px; -webkit-overflow-scrolling: touch; }
+  .comment-form { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .comment-form textarea { min-height: 84px; max-height: 120px; font-size: 16px; }
+  .comment-form .primary-button { width: 100%; justify-self: stretch; }
+  .rating-scale { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+  .rating-scale button { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-engagement-actions button { transition: none; }
+}
