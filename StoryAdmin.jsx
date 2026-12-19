@@ -45,7 +45,6 @@ function RichEditor({ value, onChange }) {
     rememberSelection();
     sync();
   };
-  const style = () => apply('styleWithCSS', true);
   const handlePaste = event => {
     const clipboardHtml = event.clipboardData?.getData('text/html');
     if (!clipboardHtml) return;
