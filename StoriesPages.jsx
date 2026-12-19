@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 import Footer from './Footer';
 import { sanitizeStoryHtml } from './storyContent';
 import StoryEngagement from './StoryEngagement';
+import useReaderJourney from './useReaderJourney';
 import { fetchStoryChapterEngagement, fetchStoryChapterRatingSummaries } from './storyEngagement';
 import './stories.css';
 
@@ -45,7 +46,20 @@ export default function StoriesPages({ route }) {
   const [loading, setLoading] = useState(true);
   const [chapterEngagement, setChapterEngagement] = useState({ rating: { average: 0, count: 0 }, comments: 0 });
   const [chapterRatings, setChapterRatings] = useState({});
+  const [readingProgress, setReadingProgress] = useState(0);
 
+  useReaderJourney({
+    chapter,
+    contentType: 'story',
+    contentTitle: story?.title || 'Story',
+    storyId: story?.id || null,
+    storySlug: story?.slug || '',
+    chapterTitle: chapter?.title || '',
+    chapterSlug: chapter?.slug || '',
+    totalPages: 20,
+    pageNumber: Math.max(1, Math.min(20, Math.ceil((readingProgress || 0) / 5))),
+    isReady: Boolean(story?.id && chapter?.id),
+  });
 
   useEffect(() => {
     let active = true;
@@ -86,15 +100,18 @@ export default function StoriesPages({ route }) {
     let removeScrollListener = null;
     const saved = readStoryProgress(story.id);
     const restoreFrame = window.requestAnimationFrame(() => {
-      if (saved?.chapterSlug === chapter.slug && saved.progress > 0 && saved.progress < 100) {
+      const restoredProgress = saved?.chapterSlug === chapter.slug ? saved.progress : 0;
+      setReadingProgress(restoredProgress);
+      if (restoredProgress > 0 && restoredProgress < 100) {
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        window.scrollTo({ top: maxScroll * (saved.progress / 100), behavior: 'auto' });
+        window.scrollTo({ top: maxScroll * (restoredProgress / 100), behavior: 'auto' });
       }
       const save = () => {
         if (frame) window.cancelAnimationFrame(frame);
         frame = window.requestAnimationFrame(() => {
           const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-          const progress = maxScroll > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100))) : 0;
+          const progress = maxScroll > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100))) : 100;
+          setReadingProgress(progress);
           saveStoryProgress(story.id, {
             chapterSlug: chapter.slug,
             chapterNumber: chapter.chapter_number,
