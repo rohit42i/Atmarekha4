@@ -768,3 +768,46 @@
     font-size: 8px;
   }
 }
+
+
+/* Publishing studio: additional metadata, chapter notes and reading controls. */
+.story-admin-hint{margin:-5px 0 12px;color:var(--muted-color,#888);font-size:12px;line-height:1.5}
+.story-writing-stats{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;color:var(--muted-color,#888);font-size:12px}
+.story-writing-stats strong{color:var(--text-color,inherit)}
+.story-admin input[type="checkbox"]{width:auto;min-height:0;display:inline-block;margin-right:8px;accent-color:var(--text-color,currentColor)}
+.story-admin label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px}
+.story-rich-editor .story-scene-break{text-align:center;letter-spacing:.4em;margin:2em auto;color:var(--muted-color,#777)}
+.story-reader-subtitle{width:min(760px,calc(100% - 40px));margin:4px auto 12px;text-align:center;color:var(--muted-color,#777);font:italic 18px/1.5 Georgia,serif}
+.story-reader-excerpt{width:min(760px,calc(100% - 40px));margin:0 auto 24px;padding:14px 18px;border-left:2px solid var(--border-color,#aaa);color:var(--muted-color,#777);font-size:14px;line-height:1.65}
+.story-author-note{width:min(760px,calc(100% - 40px));margin:24px auto;padding:17px 19px;border:1px solid var(--border-color,rgba(128,128,128,.25));background:var(--surface-color,transparent)}
+.story-author-note h2{margin:0 0 8px;font-size:14px;font-weight:750}
+.story-author-note p{margin:0;color:var(--muted-color,#777);font-size:14px;line-height:1.7;white-space:pre-wrap}
+.story-end-note{margin-top:28px}
+.stories-detail-subtitle{margin:6px 0 0;color:var(--muted-color,#888);font:italic 16px/1.5 Georgia,serif}
+.stories-content-warning{width:min(900px,calc(100% - 40px));margin:16px auto;padding:11px 14px;border:1px solid var(--border-color,rgba(128,128,128,.3));color:var(--muted-color,#777);font-size:12px;line-height:1.5}
+.stories-dedication{width:min(760px,calc(100% - 40px));margin:24px auto;text-align:center;color:var(--muted-color,#777);font:italic 16px/1.7 Georgia,serif;white-space:pre-wrap}
+.stories-author-bio{width:min(900px,calc(100% - 40px));margin:28px auto;padding-top:18px;border-top:1px solid var(--border-color,rgba(128,128,128,.2))}
+.stories-author-bio h2{font-size:15px;margin:0 0 8px}
+.stories-author-bio p,.stories-copyright{color:var(--muted-color,#777);font-size:13px;line-height:1.65;white-space:pre-wrap}
+.stories-copyright{width:min(900px,calc(100% - 40px));margin:14px auto 30px}
+@media(max-width:640px){.story-reader-subtitle,.story-reader-excerpt,.story-author-note,.stories-dedication{width:calc(100% - 28px)}.stories-content-warning,.stories-author-bio,.stories-copyright{width:calc(100% - 28px)}}
+
+.story-preview-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.story-preview-controls button{min-height:36px;padding:7px 13px;border:1px solid var(--border-color,rgba(128,128,128,.3));background:transparent;color:var(--text-color,inherit);font:inherit;font-size:12px;cursor:pointer}
+.story-preview-controls button[aria-pressed="true"]{background:var(--surface-hover,rgba(128,128,128,.12));border-color:var(--text-color,currentColor)}
+.story-admin-preview{box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:24px;border:1px solid var(--border-color,rgba(128,128,128,.2));background:var(--surface-color,transparent)}
+
+.story-color-control{display:inline-flex!important;align-items:center;gap:5px;padding:4px 6px;border:1px solid var(--border-color,rgba(128,128,128,.3));font-size:11px!important;font-weight:600}
+.story-color-control input[type="color"]{width:25px!important;height:24px!important;min-height:24px!important;padding:0!important;border:0!important;background:transparent!important;cursor:pointer}
+.stories-detail-meta,.stories-detail-tags{margin:7px 0 0;color:var(--muted-color,#888);font-size:11px;line-height:1.5;text-transform:capitalize}
+.stories-detail-tags{font-size:10px;letter-spacing:.04em}
+.story-prose-sans{font-family:Arial,Helvetica,sans-serif}
+.story-prose-narrow{max-width:620px}
+.story-prose-medium{max-width:760px}
+.story-prose-wide{max-width:920px}
+.story-prose h1,.story-prose h2,.story-prose h3{line-height:1.3}
+.story-prose figure{margin:26px auto;text-align:center}
+.story-prose figure img{display:block;max-width:100%;height:auto;margin:0 auto}
+.story-prose figcaption{margin-top:8px;color:var(--muted-color,#777);font:13px/1.5 Arial,sans-serif}
+.story-prose blockquote{margin:22px 0;padding:4px 18px;border-left:3px solid var(--border-color,#999);color:var(--muted-color,#777)}
+.story-prose pre{overflow-x:auto;padding:14px;background:var(--surface-color,rgba(128,128,128,.08))}

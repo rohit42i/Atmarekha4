@@ -3,8 +3,8 @@ export function slugifyStory(value = '') {
     .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'untitled';
 }
 
-const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','UL','OL','LI','HR','A','SPAN','DIV','FIGURE','FIGCAPTION','IMG']);
-const ALLOWED_STYLES = new Set(['text-align','font-family','font-size','line-height','width','max-width','height','display','margin']);
+const ALLOWED_TAGS = new Set(['P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','SUP','SUB','CODE','PRE','UL','OL','LI','HR','A','SPAN','DIV','FIGURE','FIGCAPTION','IMG']);
+const ALLOWED_STYLES = new Set(['text-align','font-family','font-size','line-height','width','max-width','height','display','margin','color','background-color','text-indent']);
 
 export function sanitizeStoryHtml(html = '') {
   if (typeof window === 'undefined') return String(html || '');
@@ -22,6 +22,7 @@ export function sanitizeStoryHtml(html = '') {
         if (name === 'style') {
           const styles = [...child.style].filter(key => ALLOWED_STYLES.has(key)).map(key => key + ':' + child.style.getPropertyValue(key)).join(';');
           if (styles) child.setAttribute('style', styles); else child.removeAttribute('style');
+        } else if (name === 'class' && child.tagName === 'P' && attr.value === 'story-scene-break') { /* allow one fixed editor class */
         } else if (child.tagName === 'A' && name === 'href') {
           try { const url = new URL(attr.value, window.location.origin); if (!['http:','https:','mailto:'].includes(url.protocol)) child.removeAttribute('href'); else child.setAttribute('rel','noopener noreferrer'); } catch { child.removeAttribute('href'); }
         } else if (child.tagName === 'IMG' && (name === 'src' || name === 'alt')) {
