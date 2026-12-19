@@ -20,7 +20,7 @@ function RichEditor({ value, onChange }) {
     editorRef.current?.querySelectorAll('img').forEach(img => { img.draggable = true; });
   }, [value]);
   const rememberSelection = () => { const selection=window.getSelection(); if(selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) selectionRef.current=selection.getRangeAt(0).cloneRange(); };
-  const apply = (command, arg) => { editorRef.current?.focus(); if(selectionRef.current){const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(selectionRef.current);} document.execCommand(command,false,arg); rememberSelection(); };
+  const apply = (command, arg) => { editorRef.current?.focus(); if(selectionRef.current){const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(selectionRef.current);} document.execCommand(command,false,arg); rememberSelection(); sync(); };
   const style = () => apply('styleWithCSS',true);
   const sync = () => onChange(sanitizeStoryHtml(editorRef.current?.innerHTML || ''));
   const uploadInlineImage = async file => {
