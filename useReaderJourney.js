@@ -39,9 +39,10 @@ export default function useReaderJourney({
     const sessionId = createReaderJourneySessionId();
     if (!sessionId) return undefined;
 
+    const rawChapterNumber = chapter.chapterNumber ?? chapter.chapter_number;
     const meta = {
       chapterId: String(chapter.id),
-      chapterNumber: Number.isFinite(Number(chapter.chapterNumber)) ? Number(chapter.chapterNumber) : null,
+      chapterNumber: rawChapterNumber == null || rawChapterNumber === '' ? null : (Number.isFinite(Number(rawChapterNumber)) ? Number(rawChapterNumber) : null),
       language: languageCode(chapter.language),
       totalPages: Number(totalPages),
       contentType,
@@ -104,7 +105,7 @@ export default function useReaderJourney({
       if (sessionRef.current === session) sessionRef.current = null;
     };
   }, [
-    chapter?.id, chapter?.chapterNumber, chapter?.language, chapter?.title, chapter?.slug,
+    chapter?.id, chapter?.chapterNumber, chapter?.chapter_number, chapter?.language, chapter?.title, chapter?.slug,
     totalPages, contentType, contentTitle, storyId, storySlug, chapterTitle, chapterSlug,
   ]);
 
