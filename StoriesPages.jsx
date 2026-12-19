@@ -7,6 +7,21 @@ import { fetchStoryChapterEngagement } from './storyEngagement';
 import './stories.css';
 
 const ORIGIN = 'https://www.atmarekha.in';
+const storyProgressKey = storyId => 'atma-story-reading:' + String(storyId || '');
+function readStoryProgress(storyId) {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(storyProgressKey(storyId)) || 'null');
+    if (!value?.chapterSlug) return null;
+    const progress = Math.max(0, Math.min(100, Math.round(Number(value.progress) || 0)));
+    return { ...value, progress };
+  } catch { return null; }
+}
+function saveStoryProgress(storyId, value) {
+  try {
+    window.localStorage.setItem(storyProgressKey(storyId), JSON.stringify(value));
+    window.dispatchEvent(new CustomEvent('atma-story-reading-progress', { detail: { storyId } }));
+  } catch {}
+}
 const setMeta = (key, value, property = 'name') => {
   let node = document.head.querySelector('meta[' + property + '="' + key + '"]');
   if (!node) { node = document.createElement('meta'); node.setAttribute(property, key); document.head.appendChild(node); }
@@ -30,6 +45,7 @@ export default function StoriesPages({ route }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [chapterEngagement, setChapterEngagement] = useState({ rating: { average: 0, count: 0 }, comments: 0 });
+  const [, setProgressVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -61,6 +77,51 @@ export default function StoriesPages({ route }) {
   }, [slug, chapterSlug]);
 
   useEffect(() => {
+    const refreshProgress = () => setProgressVersion(value => value + 1);
+    window.addEventListener('atma-story-reading-progress', refreshProgress);
+    window.addEventListener('storage', refreshProgress);
+    return () => {
+      window.removeEventListener('atma-story-reading-progress', refreshProgress);
+      window.removeEventListener('storage', refreshProgress);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!story?.id || !chapter?.id) return undefined;
+    let frame = 0;
+    let removeScrollListener = null;
+    const saved = readStoryProgress(story.id);
+    const restoreFrame = window.requestAnimationFrame(() => {
+      if (saved?.chapterSlug === chapter.slug && saved.progress > 0 && saved.progress < 100) {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: maxScroll * (saved.progress / 100), behavior: 'auto' });
+      }
+      const save = () => {
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = window.requestAnimationFrame(() => {
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const progress = maxScroll > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100))) : 0;
+          saveStoryProgress(story.id, {
+            chapterSlug: chapter.slug,
+            chapterNumber: chapter.chapter_number,
+            chapterTitle: chapter.title,
+            progress,
+            updatedAt: new Date().toISOString(),
+          });
+        });
+      };
+      window.addEventListener('scroll', save, { passive: true });
+      removeScrollListener = () => window.removeEventListener('scroll', save);
+      save();
+    });
+    return () => {
+      window.cancelAnimationFrame(restoreFrame);
+      if (frame) window.cancelAnimationFrame(frame);
+      removeScrollListener?.();
+    };
+  }, [story?.id, chapter?.id]);
+
+  useEffect(() => {
     if (!chapter?.id) { setChapterEngagement({ rating: { average: 0, count: 0 }, comments: 0 }); return; }
     let active = true;
     fetchStoryChapterEngagement(chapter.id).then(value => { if (active) setChapterEngagement(value); }).catch(error => console.warn('Story engagement unavailable:', error));
@@ -85,7 +146,7 @@ export default function StoriesPages({ route }) {
 
   if (loading) return <><main className="stories-page"><p>Loading stories…</p></main><Footer/></>;
   if (error) return <><main className="stories-page"><h1>Story unavailable</h1><p>{error}</p><a href="/stories">Browse stories</a></main><Footer/></>;
-  if (!slug) return <><main className="site-shell chapter-list-page stories-index-page"><header className="subpage-header"><a className="back-button" href="/" aria-label="Back to home">←</a><div><p className="header-kicker">ATMA REKHA</p><h1>Stories &amp; Blogs</h1></div></header><section className="chapter-list-section stories-chapter-list" aria-label="Published stories"><div className="stories-list-grid">{stories.map(item=><article className="stories-list-card" key={item.id}><a className="stories-list-link" href={'/stories/'+encodeURIComponent(item.slug)}><div className="stories-list-thumb">{item.cover_url ? <img src={item.cover_url} alt={item.title + ' cover'} loading="lazy"/> : <span aria-hidden="true">STORY</span>}</div><div className="stories-list-copy"><div className="stories-list-genre">{(item.genre||[]).join(' · ') || 'STORY'}</div><h2>{item.title}</h2><div className="stories-list-author">By {item.author_name || 'Atma Rekha'}</div><p>{item.synopsis || 'Explore this story.'}</p></div></a></article>)}</div>{!stories.length && <div className="empty-state"><h3>No stories published yet</h3><p>New stories will appear here when they are published.</p></div>}</section></main><Footer/></>;
+  if (!slug) return <><main className="site-shell chapter-list-page stories-index-page"><header className="subpage-header"><a className="back-button" href="/" aria-label="Back to home">←</a><div><p className="header-kicker">ATMA REKHA</p><h1>Stories &amp; Blogs</h1></div></header><section className="chapter-list-section stories-chapter-list" aria-label="Published stories"><div className="stories-list-grid">{stories.map(item=>{const progress=readStoryProgress(item.id);const storyUrl='/stories/'+encodeURIComponent(item.slug);const resumeUrl=progress?.chapterSlug?storyUrl+'/'+encodeURIComponent(progress.chapterSlug):storyUrl;return <article className="stories-list-card" key={item.id}><a className="stories-list-link" href={storyUrl}><div className="stories-list-thumb">{item.cover_url ? <img src={item.cover_url} alt={item.title + ' cover'} loading="lazy" decoding="async"/> : <span aria-hidden="true">STORY</span>}</div><div className="stories-list-copy"><div className="stories-list-genre">{(item.genre||[]).join(' · ') || 'STORY'}</div><h2>{item.title}</h2><div className="stories-list-author">By {item.author_name || 'Atma Rekha'}</div><p>{item.synopsis || 'Explore this story.'}</p></div></a><div className="story-card-reading"><div className="story-card-reading-copy">{progress ? <><strong>{progress.progress>=100?'Completed':'Continue reading'}</strong><span>Chapter {progress.chapterNumber || ''}{progress.chapterTitle ? ' · '+progress.chapterTitle : ''}</span></> : <><strong>Start reading</strong><span>Open the chapter list</span></>}</div>{progress && <div className="story-progress-track" role="progressbar" aria-label={item.title+' reading progress'} aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress.progress}><span style={{width:progress.progress+'%'}}/></div>}<a className="story-card-reading-link" href={resumeUrl}>{progress ? (progress.progress>=100?'Read again':'Continue reading') : 'View chapters'} <span aria-hidden="true">→</span></a></div></article>})}</div>{!stories.length && <div className="empty-state"><h3>No stories published yet</h3><p>New stories will appear here when they are published.</p></div>}</section></main><Footer/></>;
   if (!chapterSlug) return <><main className="site-shell chapter-list-page stories-detail-page"><header className="subpage-header"><a className="back-button" href="/stories" aria-label="Back to Stories">←</a><div><p className="header-kicker">ATMA REKHA · STORIES</p><h1>{story.title}</h1></div></header><section className="chapter-list-section stories-detail-section" aria-label="Story chapters"><div className="chapter-list-heading"><p>Chapters</p><span>{chapters.length} {chapters.length===1?'CHAPTER':'CHAPTERS'}</span></div>{chapters.length ? <div className="chapter-list">{chapters.map(item=><article className="chapter-row" key={item.id}><a className="chapter-row-main novel-chapter-link" href={'/stories/'+encodeURIComponent(slug)+'/'+encodeURIComponent(item.slug)}><div className="chapter-row-copy"><div className="chapter-row-title"><span>Chapter {item.chapter_number}</span><h2>{item.title}</h2></div></div></a></article>)}</div> : <p className="stories-no-chapters">No chapters have been published yet.</p>}</section></main><Footer/></>;
   const index = chapters.findIndex(item=>item.id===chapter.id);
   const prev = chapters[index-1], next = chapters[index+1];
