@@ -474,6 +474,63 @@ try {
   assert.equal(rangeDetail?.page_timeline.length, 9, 'the detail timeline should include every confirmed page, excluding skipped page six');
   assert.equal(rangeDetail?.end_status, 'active', 'a recent visit without an exit event should remain active');
 
+  // Novel and PDPKL reader journeys are isolated from the Atma Rekha comic report.
+  const storySessionId = '99999999-9999-4999-8999-999999999999';
+  const storyId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const storyMeta = {
+    ...baseJourney,
+    totalPages: 20,
+    contentType: 'story',
+    contentTitle: 'The Last Mage',
+    storyId,
+    storySlug: 'the-last-mage',
+    chapterTitle: 'The First Oath',
+    chapterSlug: 'the-first-oath',
+  };
+  const storyEvents = [
+    { ...storyMeta, sessionId: storySessionId, viewerKey, eventType: 'start' },
+    { ...storyMeta, sessionId: storySessionId, viewerKey, eventType: 'engagement', activeSeconds: 75, sequence: 1 },
+    { ...storyMeta, sessionId: storySessionId, viewerKey, eventType: 'progress', pageNumber: 10 },
+    { ...storyMeta, sessionId: storySessionId, viewerKey, eventType: 'complete', pageNumber: 20 },
+  ];
+  for (const event of storyEvents) {
+    const response = await journeyPost(event);
+    assert.equal(response.status, 200, 'novel reading events should be accepted');
+  }
+  const storyAnalyticsResponse = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/reader-analytics?days=7&contentType=story', {
+    method: 'GET', headers: { Origin: origin, Authorization: 'Bearer test-token' },
+  }), adminEnv);
+  assert.equal(storyAnalyticsResponse.status, 200, 'story analytics should load for admins');
+  const storyAnalytics = await storyAnalyticsResponse.json();
+  assert.equal(storyAnalytics.summary.sessions, 1, 'story analytics should only count novel sessions');
+  assert.equal(storyAnalytics.summary.average_engaged_seconds, 75, 'story analytics should report active reading time');
+  assert.equal(storyAnalytics.chapters[0].content_title, 'The Last Mage', 'story analytics should include the story title');
+  assert.equal(storyAnalytics.chapters[0].chapter_title, 'The First Oath', 'story analytics should include the chapter title');
+
+  const pdpklSessionId = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+  const pdpklMeta = { ...baseJourney, contentType: 'pdpkl', contentTitle: 'Pal Do Pal Ke Lamhe' };
+  for (const event of [
+    { ...pdpklMeta, sessionId: pdpklSessionId, viewerKey, eventType: 'start' },
+    { ...pdpklMeta, sessionId: pdpklSessionId, viewerKey, eventType: 'engagement', activeSeconds: 30, sequence: 1 },
+    { ...pdpklMeta, sessionId: pdpklSessionId, viewerKey, eventType: 'progress', pageNumber: 2 },
+  ]) {
+    const response = await journeyPost(event);
+    assert.equal(response.status, 200, 'PDPKL reading events should be accepted');
+  }
+  const pdpklAnalyticsResponse = await analyticsWorker.fetch(new Request('https://analytics.test/v1/admin/reader-analytics?days=7&contentType=pdpkl', {
+    method: 'GET', headers: { Origin: origin, Authorization: 'Bearer test-token' },
+  }), adminEnv);
+  assert.equal(pdpklAnalyticsResponse.status, 200, 'PDPKL analytics should load for admins');
+  const pdpklAnalytics = await pdpklAnalyticsResponse.json();
+  assert.equal(pdpklAnalytics.summary.sessions, 1, 'PDPKL analytics should only count PDPKL sessions');
+  assert.equal(pdpklAnalytics.chapters[0].content_title, 'Pal Do Pal Ke Lamhe', 'PDPKL analytics should include its series name');
+
+  const invalidContentType = await journeyPost({
+    ...baseJourney, sessionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    viewerKey, eventType: 'start', contentType: 'unknown',
+  });
+  assert.equal(invalidContentType.status, 400, 'reader analytics should reject unknown content types');
+
   const now = new Date();
   const legacyHash = 'legacy-viewer-identity';
   const legacyKey = `analytics/views/events/${now.toISOString().slice(0, 10)}/${chapterId}/${legacyHash}.json`;
