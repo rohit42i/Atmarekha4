@@ -834,3 +834,37 @@
 .story-admin .story-writing-stats span{padding-left:12px;border-left:1px solid var(--border-color,rgba(128,128,128,.25))}
 .story-admin .story-admin-preview{min-height:260px;line-height:1.8}
 @media(max-width:640px){.story-admin .story-rich-editor{min-height:420px}.story-admin .story-toolbar{max-height:190px}.story-rich-editor th,.story-rich-editor td,.story-prose th,.story-prose td{padding:7px 8px}}
+
+
+/* Language selector for the Stories & Blogs index, matching the chapter-list control. */
+.stories-index-page .stories-language-bar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  width:min(900px,calc(100% - 40px));
+  margin:0 auto 14px;
+}
+.stories-index-page .stories-language-bar label{
+  color:var(--muted-color,#888);
+  font-size:13px;
+}
+.stories-index-page .stories-language-bar select{
+  min-width:148px;
+  padding:9px 34px 9px 12px;
+  border:1px solid var(--border-color,rgba(128,128,128,.3));
+  border-radius:8px;
+  background:var(--card-bg,transparent);
+  color:var(--text-color,inherit);
+  font:inherit;
+  font-size:13px;
+}
+@media(max-width:640px){
+  .stories-index-page .stories-language-bar{
+    width:calc(100% - 24px);
+    margin-bottom:12px;
+  }
+  .stories-index-page .stories-language-bar select{
+    min-width:132px;
+  }
+}
