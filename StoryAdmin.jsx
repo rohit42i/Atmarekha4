@@ -23,6 +23,53 @@ function RichEditor({ value, onChange }) {
   const rememberSelection = () => { const selection=window.getSelection(); if(selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) selectionRef.current=selection.getRangeAt(0).cloneRange(); };
   const apply = (command, arg) => { editorRef.current?.focus(); if(selectionRef.current){const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(selectionRef.current);} document.execCommand(command,false,arg); rememberSelection(); sync(); };
   const style = () => apply('styleWithCSS',true);
+  const restoreSelection = () => {
+    const selection = window.getSelection();
+    if (!selection || !selectionRef.current || !editorRef.current) return false;
+    if (!editorRef.current.contains(selectionRef.current.startContainer)) return false;
+    selection.removeAllRanges();
+    selection.addRange(selectionRef.current);
+    return true;
+  };
+  const applyInlineStyle = (property, value) => {
+    editorRef.current?.focus();
+    if (!restoreSelection()) return;
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || selection.isCollapsed) {
+      const block = selectionRef.current?.startContainer?.nodeType === 1
+        ? selectionRef.current.startContainer
+        : selectionRef.current?.startContainer?.parentElement;
+      const target = block?.closest('p,h1,h2,h3,h4,li,blockquote,div') || editorRef.current;
+      target.style[property] = value;
+    } else {
+      const range = selection.getRangeAt(0);
+      const wrapper = document.createElement('span');
+      wrapper.style[property] = value;
+      try {
+        wrapper.append(range.extractContents());
+        range.insertNode(wrapper);
+        const next = document.createRange();
+        next.selectNodeContents(wrapper);
+        selection.removeAllRanges();
+        selection.addRange(next);
+        selectionRef.current = next.cloneRange();
+      } catch {
+        document.execCommand('styleWithCSS', false, true);
+        document.execCommand(property === 'fontSize' ? 'fontSize' : 'fontName', false, value);
+      }
+    }
+    sync();
+  };
+  const applyBlockStyle = (property, value) => {
+    editorRef.current?.focus();
+    restoreSelection();
+    const selection = window.getSelection();
+    const node = selection?.anchorNode?.nodeType === 1 ? selection.anchorNode : selection?.anchorNode?.parentElement;
+    const block = node?.closest('p,h1,h2,h3,h4,li,blockquote,pre,div') || editorRef.current;
+    if (block && editorRef.current.contains(block)) block.style[property] = value;
+    sync();
+    rememberSelection();
+  };
   const sync = () => onChange(sanitizeStoryHtml(editorRef.current?.innerHTML || ''));
   const uploadInlineImage = async file => {
     if (!file) return;
@@ -64,12 +111,16 @@ function RichEditor({ value, onChange }) {
     sync();
   };
   return <div className="story-editor-wrap">
-    <div className="story-toolbar" onMouseDown={e=>{if(e.target.closest('button'))e.preventDefault();}}>
-      <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);style();apply('fontName',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Garamond</option><option>Book Antiqua</option><option>Courier New</option><option>Trebuchet MS</option></select>
-      <select aria-label="Font size" value={size} onChange={e=>{const next=e.target.value;setSize(next);style();apply('fontSize',next==='16px'?'3':next==='18px'?'4':next==='20px'?'5':next==='22px'?'6':'7');}}><option value="16px">16 px</option><option value="18px">18 px</option><option value="20px">20 px</option><option value="22px">22 px</option><option value="24px">24 px</option></select>
+    <div className="story-toolbar" onPointerDown={rememberSelection} onMouseDown={e=>{if(e.target.closest('button'))e.preventDefault();}}>
+      <select aria-label="Font family" value={font} onChange={e=>{setFont(e.target.value);applyInlineStyle('fontFamily',e.target.value);}}><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Garamond</option><option>Book Antiqua</option><option>Courier New</option><option>Trebuchet MS</option><option>Tahoma</option><option>system-ui</option></select>
+      <select aria-label="Font size" value={size} onChange={e=>{const next=e.target.value;setSize(next);applyInlineStyle('fontSize',next);}}>{['10px','11px','12px','13px','14px','15px','16px','17px','18px','19px','20px','21px','22px','23px','24px','25px','26px','27px','28px','29px','30px','32px','36px','40px','48px','56px','64px'].map(v=><option key={v} value={v}>{v.replace('px',' px')}</option>)}</select>
+      <select aria-label="Line spacing" defaultValue="1.8" onChange={e=>applyBlockStyle('lineHeight',e.target.value)}><option value="1.2">Tight line spacing</option><option value="1.5">1.5 line spacing</option><option value="1.8">1.8 line spacing</option><option value="2">Double line spacing</option><option value="2.2">Loose line spacing</option></select>
+      <select aria-label="Paragraph spacing" defaultValue="1.25em" onChange={e=>applyBlockStyle('marginBottom',e.target.value)}><option value="0.5em">Compact paragraphs</option><option value="1em">Normal paragraph gap</option><option value="1.25em">Relaxed paragraph gap</option><option value="2em">Wide paragraph gap</option><option value="3em">Extra wide paragraph gap</option></select>
       <select aria-label="Block style" onChange={e=>apply('formatBlock',e.target.value)}><option value="p">Paragraph</option><option value="h1">Title heading</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="h4">Small heading</option><option value="blockquote">Block quote</option><option value="pre">Preformatted text</option></select>
       <button type="button" onClick={()=>apply('bold')} title="Bold"><strong>B</strong></button><button type="button" onClick={()=>apply('italic')} title="Italic"><em>I</em></button><button type="button" onClick={()=>apply('underline')} title="Underline"><u>U</u></button><button type="button" onClick={()=>apply('strikeThrough')}>Strike</button><button type="button" onClick={()=>apply('removeFormat')}>Clear format</button><label className="story-color-control">Text <input aria-label="Text colour" type="color" defaultValue="#222222" onChange={e=>apply('foreColor',e.target.value)}/></label><label className="story-color-control">Highlight <input aria-label="Highlight colour" type="color" defaultValue="#fff0a8" onChange={e=>apply('hiliteColor',e.target.value)}/></label><button type="button" onClick={()=>apply('superscript')}>Superscript</button><button type="button" onClick={()=>apply('subscript')}>Subscript</button><button type="button" onClick={()=>apply('insertUnorderedList')}>Bullet list</button><button type="button" onClick={()=>apply('insertOrderedList')}>Numbered list</button><button type="button" onClick={()=>{const raw=prompt('Paste a link URL');if(!raw)return;try{const url=new URL(raw);if(!['https:','http:','mailto:'].includes(url.protocol))throw new Error();apply('createLink',url.href);}catch{alert('Use a valid HTTPS, HTTP, or email link.');}}}>Insert link</button><button type="button" onClick={()=>apply('unlink')}>Remove link</button>
       <select aria-label="Text alignment" value={align} onChange={e=>{setAlign(e.target.value);apply('justify'+e.target.value[0].toUpperCase()+e.target.value.slice(1));}}><option value="left">Align left</option><option value="center">Centre</option><option value="right">Align right</option><option value="full">Justify</option></select>
+      <select aria-label="Text indent" defaultValue="0" onChange={e=>applyBlockStyle('textIndent',e.target.value)}><option value="0">No indent</option><option value="1em">Small indent</option><option value="2em">Large indent</option><option value="3em">Extra indent</option></select>
+      <select aria-label="Letter spacing" defaultValue="normal" onChange={e=>applyInlineStyle('letterSpacing',e.target.value)}><option value="normal">Normal letters</option><option value=".02em">Slightly spaced</option><option value=".05em">Wide letters</option><option value=".1em">Very wide letters</option></select>
       <button type="button" disabled={uploading} onClick={()=>fileRef.current?.click()}>{uploading?'Uploading…':'Insert image'}</button><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" hidden onChange={e=>uploadInlineImage(e.target.files?.[0])}/>
       <button type="button" onClick={()=>apply('insertHTML','<blockquote style="margin:26px 8%;padding:8px 18px;border-left:3px solid currentColor;font-style:italic"><p>Pull quote</p></blockquote><p><br></p>')}>Pull quote</button><button type="button" onClick={()=>apply('insertHTML','<div style="margin:22px 0;padding:16px 18px;border:1px solid #999;background-color:#f2f2f2"><p><strong>Note</strong></p><p>Write your note here.</p></div><p><br></p>')}>Callout</button><button type="button" onClick={()=>{const rows=Math.max(1,Math.min(10,Number(prompt('Number of table rows (1–10)','3'))||3));const cols=Math.max(1,Math.min(6,Number(prompt('Number of table columns (1–6)','2'))||2));const head='<tr>'+Array.from({length:cols},(_,i)=>'<th scope="col">Heading '+(i+1)+'</th>').join('')+'</tr>';const body=Array.from({length:rows},()=>'<tr>'+Array.from({length:cols},()=>'<td>Write here</td>').join('')+'</tr>').join('');apply('insertHTML','<table style="width:100%;border-collapse:collapse;margin:22px 0"><thead>'+head+'</thead><tbody>'+body+'</tbody></table><p><br></p>');}}>Insert table</button><button type="button" onClick={()=>apply('insertHorizontalRule')}>Divider</button><button type="button" onClick={()=>apply('insertHTML','<p class="story-scene-break">＊　＊　＊</p><p><br></p>')}>Scene break</button><button type="button" onClick={()=>apply('insertHTML','<div style="height:1px;border-top:1px dashed #999;margin:30px 0;text-align:center"><span style="position:relative;top:-12px;padding:0 10px;background-color:#fff">Chapter break</span></div><p><br></p>')}>Section break</button><button type="button" onClick={()=>apply('indent')}>Indent</button><button type="button" onClick={()=>apply('outdent')}>Outdent</button><button type="button" onClick={()=>apply('undo')}>Undo</button><button type="button" onClick={()=>apply('redo')}>Redo</button>
     </div>

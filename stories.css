@@ -1033,3 +1033,45 @@
   .stories-index-page .stories-card-description { padding-left: 12px; padding-right: 12px; }
   .stories-detail-page .subpage-header h1 { font-size: 30px; }
 }
+
+
+/* Writing studio typography controls */
+.story-toolbar select {
+  min-height: 36px;
+  font-size: 12px;
+  max-width: 190px;
+}
+.story-toolbar button {
+  min-height: 34px;
+  font-size: 12px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.story-toolbar button:focus-visible,
+.story-toolbar select:focus-visible,
+.story-rich-editor:focus-visible {
+  outline: 2px solid var(--text, #171717);
+  outline-offset: 2px;
+}
+.story-rich-editor {
+  min-height: 560px;
+  font-size: 18px;
+  line-height: 1.8;
+  tab-size: 4;
+}
+.story-rich-editor p { min-height: 1.4em; }
+.story-rich-editor h1 { font-size: 2.1em; }
+.story-rich-editor h2 { font-size: 1.75em; }
+.story-rich-editor h3 { font-size: 1.4em; }
+.story-rich-editor h4 { font-size: 1.15em; }
+.story-rich-editor table { width: 100%; border-collapse: collapse; }
+.story-rich-editor th,
+.story-rich-editor td { border: 1px solid var(--border, #ccc); padding: 8px; vertical-align: top; }
+.story-rich-editor a { text-decoration: underline; }
+.story-rich-editor blockquote { margin: 1.5em 6%; padding-left: 18px; border-left: 3px solid currentColor; }
+.story-rich-editor pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .story-toolbar { position: sticky; top: 0; z-index: 5; background: var(--background, #fff); max-height: 38vh; overflow-y: auto; }
+  .story-toolbar select { max-width: 145px; }
+  .story-rich-editor { min-height: 420px; padding: 16px; }
+}
