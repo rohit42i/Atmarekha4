@@ -51,19 +51,23 @@ export default function AdminContentAnalytics() {
         sessions: 0,
         completed: 0,
         activeSeconds: 0,
+        engagedSessions: 0,
         elapsedSeconds: 0,
+        settledSessions: 0,
         chapters: 0,
       };
       current.sessions += number(row.sessions);
       current.completed += number(row.completed_sessions);
-      current.activeSeconds += number(row.average_engaged_seconds) * number(row.sessions);
-      current.elapsedSeconds += number(row.average_reading_seconds) * number(row.settled_sessions || row.sessions);
+      current.activeSeconds += number(row.average_engaged_seconds) * number(row.engaged_sessions);
+      current.engagedSessions += number(row.engaged_sessions);
+      current.elapsedSeconds += number(row.average_reading_seconds) * number(row.settled_sessions);
+      current.settledSessions += number(row.settled_sessions);
       current.chapters += 1;
       groups.set(key, current);
     }
     return [...groups.values()].map(row => ({
       ...row,
-      averageActiveSeconds: row.sessions ? row.activeSeconds / row.sessions : null,
+      averageActiveSeconds: row.engagedSessions ? row.activeSeconds / row.engagedSessions : null,
       completionRate: row.sessions ? row.completed / row.sessions * 100 : 0,
     })).sort((a, b) => b.sessions - a.sessions);
   }, [chapters, contentType]);
@@ -76,6 +80,7 @@ export default function AdminContentAnalytics() {
     const rows = [
       ['Reader analytics', contentType, 'Period days', days],
       ['Sessions', summary.sessions], ['Unique readers', summary.unique_readers],
+      ['Total active reading time', duration(summary.total_engaged_seconds)],
       ['Average active reading time', duration(summary.average_engaged_seconds)],
       ['Average elapsed session time', duration(summary.average_reading_seconds)],
       ['Completion rate', percent(summary.completion_rate)],
@@ -123,7 +128,8 @@ export default function AdminContentAnalytics() {
       <div className="ar-content-metrics">
         <Metric label="Reading sessions" value={count(summary.sessions)} detail="Chapter visits in this period"/>
         <Metric label="Unique readers" value={count(summary.unique_readers)} detail="Pseudonymous browser identities"/>
-        <Metric label="Average active time" value={duration(summary.average_engaged_seconds)} detail="Visible and focused reading"/>
+        <Metric label="Total active time" value={duration(summary.total_engaged_seconds)} detail="Combined focused reading time"/>
+        <Metric label="Average active time" value={duration(summary.average_engaged_seconds)} detail="Per session with active tracking"/>
         <Metric label="Average session time" value={duration(summary.average_reading_seconds)} detail="Elapsed time; may include pauses"/>
         <Metric label="Completion rate" value={percent(summary.completion_rate)} detail={count(summary.completed_sessions) + ' completed sessions'}/>
         <Metric label="Average reading depth" value={percent(summary.average_completion_percent)} detail="Highest recorded position"/>
