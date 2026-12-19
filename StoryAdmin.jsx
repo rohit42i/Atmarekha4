@@ -28,7 +28,7 @@ function RichEditor({ value, onChange }) {
   const rememberSelection = () => { const selection=window.getSelection(); if(selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) selectionRef.current=selection.getRangeAt(0).cloneRange(); };
   const sync = () => {
     const html = sanitizeStoryHtml(editorRef.current?.innerHTML || '');
-    pendingLocalSyncRef.current = true;
+    pendingLocalSyncRef.current = html !== (value || '');
     onChange(html);
   };
   const restoreSelection = () => {
