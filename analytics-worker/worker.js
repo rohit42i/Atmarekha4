@@ -1454,6 +1454,7 @@ async function buildReaderJourneyAnalytics(env, days, contentType = 'comic') {
       average_pages_read: rows.length ? pagesRead / rows.length : 0,
       average_completion_percent: completionValues.length ? completionValues.reduce((sum, value) => sum + value, 0) / completionValues.length : 0,
       average_reading_seconds: durations.length ? durations.reduce((sum, value) => sum + value, 0) / durations.length : null,
+      engaged_sessions: rows.filter(session => session.activeSeconds !== null).length,
       average_engaged_seconds: rows.some(session => session.activeSeconds !== null)
         ? rows.filter(session => session.activeSeconds !== null).reduce((sum, session) => sum + session.activeSeconds, 0) /
           rows.filter(session => session.activeSeconds !== null).length
@@ -1659,6 +1660,7 @@ async function buildReaderJourneyAnalytics(env, days, contentType = 'comic') {
       average_pages_read: validSessions.length ? pageReads / validSessions.length : 0,
       average_completion_percent: completionValues.length ? completionValues.reduce((sum, value) => sum + value, 0) / completionValues.length : 0,
       average_reading_seconds: durations.length ? durations.reduce((sum, value) => sum + value, 0) / durations.length : null,
+      total_engaged_seconds: sessionsWithEngagement.reduce((sum, session) => sum + session.activeSeconds, 0),
       average_engaged_seconds: sessionsWithEngagement.length
         ? sessionsWithEngagement.reduce((sum, session) => sum + session.activeSeconds, 0) / sessionsWithEngagement.length
         : null,
