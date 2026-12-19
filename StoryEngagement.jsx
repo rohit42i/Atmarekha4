@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { fetchStoryChapterComments, postStoryChapterComment, submitStoryChapterRating, likeComment, unlikeComment, reportComment } from './storyEngagement';
 import { formatStoryDate } from './storyEngagementUtils';
 
@@ -105,7 +104,7 @@ export default function StoryEngagement({ chapter, summary, onChanged }) {
   };
 
   if (!chapter) return null;
-  return createPortal(<section className="story-engagement" aria-label="Chapter rating and comments">
+  return <section className="story-engagement" aria-label="Chapter rating and comments">
     <div className="story-engagement-actions">
       <button type="button" onClick={() => { setCommentsOpen(false); setRatingOpen(true); }}><span aria-hidden="true">★</span> {summary?.rating?.count ? summary.rating.average.toFixed(1) : 'Rate'} <small>{summary?.rating?.count || 0}</small></button>
       <button type="button" onClick={() => { setRatingOpen(false); setCommentsOpen(true); }}><span aria-hidden="true">▤</span> Comments <small>{summary?.comments || 0}</small></button>
@@ -131,5 +130,5 @@ export default function StoryEngagement({ chapter, summary, onChanged }) {
         <form className="comment-form" onSubmit={post}><div className="comment-form-title">{replyTo ? <><span>Replying to a reader</span><button type="button" onClick={() => setReplyTo(null)}>Cancel</button></> : <span>Join the conversation</span>}</div><textarea value={content} onChange={event => setContent(event.target.value.slice(0, 2000))} placeholder={replyTo ? 'Write a reply…' : 'What did you think?'} rows="3" required/><button className="primary-button" disabled={busy}>{busy ? 'Posting…' : replyTo ? 'Post reply' : 'Post comment'}</button></form>
       </section>
     </div>}
-  </section>, document.body);
+  </section>;
 }
