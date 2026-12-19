@@ -957,3 +957,79 @@
     font-size: 8px;
   }
 }
+
+
+/* Story cards: compact hierarchy and expandable synopsis. */
+.stories-index-page .stories-list-copy h2 {
+  order: 0;
+  margin: 0 0 5px;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.stories-index-page .stories-list-copy .stories-list-genre {
+  order: 1;
+  margin: 0 0 6px;
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.stories-index-page .stories-list-copy .stories-list-author { order: 2; }
+.stories-index-page .stories-card-description {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 0 15px 12px;
+}
+.stories-index-page .stories-card-description p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted-color,#777);
+  font-size: 13px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.stories-index-page .stories-card-description p.is-expanded {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+}
+.stories-index-page .stories-card-description button {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--text-color,inherit);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.stories-detail-page .subpage-header h1 {
+  font-size: clamp(29px,5vw,42px);
+  line-height: 1.12;
+  margin: 4px 0 7px;
+}
+.stories-detail-page .stories-detail-meta {
+  margin-top: 8px;
+  font-size: 12px;
+  text-transform: none;
+}
+.stories-detail-page .stories-detail-tags {
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+@media(max-width:640px) {
+  .stories-index-page .stories-list-copy h2 { font-size: 17px; }
+  .stories-index-page .stories-card-description { padding-left: 12px; padding-right: 12px; }
+  .stories-detail-page .subpage-header h1 { font-size: 30px; }
+}
