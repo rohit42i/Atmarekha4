@@ -19,7 +19,6 @@ function readStoryProgress(storyId) {
 function saveStoryProgress(storyId, value) {
   try {
     window.localStorage.setItem(storyProgressKey(storyId), JSON.stringify(value));
-    window.dispatchEvent(new CustomEvent('atma-story-reading-progress', { detail: { storyId } }));
   } catch {}
 }
 const setMeta = (key, value, property = 'name') => {
@@ -45,7 +44,6 @@ export default function StoriesPages({ route }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [chapterEngagement, setChapterEngagement] = useState({ rating: { average: 0, count: 0 }, comments: 0 });
-  const [, setProgressVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -75,16 +73,6 @@ export default function StoriesPages({ route }) {
     })();
     return () => { active = false; };
   }, [slug, chapterSlug]);
-
-  useEffect(() => {
-    const refreshProgress = () => setProgressVersion(value => value + 1);
-    window.addEventListener('atma-story-reading-progress', refreshProgress);
-    window.addEventListener('storage', refreshProgress);
-    return () => {
-      window.removeEventListener('atma-story-reading-progress', refreshProgress);
-      window.removeEventListener('storage', refreshProgress);
-    };
-  }, []);
 
   useEffect(() => {
     if (!story?.id || !chapter?.id) return undefined;
