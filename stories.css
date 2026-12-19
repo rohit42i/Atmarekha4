@@ -1317,8 +1317,7 @@ html[data-theme="dark"] body .comment-sheet .form-error { color: #ff8b8b !import
   .comment-sheet { width: min(700px, 100%) !important; max-height: min(82dvh, 760px) !important; }
 }
 
-/* Mobile: the global reader stylesheet forces centered dialogs with !important.
-   Override that rule so comments behave as a real bottom sheet and the list scrolls independently. */
+/* Keep rating and comment popups centered on phones as well as desktop. */
 @media (max-width: 640px) {
   .overlay-backdrop,
   .comment-sheet-backdrop {
@@ -1327,22 +1326,23 @@ html[data-theme="dark"] body .comment-sheet .form-error { color: #ff8b8b !import
     width: 100vw !important;
     height: 100dvh !important;
     display: flex !important;
-    align-items: flex-end !important;
-    justify-content: stretch !important;
-    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 18px !important;
     overflow: hidden !important;
   }
   .rating-sheet,
   .comment-sheet {
     box-sizing: border-box !important;
     width: 100% !important;
-    max-width: none !important;
-    max-height: 88dvh !important;
-    margin: 0 !important;
-    border-radius: 18px 18px 0 0 !important;
-    border-bottom: 0 !important;
+    max-width: 520px !important;
+    max-height: calc(100dvh - 36px) !important;
+    margin: auto !important;
+    border-radius: 18px !important;
+    border: 1px solid var(--border-color, #333) !important;
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
+  .rating-sheet { max-width: 440px !important; }
   .comment-sheet {
     min-height: min(68dvh, 520px) !important;
     display: flex !important;
