@@ -608,3 +608,60 @@
   .comment-avatar { flex-basis: 32px; width: 32px; height: 32px; }
   .comment-reply { margin-left: 2px; padding-left: 8px; }
 }
+
+
+/* Reading progress stays attached to its own story card. */
+.stories-index-page .story-card-reading {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--legacy-292929-ce596263);
+}
+.stories-index-page .story-card-reading-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.stories-index-page .story-card-reading-copy strong {
+  color: var(--legacy-fff-d14f9016);
+  font-size: 13px;
+  font-weight: 750;
+}
+.stories-index-page .story-card-reading-copy span {
+  color: var(--legacy-92929a-d1ba2a67);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.stories-index-page .story-progress-track {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--legacy-292929-ce596263);
+}
+.stories-index-page .story-progress-track span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transition: width .2s ease;
+}
+.stories-index-page .story-card-reading-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--legacy-3a3a40-812e485d);
+  border-radius: 8px;
+  color: var(--legacy-fff-d14f9016);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.stories-index-page .story-card-reading-link:hover {
+  background: var(--legacy-18181a-261ee1c0);
+}
