@@ -791,3 +791,8 @@
 .stories-author-bio p,.stories-copyright{color:var(--muted-color,#777);font-size:13px;line-height:1.65;white-space:pre-wrap}
 .stories-copyright{width:min(900px,calc(100% - 40px));margin:14px auto 30px}
 @media(max-width:640px){.story-reader-subtitle,.story-reader-excerpt,.story-author-note,.stories-dedication{width:calc(100% - 28px)}.stories-content-warning,.stories-author-bio,.stories-copyright{width:calc(100% - 28px)}}
+
+.story-preview-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.story-preview-controls button{min-height:36px;padding:7px 13px;border:1px solid var(--border-color,rgba(128,128,128,.3));background:transparent;color:var(--text-color,inherit);font:inherit;font-size:12px;cursor:pointer}
+.story-preview-controls button[aria-pressed="true"]{background:var(--surface-hover,rgba(128,128,128,.12));border-color:var(--text-color,currentColor)}
+.story-admin-preview{box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:24px;border:1px solid var(--border-color,rgba(128,128,128,.2));background:var(--surface-color,transparent)}
