@@ -46,7 +46,9 @@ export default function StoriesPages({ route }) {
   const [loading, setLoading] = useState(true);
   const [chapterEngagement, setChapterEngagement] = useState({ rating: { average: 0, count: 0 }, comments: 0 });
   const [chapterRatings, setChapterRatings] = useState({});
-  const [readingProgress, setReadingProgress] = useState(0);
+  const [readingProgress, setReadingProgress] = useState({ key: '', progress: 0 });
+  const readingProgressKey = story?.id && chapter?.slug ? story.id + ':' + chapter.slug : '';
+  const activeReadingProgress = readingProgress.key === readingProgressKey ? readingProgress.progress : 0;
 
   useReaderJourney({
     chapter,
@@ -57,7 +59,7 @@ export default function StoriesPages({ route }) {
     chapterTitle: chapter?.title || '',
     chapterSlug: chapter?.slug || '',
     totalPages: 20,
-    pageNumber: Math.max(1, Math.min(20, Math.ceil((readingProgress || 0) / 5))),
+    pageNumber: Math.max(1, Math.min(20, Math.ceil((activeReadingProgress || 0) / 5))),
     isReady: Boolean(story?.id && chapter?.id),
   });
 
@@ -101,7 +103,7 @@ export default function StoriesPages({ route }) {
     const saved = readStoryProgress(story.id);
     const restoreFrame = window.requestAnimationFrame(() => {
       const restoredProgress = saved?.chapterSlug === chapter.slug ? saved.progress : 0;
-      setReadingProgress(restoredProgress);
+      setReadingProgress({ key: story.id + ':' + chapter.slug, progress: restoredProgress });
       if (restoredProgress > 0 && restoredProgress < 100) {
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         window.scrollTo({ top: maxScroll * (restoredProgress / 100), behavior: 'auto' });
@@ -111,7 +113,7 @@ export default function StoriesPages({ route }) {
         frame = window.requestAnimationFrame(() => {
           const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
           const progress = maxScroll > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100))) : 100;
-          setReadingProgress(progress);
+          setReadingProgress({ key: story.id + ':' + chapter.slug, progress });
           saveStoryProgress(story.id, {
             chapterSlug: chapter.slug,
             chapterNumber: chapter.chapter_number,
