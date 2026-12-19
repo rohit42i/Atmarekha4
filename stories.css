@@ -868,3 +868,92 @@
     min-width:132px;
   }
 }
+
+
+/* Final mobile layout correction for novel chapter cards. Keep the title fully
+   visible and let the card size itself instead of inheriting legacy row heights. */
+.stories-detail-page .chapter-list > .story-chapter-compact-row {
+  box-sizing: border-box;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 96px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100%;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+  overflow: visible !important;
+}
+.stories-detail-page .story-chapter-compact-row > .novel-chapter-link {
+  box-sizing: border-box;
+  display: flex !important;
+  grid-column: 1 !important;
+  grid-row: 1;
+  align-items: center !important;
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+.stories-detail-page .story-chapter-compact-row .chapter-row-copy,
+.stories-detail-page .story-chapter-compact-row .chapter-row-title {
+  display: grid !important;
+  width: 100%;
+  min-width: 0;
+  height: auto !important;
+  max-height: none !important;
+  gap: 4px;
+  overflow: visible !important;
+}
+.stories-detail-page .story-chapter-compact-row .chapter-row-title span {
+  display: block;
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.stories-detail-page .story-chapter-compact-row .chapter-row-title h2 {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+  overflow: visible !important;
+  max-height: none !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+.stories-detail-page .story-chapter-compact-row > .story-chapter-rating {
+  grid-column: 2 !important;
+  grid-row: 1;
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .stories-detail-page .chapter-list > .story-chapter-compact-row {
+    grid-template-columns: minmax(0, 1fr) 88px !important;
+    gap: 8px !important;
+    padding: 10px 11px !important;
+    border-radius: 10px;
+  }
+  .stories-detail-page .story-chapter-compact-row .chapter-row-title h2 {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .stories-detail-page .story-chapter-compact-row .chapter-row-title span {
+    font-size: 8px;
+  }
+  .stories-detail-page .story-chapter-compact-row .story-chapter-rating {
+    grid-template-columns: auto auto auto;
+    row-gap: 3px;
+  }
+  .stories-detail-page .story-chapter-compact-row .story-chapter-rating small {
+    font-size: 8px;
+  }
+}
